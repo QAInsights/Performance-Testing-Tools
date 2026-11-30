@@ -331,20 +331,18 @@ export function initDirectory(): void {
       }
     });
   }
-  document.addEventListener('keydown', (event) => {
+  document.addEventListener('keyup', (event) => {
     if (event.key !== 'Escape') return;
-    window.setTimeout(() => {
-      const input = getAiSearchInput();
-      if (!input) return;
-      const nextQuery = input.value.trim();
-      if (nextQuery === searchQuery) return;
-      searchQuery = nextQuery;
-      aiSearchShell?.classList.toggle(
-        'ai-search-shell--has-query',
-        Boolean(searchQuery),
-      );
-      update();
-    }, 0);
+    const input = getAiSearchInput();
+    if (!input) return;
+    const nextQuery = input.value.trim();
+    if (nextQuery === searchQuery) return;
+    searchQuery = nextQuery;
+    aiSearchShell?.classList.toggle(
+      'ai-search-shell--has-query',
+      Boolean(searchQuery),
+    );
+    update();
   });
   document.addEventListener('keydown', (event) => {
     if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey)

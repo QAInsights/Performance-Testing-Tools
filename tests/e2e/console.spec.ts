@@ -121,6 +121,12 @@ test('Escape-cleared AI search is removed from the URL', async ({ page }) => {
   const aiSearch = page.getByLabel('Search performance testing tools with AI');
   await aiSearch.fill('jmeter');
   await expect(page).toHaveURL(/q=jmeter/);
+  await page
+    .getByRole('button', { name: 'Open command palette' })
+    .press('Enter');
+  await expect(
+    page.getByRole('dialog', { name: 'COMMAND PALETTE' }),
+  ).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page).not.toHaveURL(/[?&]q=/);
   await page.reload();
