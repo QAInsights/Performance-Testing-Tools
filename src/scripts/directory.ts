@@ -282,7 +282,7 @@ export function initDirectory(): void {
         const style = document.createElement('style');
         style.dataset.pttSearchOverrides = 'true';
         style.textContent = [
-          '.search-input{font:inherit;padding-right:34px;}',
+          '.search-input{font:inherit;min-width:0;padding-right:34px;}',
           '.search-view:has(.search-input:placeholder-shown) .search-content{display:none;}',
           '.search-view:has(.search-input:not(:placeholder-shown)) .search-content{max-height:min(60vh,480px);overscroll-behavior:contain;box-shadow:var(--search-snippet-shadow-lg);}',
           '@media (max-width:620px){.search-view:has(.search-input:not(:placeholder-shown)) .search-content{position:static;box-shadow:none;max-height:min(55vh,420px);}}',
