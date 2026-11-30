@@ -5,7 +5,10 @@ export function initDirectory(): void {
   const allItems = [...root.querySelectorAll('[data-tool], [data-tool-card]')];
   const rows = [...root.querySelectorAll<HTMLElement>('tr[data-tool]')];
   const cards = [...root.querySelectorAll<HTMLElement>('[data-tool-card]')];
-  const search = root.querySelector('[data-search]');
+  const aiSearch = root.querySelector<HTMLElement>('[data-ai-search]');
+  const aiSearchShell = aiSearch?.closest('.ai-search-shell');
+  const getAiSearchInput = () =>
+    aiSearch?.shadowRoot?.querySelector<HTMLInputElement>('input') ?? null;
   const sort = root.querySelector('[data-sort]');
   const count = root.querySelector('[data-results-count]');
   const announce = root.querySelector('[data-announcement]');
@@ -22,6 +25,7 @@ export function initDirectory(): void {
     JSON.parse(sessionStorage.getItem('ptt-compare') || '[]'),
   );
   const params = new URLSearchParams(location.search);
+  let searchQuery = params.get('q')?.trim() || '';
   const keyMap: Record<string, string> = {
     category: 'category',
     license: 'license',
@@ -38,10 +42,6 @@ export function initDirectory(): void {
       ),
     ].map((input) => input.value);
   const matches = (item: Element) => {
-    const query = (search as HTMLInputElement)?.value.toLowerCase() || '';
-    const text =
-      `${item.getAttribute('data-name')} ${item.getAttribute('data-vendor')} ${item.getAttribute('data-description')} ${item.getAttribute('data-tags')} ${item.getAttribute('data-category')} ${item.getAttribute('data-language')} ${item.getAttribute('data-protocol')}`.toLowerCase();
-    if (query && !text.includes(query)) return false;
     for (const key of Object.keys(keyMap)) {
       const wanted = values(key);
       if (
@@ -56,8 +56,7 @@ export function initDirectory(): void {
   };
   const syncUrl = () => {
     const next = new URLSearchParams();
-    if ((search as HTMLInputElement).value)
-      next.set('q', (search as HTMLInputElement).value);
+    if (searchQuery) next.set('q', searchQuery);
     for (const key of Object.keys(keyMap))
       values(key).forEach((value) => next.append(key, value));
     if ((sort as HTMLSelectElement).value !== 'name')
@@ -111,7 +110,14 @@ export function initDirectory(): void {
   root
     .querySelectorAll<HTMLInputElement>('[data-filter]')
     .forEach((input) => input.addEventListener('change', update));
-  search?.addEventListener('input', update);
+  aiSearch?.addEventListener('input', () => {
+    searchQuery = getAiSearchInput()?.value.trim() || '';
+    aiSearchShell?.classList.toggle(
+      'ai-search-shell--has-query',
+      Boolean(searchQuery),
+    );
+    update();
+  });
   sort?.addEventListener('change', update);
   root
     .querySelectorAll<HTMLButtonElement>('[data-clear-filters]')
@@ -122,8 +128,16 @@ export function initDirectory(): void {
           .forEach((input) => {
             input.checked = false;
           });
-        (search as HTMLInputElement).value = '';
-        update();
+        const input = getAiSearchInput();
+        if (input) {
+          input.value = '';
+          input.dispatchEvent(
+            new Event('input', { bubbles: true, composed: true }),
+          );
+        } else {
+          searchQuery = '';
+          update();
+        }
       }),
     );
   const restore = (key: string, value: string) =>
@@ -138,8 +152,7 @@ export function initDirectory(): void {
       });
   let hasActiveFilters = false;
   params.forEach((value, key) => {
-    if (key === 'q' && search) (search as HTMLInputElement).value = value;
-    else if (key === 'sort' && sort) (sort as HTMLSelectElement).value = value;
+    if (key === 'sort' && sort) (sort as HTMLSelectElement).value = value;
     else if (keyMap[key]) {
       restore(key, value);
       hasActiveFilters = true;
@@ -244,15 +257,93 @@ export function initDirectory(): void {
       root.classList.toggle('grid-mode', button.dataset.view === 'grid');
     }),
   );
+  if (aiSearch) {
+    window.setTimeout(() => {
+      if (customElements.get('search-bar-snippet')) return;
+      const fallback = aiSearch.querySelector('.ai-search-fallback');
+      if (fallback)
+        fallback.textContent = 'AI search is temporarily unavailable';
+    }, 6000);
+    customElements.whenDefined('search-bar-snippet').then(() => {
+      const input = getAiSearchInput();
+      if (!input || !aiSearch.shadowRoot) return;
+
+      aiSearchShell?.classList.toggle(
+        'ai-search-shell--has-query',
+        Boolean(searchQuery),
+      );
+      input.type = 'search';
+      input.setAttribute('enterkeyhint', 'search');
+      input.setAttribute('autocorrect', 'off');
+      input.setAttribute('autocapitalize', 'none');
+      input.setAttribute('spellcheck', 'false');
+
+      if (!aiSearch.shadowRoot.querySelector('[data-ptt-search-overrides]')) {
+        const style = document.createElement('style');
+        style.dataset.pttSearchOverrides = 'true';
+        style.textContent = [
+          '.search-input{font:inherit;padding-right:34px;}',
+          '.search-view:has(.search-input:placeholder-shown) .search-content{display:none;}',
+          '.search-view:has(.search-input:not(:placeholder-shown)) .search-content{max-height:min(60vh,480px);overscroll-behavior:contain;box-shadow:var(--search-snippet-shadow-lg);}',
+          '.button{color:var(--ptt-search-button-text,#0a0a0a);font-family:var(--font-mono,monospace);font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;}',
+          'a.search-result-item{border-radius:2px;}',
+          'a.search-result-item:hover{transform:none;}',
+          '.search-result-title{font-weight:600;}',
+          '.search-result-url,.search-count{font-family:var(--font-mono,monospace);}',
+        ].join('');
+        aiSearch.shadowRoot.appendChild(style);
+      }
+
+      const entityDecoder = document.createElement('textarea');
+      const cleanResultText = (value: string) => {
+        entityDecoder.innerHTML = value;
+        return entityDecoder.value
+          .replace(/<[^>]*>/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      };
+      const sanitizeResultText = () => {
+        aiSearch.shadowRoot
+          ?.querySelectorAll('.search-result-title, .search-result-snippet')
+          .forEach((element) => {
+            const current = element.textContent || '';
+            const cleaned = cleanResultText(current);
+            if (current !== cleaned) element.textContent = cleaned;
+          });
+      };
+      const resultsWrapper = aiSearch.shadowRoot.querySelector(
+        '.search-results-wrapper',
+      );
+      if (resultsWrapper) {
+        new MutationObserver(sanitizeResultText).observe(resultsWrapper, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+        });
+      }
+
+      if (searchQuery && !input.value) {
+        input.value = searchQuery;
+        input.dispatchEvent(
+          new Event('input', { bubbles: true, composed: true }),
+        );
+      }
+    });
+  }
   document.addEventListener('keydown', (event) => {
-    const target = event.target as HTMLElement;
-    if (
-      event.key === '/' &&
-      !['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
-    ) {
-      event.preventDefault();
-      (search as HTMLInputElement)?.focus();
-    }
+    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey)
+      return;
+    const path = event.composedPath();
+    const isTyping = path.some(
+      (target) =>
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable),
+    );
+    if (isTyping) return;
+    event.preventDefault();
+    getAiSearchInput()?.focus();
   });
   const palette = root.querySelector<HTMLElement>('[data-palette]');
   const paletteInput = root.querySelector<HTMLInputElement>(
