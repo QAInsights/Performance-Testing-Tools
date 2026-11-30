@@ -78,6 +78,10 @@ test('AI search state is reflected in the URL and command palette opens', async 
   await expect(
     page.getByRole('button', { name: 'Open command palette' }),
   ).toHaveCount(0);
+  await page.evaluate(() =>
+    window.scrollTo({ top: 1000, behavior: 'instant' }),
+  );
+  const scrollBeforePalette = await page.evaluate(() => window.scrollY);
   await page.keyboard.press('Control+K');
   const palette = page.getByRole('dialog', { name: 'COMMAND PALETTE' });
   const backdrop = page.locator('.palette-backdrop');
@@ -114,6 +118,7 @@ test('AI search state is reflected in the URL and command palette opens', async 
   await expect(page.locator('.palette-item:focus')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(palette).toBeHidden();
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollBeforePalette);
   await expect
     .poll(() =>
       page.evaluate(() => {
