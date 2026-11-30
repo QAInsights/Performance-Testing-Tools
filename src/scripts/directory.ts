@@ -285,6 +285,7 @@ export function initDirectory(): void {
           '.search-input{font:inherit;padding-right:34px;}',
           '.search-view:has(.search-input:placeholder-shown) .search-content{display:none;}',
           '.search-view:has(.search-input:not(:placeholder-shown)) .search-content{max-height:min(60vh,480px);overscroll-behavior:contain;box-shadow:var(--search-snippet-shadow-lg);}',
+          '@media (max-width:620px){.search-view:has(.search-input:not(:placeholder-shown)) .search-content{position:static;box-shadow:none;max-height:min(55vh,420px);}}',
           '.button{color:var(--ptt-search-button-text,#0a0a0a);font-family:var(--font-mono,monospace);font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;}',
           'a.search-result-item{border-radius:2px;}',
           'a.search-result-item:hover{transform:none;}',
