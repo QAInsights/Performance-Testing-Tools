@@ -24,6 +24,9 @@ class MockSearchBarSnippet extends HTMLElement {
     content.append(results);
     view.append(input, content);
     this.shadowRoot.append(view);
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') input.value = '';
+    });
     input.addEventListener('input', () => {
       results.replaceChildren();
       if (!input.value) return;
@@ -110,6 +113,18 @@ test('AI search state is reflected in the URL and command palette opens', async 
   await expect(page.locator('.palette-item:focus')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(palette).toBeHidden();
+});
+
+test('Escape-cleared AI search is removed from the URL', async ({ page }) => {
+  await mockCloudflareAiSearch(page);
+  await page.goto(path());
+  const aiSearch = page.getByLabel('Search performance testing tools with AI');
+  await aiSearch.fill('jmeter');
+  await expect(page).toHaveURL(/q=jmeter/);
+  await page.keyboard.press('Escape');
+  await expect(page).not.toHaveURL(/[?&]q=/);
+  await page.reload();
+  await expect(aiSearch).toHaveValue('');
 });
 
 test('AI search restores the query parameter without filtering rows', async ({

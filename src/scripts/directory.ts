@@ -332,6 +332,19 @@ export function initDirectory(): void {
     });
   }
   document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    window.setTimeout(() => {
+      const nextQuery = getAiSearchInput()?.value.trim() || '';
+      if (nextQuery === searchQuery) return;
+      searchQuery = nextQuery;
+      aiSearchShell?.classList.toggle(
+        'ai-search-shell--has-query',
+        Boolean(searchQuery),
+      );
+      update();
+    }, 0);
+  });
+  document.addEventListener('keydown', (event) => {
     if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey)
       return;
     const path = event.composedPath();
