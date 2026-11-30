@@ -434,7 +434,7 @@
   z-index: 2;
   display: flex;
   align-items: center;
-  flex: 1;
+  flex: 0 1 520px;
   min-width: 0;
 }
 .ai-search-snippet {
@@ -530,6 +530,7 @@
   opacity: 0;
 }
 .sort-wrap {
+  margin-left: auto;
   color: var(--color-surface-300);
   font-size: 13px;
   white-space: nowrap;
@@ -778,6 +779,7 @@
   }
   .sort-wrap {
     flex: 1;
+    margin-left: 0;
   }
   .table-wrap {
     display: none;

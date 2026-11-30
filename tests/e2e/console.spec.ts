@@ -115,6 +115,25 @@ test('AI search state is reflected in the URL and command palette opens', async 
   await expect(palette).toBeHidden();
 });
 
+test('desktop AI search stays compact and left aligned in the toolbar', async ({
+  page,
+}) => {
+  await mockCloudflareAiSearch(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(path());
+  const controlBox = await page.locator('.controlbar').boundingBox();
+  const searchBox = await page.locator('.ai-search-shell').boundingBox();
+  const viewBox = await page.locator('.view-toggle').boundingBox();
+  expect(controlBox).not.toBeNull();
+  expect(searchBox).not.toBeNull();
+  expect(viewBox).not.toBeNull();
+  expect(searchBox!.x - controlBox!.x).toBeLessThan(30);
+  expect(searchBox!.width).toBeLessThanOrEqual(521);
+  expect(
+    controlBox!.x + controlBox!.width - (viewBox!.x + viewBox!.width),
+  ).toBeLessThan(30);
+});
+
 test('Escape-cleared AI search is removed from the URL', async ({ page }) => {
   await mockCloudflareAiSearch(page);
   await page.goto(path());
