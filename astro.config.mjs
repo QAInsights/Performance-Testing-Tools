@@ -8,6 +8,7 @@ export default defineConfig({
   site: siteOrigin,
   base: siteBase,
   output: 'static',
+  trailingSlash: 'always',
   integrations: [
     sitemap({
       filter: (page) => isSitemapPage(page),

@@ -44,7 +44,11 @@ const ecosystem = ecosystemLinksForTool(tool);
             </a>
           )}
           {compares.map((item) => (
-            <a class="similar-item panel focus-ring" href={item.href}>
+            <a
+              class="similar-item panel focus-ring"
+              href={item.href}
+              rel={item.staticPage ? undefined : 'nofollow'}
+            >
               <span>{item.label}</span>
               <small>
                 {item.staticPage ? 'Static comparison' : 'Open Test Rig'}
@@ -77,12 +81,20 @@ const ecosystem = ecosystemLinksForTool(tool);
         <p class="eyebrow">FILTER DIRECTORY</p>
         <div class="chip-row">
           {languages.map((chip) => (
-            <a class="filter-chip focus-ring" href={chip.href}>
+            <a
+              class="filter-chip focus-ring"
+              href={chip.href}
+              rel={chip.href.includes('?') ? 'nofollow' : undefined}
+            >
               {chip.label}
             </a>
           ))}
           {protocols.map((chip) => (
-            <a class="filter-chip focus-ring" href={chip.href}>
+            <a
+              class="filter-chip focus-ring"
+              href={chip.href}
+              rel={chip.href.includes('?') ? 'nofollow' : undefined}
+            >
               {chip.label}
             </a>
           ))}

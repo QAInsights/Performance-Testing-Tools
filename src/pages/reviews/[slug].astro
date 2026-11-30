@@ -500,7 +500,11 @@ const moreReviews = reviews
           <h2>Compare with</h2>
           {
             compareLinks.map((item) => (
-              <a class="review-related-link" href={item.href}>
+              <a
+                class="review-related-link"
+                href={item.href}
+                rel={item.staticPage ? undefined : 'nofollow'}
+              >
                 <span>{item.label}</span>
                 <small>
                   {item.staticPage

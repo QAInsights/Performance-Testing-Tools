@@ -1,5 +1,6 @@
 {
   "framework": "astro",
+  "trailingSlash": true,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm ci"

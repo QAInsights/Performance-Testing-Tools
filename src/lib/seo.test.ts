@@ -10,7 +10,7 @@ import {
   reviewsItemList,
   websiteSchema,
 } from './seo';
-import { absoluteUrl, baseUrl } from './urls';
+import { absoluteUrl, baseUrl, siteUrl } from './urls';
 import { canonicalBase, joinBase, siteBase, siteOrigin } from '../config/site';
 import { datasetLastVerified, tools } from '../data/tools';
 import { buildToolFaq } from './toolFaq';
@@ -77,6 +77,15 @@ describe('SEO structured data', () => {
     expect(absoluteUrl('compare?tools=apache-jmeter,grafana-k6')).toBe(
       'https://perf.jmeter.ai/compare/?tools=apache-jmeter,grafana-k6',
     );
+    expect(siteUrl('')).toBe('/');
+    expect(siteUrl('about')).toBe('/about/');
+    expect(siteUrl('about#methodology')).toBe('/about/#methodology');
+    expect(siteUrl('compare?tools=apache-jmeter,grafana-k6')).toBe(
+      '/compare/?tools=apache-jmeter,grafana-k6',
+    );
+    expect(siteUrl('?language=Java')).toBe('/?language=Java');
+    expect(siteUrl('tools/apache-jmeter.md')).toBe('/tools/apache-jmeter.md');
+    expect(siteUrl('tools.json')).toBe('/tools.json');
   });
 
   it('keeps serving paths out of canonical URLs', () => {
