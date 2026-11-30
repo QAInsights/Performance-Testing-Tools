@@ -1,19 +1,88 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { sitePath } from './paths';
 
 const path = (value = '') => sitePath(value);
 
-test('search state is reflected in the URL and command palette opens', async ({
+const mockAiSearchScript = `
+class MockSearchBarSnippet extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+  }
+
+  connectedCallback() {
+    const view = document.createElement('div');
+    view.className = 'search-view';
+    const input = document.createElement('input');
+    input.className = 'search-input';
+    input.placeholder = 'Ask about tools, protocols, vendors…';
+    input.setAttribute('aria-label', 'Search performance testing tools with AI');
+    const content = document.createElement('div');
+    content.className = 'search-content';
+    const results = document.createElement('div');
+    results.className = 'search-results-wrapper';
+    content.append(results);
+    view.append(input, content);
+    this.shadowRoot.append(view);
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') input.value = '';
+    });
+    input.addEventListener('input', () => {
+      results.replaceChildren();
+      if (!input.value) return;
+      const item = document.createElement('a');
+      item.className = 'search-result-item';
+      item.href = 'https://perf.jmeter.ai/tools/apache-jmeter';
+      const title = document.createElement('div');
+      title.className = 'search-result-title';
+      title.textContent = 'Apache JMeter';
+      item.append(title);
+      results.append(item);
+    });
+  }
+}
+customElements.define('search-bar-snippet', MockSearchBarSnippet);
+`;
+
+const mockCloudflareAiSearch = (page: Page) =>
+  page.route(
+    'https://f26c3b2c-9eb5-49f9-9425-35070a934ea0.search.ai.cloudflare.com/assets/v0.0.40/search-snippet.es.js',
+    (route) =>
+      route.fulfill({
+        contentType: 'application/javascript',
+        body: mockAiSearchScript,
+      }),
+  );
+
+test('AI search state is reflected in the URL and command palette opens', async ({
   page,
 }) => {
+  await mockCloudflareAiSearch(page);
   await page.goto(path());
-  await page.getByLabel('Search tools').fill('jmeter');
+  const aiSearch = page.getByLabel('Search performance testing tools with AI');
+  await expect(page.locator('[data-ai-search]')).toHaveAttribute(
+    'hide-branding',
+    'true',
+  );
+  await expect(aiSearch).toBeVisible();
+  await expect(aiSearch).toHaveAttribute('type', 'search');
+  const initialCount = await page.locator('[data-results-count]').textContent();
+  await aiSearch.fill('jmeter');
   await expect(page).toHaveURL(/q=jmeter/);
   await expect(page.locator('tr[data-tool="apache-jmeter"]')).toBeVisible();
-  await expect(page.locator('tr[data-tool="grafana-k6"]')).toBeHidden();
-  await page
-    .getByRole('button', { name: 'Open command palette' })
-    .press('Enter');
+  await expect(page.locator('tr[data-tool="grafana-k6"]')).toBeVisible();
+  await expect(page.locator('[data-results-count]')).toHaveText(
+    initialCount || '',
+  );
+  await expect(page.locator('.search-result-item')).toHaveCount(1);
+  await expect(
+    page.getByRole('button', { name: 'Open command palette' }),
+  ).toHaveCount(0);
+  await page.evaluate(() =>
+    window.scrollTo({ top: 1000, behavior: 'instant' }),
+  );
+  const scrollBeforePalette = await page.evaluate(() => window.scrollY);
+  await page.keyboard.press('Control+K');
   const palette = page.getByRole('dialog', { name: 'COMMAND PALETTE' });
   const backdrop = page.locator('.palette-backdrop');
   await expect(palette).toBeVisible();
@@ -49,25 +118,69 @@ test('search state is reflected in the URL and command palette opens', async ({
   await expect(page.locator('.palette-item:focus')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(palette).toBeHidden();
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollBeforePalette);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const host = document.querySelector('[data-ai-search]');
+        return (
+          host?.shadowRoot?.activeElement ===
+          host?.shadowRoot?.querySelector('input')
+        );
+      }),
+    )
+    .toBe(true);
 });
 
-test('directory search keeps curated capability terms matchable', async ({
+test('desktop AI search stays compact and left aligned in the toolbar', async ({
   page,
 }) => {
+  await mockCloudflareAiSearch(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(path());
-  await page.getByLabel('Search tools').fill('test data');
-  await expect(page.locator('tr[data-tool="apache-jmeter"]')).toBeHidden();
-  await expect(page.locator('tr[data-tool="blazemeter"]')).toBeVisible();
-  await page.getByLabel('Search tools').fill('single machine');
-  await expect(page.locator('tr[data-tool="apache-jmeter"]')).toBeHidden();
-  await expect(page.locator('tr[data-tool="wrk"]')).toBeVisible();
+  const controlBox = await page.locator('.controlbar').boundingBox();
+  const searchBox = await page.locator('.ai-search-shell').boundingBox();
+  const viewBox = await page.locator('.view-toggle').boundingBox();
+  expect(controlBox).not.toBeNull();
+  expect(searchBox).not.toBeNull();
+  expect(viewBox).not.toBeNull();
+  expect(searchBox!.x - controlBox!.x).toBeGreaterThanOrEqual(0);
+  expect(searchBox!.x - controlBox!.x).toBeLessThan(30);
+  expect(searchBox!.width).toBeGreaterThan(480);
+  expect(searchBox!.width).toBeLessThanOrEqual(521);
+  expect(
+    controlBox!.x + controlBox!.width - (viewBox!.x + viewBox!.width),
+  ).toBeGreaterThanOrEqual(0);
+  expect(
+    controlBox!.x + controlBox!.width - (viewBox!.x + viewBox!.width),
+  ).toBeLessThan(30);
 });
 
-test('directory search finds Locust-capable Azure Load Testing', async ({
+test('Escape-cleared AI search is removed from the URL', async ({ page }) => {
+  await mockCloudflareAiSearch(page);
+  await page.goto(path());
+  const aiSearch = page.getByLabel('Search performance testing tools with AI');
+  await aiSearch.fill('jmeter');
+  await expect(page).toHaveURL(/q=jmeter/);
+  await page.keyboard.press('Control+K');
+  await expect(
+    page.getByRole('dialog', { name: 'COMMAND PALETTE' }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page).not.toHaveURL(/[?&]q=/);
+  await page.reload();
+  await expect(aiSearch).toHaveValue('');
+});
+
+test('AI search restores the query parameter without filtering rows', async ({
   page,
 }) => {
+  await mockCloudflareAiSearch(page);
   await page.goto(`${path()}?q=Locust`);
-  await expect(page.locator('tr[data-tool="apache-jmeter"]')).toBeHidden();
+  await expect(
+    page.getByLabel('Search performance testing tools with AI'),
+  ).toHaveValue('Locust');
+  await expect(page.locator('tr[data-tool="apache-jmeter"]')).toBeVisible();
   await expect(
     page.locator('tr[data-tool="azure-load-testing"]'),
   ).toBeVisible();
@@ -76,7 +189,11 @@ test('directory search finds Locust-capable Azure Load Testing', async ({
 test('python filter keeps Locust-capable Azure Load Testing visible', async ({
   page,
 }) => {
+  await mockCloudflareAiSearch(page);
   await page.goto(`${path()}?q=JMeter&language=Python`);
+  await expect(
+    page.getByLabel('Search performance testing tools with AI'),
+  ).toHaveValue('JMeter');
   await expect(page.locator('tr[data-tool="apache-jmeter"]')).toBeHidden();
   await expect(
     page.locator('tr[data-tool="azure-load-testing"]'),
@@ -108,10 +225,12 @@ test('released-date sorting puts undated tools last', async ({ page }) => {
 
 test('empty state and desktop grid view are usable', async ({ page }) => {
   await page.goto(path());
-  await page.getByLabel('Search tools').fill('no-such-performance-tool');
+  await page.locator('[data-filter="license"][value="Freemium"]').check();
+  await page.locator('[data-filter="status"][value="Unknown"]').check();
   await expect(page.locator('[data-empty]')).toBeVisible();
   await expect(page.locator('[data-tool-list] tr:visible')).toHaveCount(0);
-  await page.getByLabel('Search tools').fill('');
+  await page.locator('[data-clear-filters]').first().click();
+  await expect(page.locator('[data-empty]')).toBeHidden();
   await page.getByRole('button', { name: 'Grid view' }).click();
   await expect(page.getByRole('button', { name: 'Grid view' })).toHaveAttribute(
     'aria-pressed',

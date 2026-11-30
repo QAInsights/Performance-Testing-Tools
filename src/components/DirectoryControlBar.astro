@@ -3,14 +3,26 @@
 ---
 
 <div class="controlbar panel">
-  <label class="search-wrap"
-    ><span aria-hidden="true">⌕</span><input
-      data-search
-      type="search"
-      placeholder="Search tools, protocols, vendors…"
-      aria-label="Search tools"
-    /><kbd aria-label="Press slash to focus search">/</kbd></label
-  >
+  <search class="ai-search-shell">
+    <search-bar-snippet
+      id="aiToolSearch"
+      data-ai-search
+      class="ai-search-snippet"
+      api-url="https://f26c3b2c-9eb5-49f9-9425-35070a934ea0.search.ai.cloudflare.com"
+      placeholder="Ask about tools, protocols, vendors…"
+      max-results="8"
+      max-render-results="8"
+      show-url="true"
+      show-date="true"
+      hide-branding="true"
+      hide-thumbnails
+      theme="dark"
+      translations='{"searchInputAriaLabel":"Search performance testing tools with AI","searchButtonLabel":"Ask AI"}'
+    >
+      <span class="ai-search-fallback" role="status">Loading AI search…</span>
+    </search-bar-snippet>
+    <kbd aria-label="Press slash to focus AI search">/</kbd>
+  </search>
   <label class="sort-wrap mono"
     >SORT <select data-sort aria-label="Sort tools"
       ><option value="name">Name</option><option value="category"
@@ -36,3 +48,10 @@
     >
   </div>
 </div>
+
+<script
+  is:inline
+  type="module"
+  async
+  src="https://f26c3b2c-9eb5-49f9-9425-35070a934ea0.search.ai.cloudflare.com/assets/v0.0.40/search-snippet.es.js"
+></script>
