@@ -756,6 +756,7 @@
   .rail-nav {
     display: flex;
     margin: 16px -4px 0;
+    overflow-x: auto;
   }
   .rail-nav a {
     flex: 1;
