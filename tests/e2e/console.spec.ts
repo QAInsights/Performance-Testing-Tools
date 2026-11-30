@@ -75,9 +75,10 @@ test('AI search state is reflected in the URL and command palette opens', async 
     initialCount || '',
   );
   await expect(page.locator('.search-result-item')).toHaveCount(1);
-  await page
-    .getByRole('button', { name: 'Open command palette' })
-    .press('Enter');
+  await expect(
+    page.getByRole('button', { name: 'Open command palette' }),
+  ).toHaveCount(0);
+  await page.keyboard.press('Control+K');
   const palette = page.getByRole('dialog', { name: 'COMMAND PALETTE' });
   const backdrop = page.locator('.palette-backdrop');
   await expect(palette).toBeVisible();
@@ -145,9 +146,7 @@ test('Escape-cleared AI search is removed from the URL', async ({ page }) => {
   const aiSearch = page.getByLabel('Search performance testing tools with AI');
   await aiSearch.fill('jmeter');
   await expect(page).toHaveURL(/q=jmeter/);
-  await page
-    .getByRole('button', { name: 'Open command palette' })
-    .press('Enter');
+  await page.keyboard.press('Control+K');
   await expect(
     page.getByRole('dialog', { name: 'COMMAND PALETTE' }),
   ).toBeVisible();

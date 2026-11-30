@@ -229,11 +229,11 @@
   gap: 20px;
   padding: 9px 0 23px;
 }
-/* Title left · sponsor box in the mid-right · palette far right */
+/* Title left · sponsor box in the mid-right */
 .topbar--with-sponsor {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(200px, 260px) auto;
-  grid-template-areas: 'copy sponsor palette';
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+  grid-template-areas: 'copy sponsor';
   align-items: center;
   column-gap: 28px;
 }
@@ -243,10 +243,6 @@
 }
 .topbar--with-sponsor .sponsor-slot {
   grid-area: sponsor;
-}
-.topbar-palette {
-  grid-area: palette;
-  align-self: start;
 }
 .topbar h1 {
   font-size: clamp(30px, 4vw, 52px);
@@ -400,27 +396,15 @@
     grid-template-columns: 1fr;
   }
 }
-.icon-button {
-  background: transparent;
-  color: var(--color-surface-100);
-  border: 1px solid var(--color-teal-700);
-  padding: 9px 12px;
-  cursor: pointer;
-}
 @media (max-width: 900px) {
   .topbar--with-sponsor {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      'copy palette'
-      'sponsor sponsor';
+      'copy'
+      'sponsor';
   }
   .sponsor-slot {
     min-height: 88px;
-  }
-}
-@media (max-width: 700px) {
-  .topbar--with-sponsor {
-    grid-template-columns: 1fr auto;
   }
 }
 .controlbar {
