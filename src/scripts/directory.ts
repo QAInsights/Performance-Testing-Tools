@@ -334,7 +334,9 @@ export function initDirectory(): void {
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     window.setTimeout(() => {
-      const nextQuery = getAiSearchInput()?.value.trim() || '';
+      const input = getAiSearchInput();
+      if (!input) return;
+      const nextQuery = input.value.trim();
       if (nextQuery === searchQuery) return;
       searchQuery = nextQuery;
       aiSearchShell?.classList.toggle(
