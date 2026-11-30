@@ -750,7 +750,7 @@
 }
 @media (max-width: 900px) {
   .directory-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 14px;
   }
   .rail-nav {
