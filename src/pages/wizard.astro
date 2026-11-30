@@ -152,6 +152,7 @@ const serializedTools = tools.map(
         data-analytics-event="compare_open"
         data-analytics-placement="wizard"
         href={siteUrl('compare')}
+        rel="nofollow"
         hidden>COMPARE TOP 3 IN TEST RIG →</a
       >
     </section>
@@ -244,7 +245,7 @@ const serializedTools = tools.map(
         head.className = 'wizard-result-head';
         const title = document.createElement('h3');
         const link = document.createElement('a');
-        link.href = `${projectBase}/tools/${tool.slug}`;
+        link.href = `${projectBase}/tools/${tool.slug}/`;
         link.textContent = tool.name;
         title.append(link);
         const scoreChip = document.createElement('span');
@@ -273,7 +274,7 @@ const serializedTools = tools.map(
     if (empty) empty.hidden = top.length !== 0;
     if (compareRig) {
       compareRig.hidden = top.length < 2;
-      compareRig.href = `${projectBase}/compare?tools=${top
+      compareRig.href = `${projectBase}/compare/?tools=${top
         .slice(0, 3)
         .map(({ tool }) => tool.slug)
         .join(',')}`;

@@ -6,12 +6,25 @@ const runtimeBase = () =>
     : siteBase
   ).replace(/\/+$/, '');
 
+function ensurePageTrailingSlash(joinedPath: string): string {
+  const [, joinedPathname = '/', suffix = ''] =
+    joinedPath.match(/^([^?#]*)([?#].*)?$/) || [];
+  const hasFileExtension = /(?:^|\/)[^/]+\.[^/]+$/.test(joinedPathname);
+  if (hasFileExtension) {
+    return `${joinedPathname}${suffix}`;
+  }
+  const pagePath = joinedPathname.endsWith('/')
+    ? joinedPathname
+    : `${joinedPathname}/`;
+  return `${pagePath}${suffix}`;
+}
+
 export function baseUrl(path = ''): string {
   return joinBase(path, runtimeBase() || '/');
 }
 
 export function siteUrl(path = ''): string {
-  return baseUrl(path);
+  return ensurePageTrailingSlash(baseUrl(path));
 }
 
 export function absoluteUrl(
@@ -29,15 +42,6 @@ export function absoluteUrl(
       ? cleanPath.slice(servingSegment.length).replace(/^\/+/, '')
       : cleanPath;
   const joinedPath = joinBase(canonicalPath, base);
-  const [, joinedPathname, suffix = ''] =
-    joinedPath.match(/^([^?#]*)([?#].*)?$/) || [];
-  const hasFileExtension = /(?:^|\/)[^/]+\.[^/]+$/.test(joinedPathname);
   const normalizedOrigin = origin.replace(/\/+$/, '');
-  if (hasFileExtension) {
-    return `${normalizedOrigin}${joinedPathname}${suffix}`;
-  }
-  const pagePath = joinedPathname.endsWith('/')
-    ? joinedPathname
-    : `${joinedPathname}/`;
-  return `${normalizedOrigin}${pagePath}${suffix}`;
+  return `${normalizedOrigin}${ensurePageTrailingSlash(joinedPath)}`;
 }

@@ -47,14 +47,14 @@ const serializedTools = tools.map(
 );
 const comparisonSpecs = allComparisonSpecs(tools);
 
-// Static HTML ships empty; client hydrates from ?tools=. Empty rig is noindex.
-const emptyCompare = true;
+// Interactive client-side comparison rig; static indexable comparisons live under /vs/.
+const noIndexCompare = true;
 ---
 
 <ConsoleLayout
   title={compareTitle()}
   description={compareDescription()}
-  noIndex={emptyCompare}
+  noIndex={noIndexCompare}
 >
   <main class="compare-page">
     <nav class="breadcrumbs mono">
@@ -107,28 +107,11 @@ const emptyCompare = true;
     .filter((tool) => selected.includes(tool.slug))
     .slice(0, 3);
 
-  const setNoIndex = (on) => {
-    let robots = document.querySelector('meta[name="robots"]');
-    if (on) {
-      if (!robots) {
-        robots = document.createElement('meta');
-        robots.setAttribute('name', 'robots');
-        document.head.append(robots);
-      }
-      robots.setAttribute('content', 'noindex, nofollow');
-    } else if (robots && robots.getAttribute('content')?.includes('noindex')) {
-      // Populated shareable comparisons should be crawlable when tools are present.
-      robots.remove();
-    }
-  };
-
   if (!data.length) {
     if (empty) empty.hidden = false;
-    setNoIndex(true);
   } else if (matrix) {
     if (empty) empty.hidden = true;
     if (actions) actions.hidden = false;
-    setNoIndex(false);
     const names = data.map((tool) => tool.name);
     document.title = `${names.join(' vs ')} Spec Comparison · Performance Testing Tools`;
     const desc = document.querySelector('meta[name="description"]');

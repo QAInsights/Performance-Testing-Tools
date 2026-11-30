@@ -126,6 +126,7 @@ const compareQuery = [left.slug, right.slug].sort().join(',');
         <a
           class="button button--ghost"
           href={siteUrl(`compare?tools=${compareQuery}`)}
+          rel="nofollow"
           data-analytics-event="vs_compare_click"
           data-analytics-pair={spec.pairPath}
           data-analytics-placement="vs">Open Test Rig</a

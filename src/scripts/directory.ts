@@ -217,7 +217,7 @@ export function initDirectory(): void {
     if (compareButton) {
       compareButton.disabled = selected.size < 2;
       compareButton.onclick = () => {
-        location.href = `${projectBase}/compare?tools=${[...selected].join(',')}`;
+        location.href = `${projectBase}/compare/?tools=${[...selected].join(',')}`;
       };
     }
     syncUrl();
@@ -403,7 +403,7 @@ export function initDirectory(): void {
       ...toolsEntries,
       ...paletteCategories.map((cat) => ({
         label: `Category: ${cat}`,
-        href: `${projectBase}/categories/${cat.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}`,
+        href: `${projectBase}/categories/${cat.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}/`,
       })),
       ...paletteFilters,
     ];
