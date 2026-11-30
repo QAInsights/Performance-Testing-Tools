@@ -127,8 +127,13 @@ test('desktop AI search stays compact and left aligned in the toolbar', async ({
   expect(controlBox).not.toBeNull();
   expect(searchBox).not.toBeNull();
   expect(viewBox).not.toBeNull();
+  expect(searchBox!.x - controlBox!.x).toBeGreaterThanOrEqual(0);
   expect(searchBox!.x - controlBox!.x).toBeLessThan(30);
+  expect(searchBox!.width).toBeGreaterThan(480);
   expect(searchBox!.width).toBeLessThanOrEqual(521);
+  expect(
+    controlBox!.x + controlBox!.width - (viewBox!.x + viewBox!.width),
+  ).toBeGreaterThanOrEqual(0);
   expect(
     controlBox!.x + controlBox!.width - (viewBox!.x + viewBox!.width),
   ).toBeLessThan(30);
