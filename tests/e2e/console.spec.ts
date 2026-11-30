@@ -114,6 +114,17 @@ test('AI search state is reflected in the URL and command palette opens', async 
   await expect(page.locator('.palette-item:focus')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(palette).toBeHidden();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const host = document.querySelector('[data-ai-search]');
+        return (
+          host?.shadowRoot?.activeElement ===
+          host?.shadowRoot?.querySelector('input')
+        );
+      }),
+    )
+    .toBe(true);
 });
 
 test('desktop AI search stays compact and left aligned in the toolbar', async ({

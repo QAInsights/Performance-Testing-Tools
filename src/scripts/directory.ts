@@ -390,7 +390,8 @@ export function initDirectory(): void {
   };
   const closePalette = () => {
     if (palette) palette.hidden = true;
-    paletteOpener?.focus();
+    if (paletteOpener) paletteOpener.focus();
+    else getAiSearchInput()?.focus();
   };
   let paletteIndex = 0;
   const renderPalette = (query: string) => {
