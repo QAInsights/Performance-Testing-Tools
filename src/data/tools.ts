@@ -90,6 +90,16 @@ export const tools: Tool[] = [
     status: 'Active',
     generalPick: true,
     personalPick: true,
+    resources: [
+      {
+        label: 'Docker image',
+        url: 'https://hub.docker.com/r/qainsights/jmeter',
+      },
+      {
+        label: 'GitHub Action',
+        url: 'https://github.com/marketplace/actions/perfaction-for-jmeter',
+      },
+    ],
     tags: ['java', 'gui', 'plugins'],
   }),
   makeTool({
