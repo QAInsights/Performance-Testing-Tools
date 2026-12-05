@@ -14,7 +14,9 @@ export function isSitemapPage(page: string, base = siteBase): boolean {
       ? pathname.slice(basePath.length + 1)
       : pathname
   ).replace(/^\/+/, '');
-  return relative !== 'compare' && !/\.[^/]+$/.test(relative);
+  return (
+    relative !== 'compare' && relative !== '404' && !/\.[^/]+$/.test(relative)
+  );
 }
 
 export function sitemapLastmod(page: string, base = siteBase): string {

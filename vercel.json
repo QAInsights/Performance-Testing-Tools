@@ -3,5 +3,135 @@
   "trailingSlash": true,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "installCommand": "npm ci"
+  "installCommand": "npm ci",
+  "routes": [
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/markdown.*"
+        }
+      ],
+      "dest": "/index.md",
+      "headers": {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Vary": "Accept"
+      }
+    },
+    {
+      "src": "^/$",
+      "headers": {
+        "Vary": "Accept"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/(tools|vs|reviews|alternatives)/([^/.]+)/?$",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/markdown.*"
+        }
+      ],
+      "dest": "/$1/$2.md",
+      "headers": {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Vary": "Accept"
+      }
+    },
+    {
+      "src": "^/(tools|vs|reviews|alternatives)/([^/.]+)/?$",
+      "headers": {
+        "Vary": "Accept"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/\\.well-known/api-catalog$",
+      "headers": {
+        "Content-Type": "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\""
+      },
+      "continue": true
+    },
+    {
+      "src": "^/openapi\\.json$",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/.*\\.md$",
+      "headers": {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Vary": "Accept"
+      },
+      "continue": true
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "^/api(?:/.*)?$",
+      "dest": "/404.json",
+      "status": 404,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Accept"
+      }
+    },
+    {
+      "src": "^/.*\\.json$",
+      "dest": "/404.json",
+      "status": 404,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Accept"
+      }
+    },
+    {
+      "src": "^/(.*)$",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/markdown.*"
+        }
+      ],
+      "dest": "/404.md",
+      "status": 404,
+      "headers": {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Vary": "Accept"
+      }
+    },
+    {
+      "src": "^/(.*)$",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*application/json.*"
+        }
+      ],
+      "dest": "/404.json",
+      "status": 404,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Accept"
+      }
+    },
+    {
+      "src": "^/(.*)$",
+      "dest": "/404.html",
+      "status": 404,
+      "headers": {
+        "Content-Type": "text/html; charset=utf-8",
+        "Vary": "Accept"
+      }
+    }
+  ]
 }

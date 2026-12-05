@@ -24,6 +24,12 @@ export function organizationSchema() {
     name: organizationProfile.name,
     url: organizationProfile.url,
     sameAs: [...organizationProfile.sameAs],
+    knowsAbout: [
+      'Performance Testing Tools',
+      'Load Testing Tools',
+      'Test Rig',
+      'Apache JMeter',
+    ],
   };
 }
 
@@ -32,8 +38,10 @@ export function websiteSchema(catalog = tools) {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: siteName,
+    alternateName: ['perf.jmeter.ai', 'QAInsights Performance Testing Tools'],
     url: absoluteUrl(''),
     description: homeDescription(catalog),
+    sameAs: ['https://github.com/QAInsights/Performance-Testing-Tools'],
     publisher: {
       '@type': 'Organization',
       name: organizationProfile.name,
@@ -79,7 +87,10 @@ export function datasetSchema(catalog = tools) {
       ...curatorPerson,
     },
     dateModified: datasetLastVerified,
+    alternateName: 'perf.jmeter.ai Performance Testing Tools Directory',
     keywords: [
+      'performance testing tools directory',
+      'Test Rig',
       'performance testing',
       'load testing',
       'jmeter',
@@ -88,6 +99,16 @@ export function datasetSchema(catalog = tools) {
       'locust',
     ],
     distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: absoluteUrl('tools.json'),
+      },
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/openapi+json',
+        contentUrl: absoluteUrl('openapi.json'),
+      },
       {
         '@type': 'DataDownload',
         encodingFormat: 'text/plain',

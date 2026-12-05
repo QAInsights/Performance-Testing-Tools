@@ -79,8 +79,36 @@ describe('generated public content', () => {
 
   it('uses indexable robots directives for the default build', () => {
     expect(readFileSync('public/robots.txt', 'utf8')).toBe(
-      '# Performance Testing Tools — https://perf.jmeter.ai\n# Machine-readable catalog: https://perf.jmeter.ai/llms.txt\n# Full catalog: https://perf.jmeter.ai/llms-full.txt\n# Structured data: https://perf.jmeter.ai/tools.json\n\nUser-agent: *\nAllow: /\n\n# Answer engines and AI crawlers are explicitly welcome.\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Claude-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nUser-agent: Applebot-Extended\nAllow: /\n\nUser-agent: CCBot\nAllow: /\n\nSitemap: https://perf.jmeter.ai/sitemap-index.xml\n',
+      '# Performance Testing Tools — https://perf.jmeter.ai\n# Machine-readable catalog: https://perf.jmeter.ai/llms.txt\n# Full catalog: https://perf.jmeter.ai/llms-full.txt\n# OpenAPI specification: https://perf.jmeter.ai/openapi.json\n# API catalog: https://perf.jmeter.ai/.well-known/api-catalog\n# Structured data: https://perf.jmeter.ai/tools.json\n\nUser-agent: *\nAllow: /\n\n# Answer engines and AI crawlers are explicitly welcome.\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Claude-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nUser-agent: Applebot-Extended\nAllow: /\n\nUser-agent: CCBot\nAllow: /\n\nSitemap: https://perf.jmeter.ai/sitemap-index.xml\n',
     );
+  });
+
+  it('publishes OpenAPI, RFC 9727 api-catalog, homepage Markdown, and agent 404 files', () => {
+    expect(existsSync('public/openapi.json')).toBe(true);
+    expect(existsSync('public/.well-known/api-catalog')).toBe(true);
+    expect(existsSync('public/index.md')).toBe(true);
+    expect(existsSync('public/404.md')).toBe(true);
+    expect(existsSync('public/404.json')).toBe(true);
+
+    const openApi = JSON.parse(readFileSync('public/openapi.json', 'utf8'));
+    expect(openApi.openapi).toBe('3.1.0');
+    expect(openApi.paths['/tools.json']).toBeDefined();
+    expect(openApi.paths['/tools/{slug}.json']).toBeDefined();
+
+    const apiCatalog = JSON.parse(
+      readFileSync('public/.well-known/api-catalog', 'utf8'),
+    );
+    expect(apiCatalog.linkset[0]['service-desc'][0].href).toBe(
+      'https://perf.jmeter.ai/openapi.json',
+    );
+
+    const notFoundMd = readFileSync('public/404.md', 'utf8');
+    expect(notFoundMd.length).toBeGreaterThan(20);
+    expect(notFoundMd).toContain('https://perf.jmeter.ai/llms.txt');
+
+    const notFoundJson = JSON.parse(readFileSync('public/404.json', 'utf8'));
+    expect(notFoundJson.error.code).toBe('NOT_FOUND');
+    expect(notFoundJson.status).toBe(404);
   });
 
   it('builds complete markdown mirrors without placeholder artifacts', () => {

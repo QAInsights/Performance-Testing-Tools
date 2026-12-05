@@ -117,6 +117,7 @@ describe('SEO structured data', () => {
     expect(isSitemapPage('https://perf.jmeter.ai/tools/apache-jmeter.md')).toBe(
       false,
     );
+    expect(isSitemapPage('https://perf.jmeter.ai/404/')).toBe(false);
   });
 
   it('resolves sitemap lastmod dates from enrichment with dataset fallback', () => {
@@ -265,12 +266,17 @@ describe('SEO structured data', () => {
     expect(list.itemListElement[0].name).not.toBe(reviews[0].slug);
   });
 
-  it('includes SearchAction and Organization sameAs', () => {
+  it('includes SearchAction, brand entity links, and Organization sameAs', () => {
     const site = websiteSchema();
     expect(site.potentialAction['@type']).toBe('SearchAction');
     expect(site.potentialAction.target.urlTemplate).toContain('?q=');
+    expect(site.alternateName).toContain('perf.jmeter.ai');
+    expect(site.sameAs).toContain(
+      'https://github.com/QAInsights/Performance-Testing-Tools',
+    );
     const org = organizationSchema();
     expect(org.sameAs).toContain('https://github.com/QAInsights');
+    expect(org.knowsAbout).toContain('Performance Testing Tools');
   });
 
   it('uses free offer for open source and contact pricing for commercial', () => {

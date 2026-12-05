@@ -170,6 +170,8 @@ await writeFile(
   `# Performance Testing Tools — ${siteOrigin}
 # Machine-readable catalog: ${siteOrigin}${joinBase('llms.txt', canonicalBase)}
 # Full catalog: ${siteOrigin}${joinBase('llms-full.txt', canonicalBase)}
+# OpenAPI specification: ${siteOrigin}${joinBase('openapi.json', canonicalBase)}
+# API catalog: ${siteOrigin}${joinBase('.well-known/api-catalog', canonicalBase)}
 # Structured data: ${siteOrigin}${joinBase('tools.json', canonicalBase)}
 
 User-agent: *
