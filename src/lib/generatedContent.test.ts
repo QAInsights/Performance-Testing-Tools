@@ -79,21 +79,24 @@ describe('generated public content', () => {
 
   it('uses indexable robots directives for the default build', () => {
     expect(readFileSync('public/robots.txt', 'utf8')).toBe(
-      '# Performance Testing Tools — https://perf.jmeter.ai\n# Machine-readable catalog: https://perf.jmeter.ai/llms.txt\n# Full catalog: https://perf.jmeter.ai/llms-full.txt\n# OpenAPI specification: https://perf.jmeter.ai/openapi.json\n# API catalog: https://perf.jmeter.ai/.well-known/api-catalog\n# Structured data: https://perf.jmeter.ai/tools.json\n\nUser-agent: *\nAllow: /\n\n# Answer engines and AI crawlers are explicitly welcome.\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Claude-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nUser-agent: Applebot-Extended\nAllow: /\n\nUser-agent: CCBot\nAllow: /\n\nSitemap: https://perf.jmeter.ai/sitemap-index.xml\n',
+      '# Performance Testing Tools — https://perf.jmeter.ai\n# Developer portal: https://perf.jmeter.ai/developers/\n# Agent instructions: https://perf.jmeter.ai/agent-instructions.md\n# Machine-readable catalog: https://perf.jmeter.ai/llms.txt\n# Full catalog: https://perf.jmeter.ai/llms-full.txt\n# OpenAPI specification: https://perf.jmeter.ai/openapi.json\n# API catalog: https://perf.jmeter.ai/.well-known/api-catalog\n# Structured data: https://perf.jmeter.ai/tools.json\n\nUser-agent: *\nAllow: /\n\n# Answer engines and AI crawlers are explicitly welcome.\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Claude-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nUser-agent: Applebot-Extended\nAllow: /\n\nUser-agent: CCBot\nAllow: /\n\nSitemap: https://perf.jmeter.ai/sitemap-index.xml\n',
     );
   });
 
-  it('publishes OpenAPI, RFC 9727 api-catalog, homepage Markdown, and agent 404 files', () => {
+  it('publishes OpenAPI v1, RFC 9727 api-catalog, agent instructions, health, and 404 files', () => {
     expect(existsSync('public/openapi.json')).toBe(true);
     expect(existsSync('public/.well-known/api-catalog')).toBe(true);
     expect(existsSync('public/index.md')).toBe(true);
+    expect(existsSync('public/agent-instructions.md')).toBe(true);
+    expect(existsSync('public/api-health.json')).toBe(true);
     expect(existsSync('public/404.md')).toBe(true);
     expect(existsSync('public/404.json')).toBe(true);
 
     const openApi = JSON.parse(readFileSync('public/openapi.json', 'utf8'));
     expect(openApi.openapi).toBe('3.1.0');
-    expect(openApi.paths['/tools.json']).toBeDefined();
-    expect(openApi.paths['/tools/{slug}.json']).toBeDefined();
+    expect(openApi.paths['/api/v1/tools']).toBeDefined();
+    expect(openApi.paths['/api/v1/tools/{slug}']).toBeDefined();
+    expect(openApi.paths['/api/v1/health']).toBeDefined();
 
     const apiCatalog = JSON.parse(
       readFileSync('public/.well-known/api-catalog', 'utf8'),
@@ -101,6 +104,12 @@ describe('generated public content', () => {
     expect(apiCatalog.linkset[0]['service-desc'][0].href).toBe(
       'https://perf.jmeter.ai/openapi.json',
     );
+
+    const instructions = readFileSync('public/agent-instructions.md', 'utf8');
+    expect(instructions).toContain('## When to use this');
+
+    const concise = readFileSync('public/llms.txt', 'utf8');
+    expect(concise).toContain('## When to use this');
 
     const notFoundMd = readFileSync('public/404.md', 'utf8');
     expect(notFoundMd.length).toBeGreaterThan(20);

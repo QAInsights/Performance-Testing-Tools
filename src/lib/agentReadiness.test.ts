@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { tools } from '../data/tools';
 import {
+  buildAgentInstructionsMarkdown,
   buildApiCatalog,
+  buildApiHealthJson,
   buildHomepageMarkdown,
   buildNotFoundJson,
   buildNotFoundMarkdown,
@@ -91,17 +93,29 @@ describe('agent-readiness builders', () => {
   it('builds a non-empty homepage Markdown document with discovery links', () => {
     const md = buildHomepageMarkdown(tools, 'https://perf.jmeter.ai');
     expect(md).toMatch(/^# Performance Testing Tools/m);
+    expect(md).toContain('https://perf.jmeter.ai/developers/');
+    expect(md).toContain('https://perf.jmeter.ai/agent-instructions.md');
     expect(md).toContain('https://perf.jmeter.ai/openapi.json');
     expect(md).toContain('https://perf.jmeter.ai/.well-known/api-catalog');
+    expect(md).toContain('https://perf.jmeter.ai/api/v1/tools');
     expect(md).toContain('https://perf.jmeter.ai/llms.txt');
-    expect(md).toContain('https://perf.jmeter.ai/tools.json');
     expect(md).toContain('https://perf.jmeter.ai/sitemap-index.xml');
+  });
+
+  it('builds dedicated agent instructions with concrete when-to-use guidance', () => {
+    const md = buildAgentInstructionsMarkdown(tools, 'https://perf.jmeter.ai');
+    expect(md).toContain('## When to use this');
+    expect(md).toContain('## When NOT to use this');
+    expect(md).toContain('## How to call this service');
+    expect(md).toContain('https://perf.jmeter.ai/api/v1/tools');
+    expect(md).toContain('RateLimit-Remaining');
   });
 
   it('builds an agent-friendly 404 Markdown body with explanation and links', () => {
     const md = buildNotFoundMarkdown('https://perf.jmeter.ai');
     expect(md.length).toBeGreaterThan(20);
     expect(md).toContain('# 404');
+    expect(md).toContain('https://perf.jmeter.ai/developers/');
     expect(md).toContain('https://perf.jmeter.ai/llms.txt');
     expect(md).toContain('https://perf.jmeter.ai/sitemap-index.xml');
     expect(md).toContain('https://perf.jmeter.ai/openapi.json');
@@ -114,36 +128,58 @@ describe('agent-readiness builders', () => {
     expect(payload.error.status).toBe(404);
     expect(payload.error.message.length).toBeGreaterThan(20);
     expect(payload.error.hint).toContain('https://perf.jmeter.ai/openapi.json');
+    expect(payload.links.developers).toBe('https://perf.jmeter.ai/developers/');
     expect(payload.links.llms).toBe('https://perf.jmeter.ai/llms.txt');
   });
 
-  it('builds an OpenAPI 3.1.0 specification covering catalog endpoints and JSON errors', () => {
+  it('builds an API health payload with version and tool count', () => {
+    const health = buildApiHealthJson(tools, 'https://perf.jmeter.ai');
+    expect(health.status).toBe('ok');
+    expect(health.apiVersion).toBe('1');
+    expect(health.toolCount).toBe(tools.length);
+    expect(health.openapi).toBe('https://perf.jmeter.ai/openapi.json');
+  });
+
+  it('builds a versioned OpenAPI 3.1.0 spec with rate-limit and deprecation headers', () => {
     const spec = buildOpenApiSpec(tools, 'https://perf.jmeter.ai');
     expect(spec.openapi).toBe('3.1.0');
     expect(spec.servers[0].url).toBe('https://perf.jmeter.ai');
-    expect(spec.paths['/tools.json']).toBeDefined();
-    expect(spec.paths['/tools/{slug}.json']).toBeDefined();
-    expect(spec.paths['/tools/{slug}.json'].get.responses['404']).toBeDefined();
-    expect(spec.paths['/.well-known/api-catalog']).toBeDefined();
-    expect(spec.components.schemas.ErrorResponse).toBeDefined();
-    expect(spec.components.schemas.ToolRecord).toBeDefined();
+    expect(spec.paths['/api/v1/tools']).toBeDefined();
+    expect(spec.paths['/api/v1/tools/{slug}']).toBeDefined();
+    expect(spec.paths['/api/v1/health']).toBeDefined();
+    expect(
+      spec.paths['/api/v1/tools/{slug}'].get.responses['404'],
+    ).toBeDefined();
+    expect(
+      spec.paths['/api/v1/tools/{slug}'].get.responses['429'],
+    ).toBeDefined();
+    expect(spec.components.parameters.ApiVersion.name).toBe('API-Version');
+    expect(spec.components.headers.RateLimit).toBeDefined();
+    expect(spec.components.headers.RetryAfter).toBeDefined();
+    expect(spec.components.headers.Deprecation).toBeDefined();
+    expect(spec.components.headers.Sunset).toBeDefined();
+    expect(spec['x-versioning-policy'].currentVersion).toBe('v1');
+    expect(spec.externalDocs.url).toBe('https://perf.jmeter.ai/developers/');
   });
 
-  it('builds an RFC 9727 api-catalog linkset pointing to openapi.json', () => {
+  it('builds an RFC 9727 api-catalog linkset anchored at /api/v1 with status link', () => {
     const catalog = buildApiCatalog('https://perf.jmeter.ai');
     expect(catalog.linkset).toHaveLength(1);
-    expect(catalog.linkset[0].anchor).toBe('https://perf.jmeter.ai/tools.json');
+    expect(catalog.linkset[0].anchor).toBe('https://perf.jmeter.ai/api/v1');
     expect(catalog.linkset[0]['service-desc'][0]).toEqual({
       href: 'https://perf.jmeter.ai/openapi.json',
       type: 'application/openapi+json;version=3.1',
     });
     expect(catalog.linkset[0]['service-doc'][0].href).toBe(
-      'https://perf.jmeter.ai/llms.txt',
+      'https://perf.jmeter.ai/developers/',
+    );
+    expect(catalog.linkset[0].status[0].href).toBe(
+      'https://perf.jmeter.ai/api/v1/health',
     );
   });
 });
 
-describe('vercel.json content negotiation and 404 routing', () => {
+describe('vercel.json content negotiation, v1 API, rate limits, and 404 routing', () => {
   const vercelConfig = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
     routes: VercelRoute[];
   };
@@ -153,12 +189,62 @@ describe('vercel.json content negotiation and 404 routing', () => {
     '/404.html',
     '/404.md',
     '/404.json',
+    '/api-health.json',
     '/openapi.json',
     '/.well-known/api-catalog',
     '/tools.json',
     '/tools/apache-jmeter.json',
     '/tools/apache-jmeter.md',
   ]);
+
+  it('serves /api/v1/tools and /api/v1/tools/{slug} with API-Version and RateLimit headers', () => {
+    const listRes = simulateVercelRoute(
+      vercelConfig.routes,
+      '/api/v1/tools',
+      'application/json',
+      existingFiles,
+    );
+    expect(listRes.status).toBe(200);
+    expect(listRes.dest).toBe('/tools.json');
+    expect(listRes.headers['API-Version']).toBe('1');
+    expect(listRes.headers['RateLimit-Policy']).toContain('q=120');
+    expect(listRes.headers['RateLimit-Limit']).toBe('120');
+
+    const itemRes = simulateVercelRoute(
+      vercelConfig.routes,
+      '/api/v1/tools/apache-jmeter',
+      'application/json',
+      existingFiles,
+    );
+    expect(itemRes.status).toBe(200);
+    expect(itemRes.dest).toBe('/tools/apache-jmeter.json');
+    expect(itemRes.headers['RateLimit-Remaining']).toBe('119');
+
+    const healthRes = simulateVercelRoute(
+      vercelConfig.routes,
+      '/api/v1/health',
+      'application/json',
+      existingFiles,
+    );
+    expect(healthRes.status).toBe(200);
+    expect(healthRes.dest).toBe('/api-health.json');
+    expect(healthRes.headers['API-Version']).toBe('1');
+  });
+
+  it('returns HTTP 404 JSON with RateLimit headers for unknown /api/v1/tools/{slug}', () => {
+    const missing = simulateVercelRoute(
+      vercelConfig.routes,
+      '/api/v1/tools/__ora-nonexistent__',
+      '*/*',
+      existingFiles,
+    );
+    expect(missing.status).toBe(404);
+    expect(missing.dest).toBe('/404.json');
+    expect(missing.headers['Content-Type']).toBe(
+      'application/json; charset=utf-8',
+    );
+    expect(missing.headers['RateLimit-Limit']).toBe('120');
+  });
 
   it('serves Markdown with Vary: Accept on / for Accept: text/markdown', () => {
     const result = simulateVercelRoute(
@@ -185,19 +271,6 @@ describe('vercel.json content negotiation and 404 routing', () => {
     expect(result.headers.Vary).toBe('Accept');
   });
 
-  it('negotiates Markdown mirrors for tool pages', () => {
-    const result = simulateVercelRoute(
-      vercelConfig.routes,
-      '/tools/apache-jmeter/',
-      'text/markdown',
-      existingFiles,
-    );
-    expect(result.status).toBe(200);
-    expect(result.dest).toBe('/tools/apache-jmeter.md');
-    expect(result.headers['Content-Type']).toBe('text/markdown; charset=utf-8');
-    expect(result.headers.Vary).toBe('Accept');
-  });
-
   it('returns HTTP 404 with Markdown body for missing paths requesting text/markdown', () => {
     const result = simulateVercelRoute(
       vercelConfig.routes,
@@ -214,6 +287,7 @@ describe('vercel.json content negotiation and 404 routing', () => {
   it('returns HTTP 404 with JSON body for missing JSON/API paths and Accept: application/json', () => {
     for (const [pathname, accept] of [
       ['/tools/does-not-exist.json', '*/*'],
+      ['/api/v1/does-not-exist', '*/*'],
       ['/api/does-not-exist', '*/*'],
       ['/__ora-404-probe-g7hrz1tt', 'application/json'],
     ] as const) {

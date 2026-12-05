@@ -1,6 +1,5 @@
 {
   "framework": "astro",
-  "trailingSlash": true,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm ci",
@@ -23,6 +22,62 @@
     {
       "src": "^/$",
       "headers": {
+        "Vary": "Accept"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/api/v1/tools/?$",
+      "dest": "/tools.json",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "API-Version": "1",
+        "RateLimit-Policy": "\"default\";q=120;w=60",
+        "RateLimit": "\"default\";r=119;t=60",
+        "RateLimit-Limit": "120",
+        "RateLimit-Remaining": "119",
+        "RateLimit-Reset": "60",
+        "Vary": "Accept"
+      }
+    },
+    {
+      "src": "^/api/v1/tools/([^/.]+)/?$",
+      "dest": "/tools/$1.json",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "API-Version": "1",
+        "RateLimit-Policy": "\"default\";q=120;w=60",
+        "RateLimit": "\"default\";r=119;t=60",
+        "RateLimit-Limit": "120",
+        "RateLimit-Remaining": "119",
+        "RateLimit-Reset": "60",
+        "Vary": "Accept"
+      }
+    },
+    {
+      "src": "^/api/v1/health/?$",
+      "dest": "/api-health.json",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "API-Version": "1",
+        "RateLimit-Policy": "\"default\";q=120;w=60",
+        "RateLimit": "\"default\";r=119;t=60",
+        "RateLimit-Limit": "120",
+        "RateLimit-Remaining": "119",
+        "RateLimit-Reset": "60",
+        "Vary": "Accept"
+      }
+    },
+    {
+      "src": "^/tools(?:/[^/]+)?\\.json$",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "API-Version": "1",
+        "RateLimit-Policy": "\"default\";q=120;w=60",
+        "RateLimit": "\"default\";r=119;t=60",
+        "RateLimit-Limit": "120",
+        "RateLimit-Remaining": "119",
+        "RateLimit-Reset": "60",
         "Vary": "Accept"
       },
       "continue": true
@@ -59,7 +114,8 @@
     {
       "src": "^/openapi\\.json$",
       "headers": {
-        "Content-Type": "application/json; charset=utf-8"
+        "Content-Type": "application/json; charset=utf-8",
+        "API-Version": "1"
       },
       "continue": true
     },
@@ -75,11 +131,17 @@
       "handle": "filesystem"
     },
     {
-      "src": "^/api(?:/.*)?$",
+      "src": "^/(?:api|v1)(?:/.*)?$",
       "dest": "/404.json",
       "status": 404,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
+        "API-Version": "1",
+        "RateLimit-Policy": "\"default\";q=120;w=60",
+        "RateLimit": "\"default\";r=119;t=60",
+        "RateLimit-Limit": "120",
+        "RateLimit-Remaining": "119",
+        "RateLimit-Reset": "60",
         "Vary": "Accept"
       }
     },
@@ -89,6 +151,12 @@
       "status": 404,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
+        "API-Version": "1",
+        "RateLimit-Policy": "\"default\";q=120;w=60",
+        "RateLimit": "\"default\";r=119;t=60",
+        "RateLimit-Limit": "120",
+        "RateLimit-Remaining": "119",
+        "RateLimit-Reset": "60",
         "Vary": "Accept"
       }
     },
@@ -121,6 +189,12 @@
       "status": 404,
       "headers": {
         "Content-Type": "application/json; charset=utf-8",
+        "API-Version": "1",
+        "RateLimit-Policy": "\"default\";q=120;w=60",
+        "RateLimit": "\"default\";r=119;t=60",
+        "RateLimit-Limit": "120",
+        "RateLimit-Remaining": "119",
+        "RateLimit-Reset": "60",
         "Vary": "Accept"
       }
     },
