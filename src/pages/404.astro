@@ -1,0 +1,64 @@
+---
+import ConsoleLayout from '../layouts/ConsoleLayout.astro';
+import Footer from '../components/Footer.astro';
+import { siteUrl } from '../lib/urls';
+---
+
+<ConsoleLayout
+  title="404 Not Found - Performance Testing Tools"
+  description="The requested page or resource could not be found in the Performance Testing Tools directory."
+  noIndex={true}
+  showAd={false}
+>
+  <main class="not-found-page">
+    <nav class="breadcrumbs mono">
+      <a href={siteUrl()}>← Directory</a><span>/</span><strong>404</strong>
+    </nav>
+    <section class="panel not-found-card">
+      <p class="eyebrow">HTTP 404 / NOT FOUND</p>
+      <h1>Resource not found.</h1>
+      <p class="lead">
+        The requested path does not exist in the Performance Testing Tools
+        directory. Use the directory index or machine-readable endpoints below.
+      </p>
+      <ul class="not-found-links mono">
+        <li><a href={siteUrl()}>Directory home</a></li>
+        <li><a href={siteUrl('llms.txt')}>LLM catalog (llms.txt)</a></li>
+        <li><a href={siteUrl('openapi.json')}>OpenAPI specification</a></li>
+        <li><a href={siteUrl('tools.json')}>JSON tool catalog</a></li>
+        <li><a href={siteUrl('sitemap-index.xml')}>Sitemap</a></li>
+      </ul>
+    </section>
+  </main>
+  <Footer />
+</ConsoleLayout>
+
+<style>
+  .not-found-page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 36px 24px 64px;
+  }
+
+  .not-found-card {
+    padding: 28px;
+    margin-top: 20px;
+  }
+
+  .not-found-links {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .not-found-links a {
+    color: var(--teal-bright, #70d3cb);
+    text-decoration: none;
+  }
+
+  .not-found-links a:hover {
+    text-decoration: underline;
+  }
+</style>
