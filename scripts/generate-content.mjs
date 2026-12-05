@@ -168,6 +168,8 @@ await writeFile(
 await writeFile(
   resolve(publicDir, 'robots.txt'),
   `# Performance Testing Tools — ${siteOrigin}
+# Developer portal: ${siteOrigin}${joinBase('developers', canonicalBase)}/
+# Agent instructions: ${siteOrigin}${joinBase('agent-instructions.md', canonicalBase)}
 # Machine-readable catalog: ${siteOrigin}${joinBase('llms.txt', canonicalBase)}
 # Full catalog: ${siteOrigin}${joinBase('llms-full.txt', canonicalBase)}
 # OpenAPI specification: ${siteOrigin}${joinBase('openapi.json', canonicalBase)}

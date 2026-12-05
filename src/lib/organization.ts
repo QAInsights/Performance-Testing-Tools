@@ -25,10 +25,10 @@ export function organizationSchema() {
     url: organizationProfile.url,
     sameAs: [...organizationProfile.sameAs],
     knowsAbout: [
-      'Performance Testing Tools',
-      'Load Testing Tools',
+      'Performance Testing Tools Directory',
       'Test Rig',
-      'Apache JMeter',
+      'perf.jmeter.ai',
+      'QAInsights',
     ],
   };
 }
@@ -91,12 +91,8 @@ export function datasetSchema(catalog = tools) {
     keywords: [
       'performance testing tools directory',
       'Test Rig',
-      'performance testing',
-      'load testing',
-      'jmeter',
-      'k6',
-      'gatling',
-      'locust',
+      'perf.jmeter.ai',
+      'QAInsights',
     ],
     distribution: [
       {

@@ -276,7 +276,7 @@ describe('SEO structured data', () => {
     );
     const org = organizationSchema();
     expect(org.sameAs).toContain('https://github.com/QAInsights');
-    expect(org.knowsAbout).toContain('Performance Testing Tools');
+    expect(org.knowsAbout).toContain('Performance Testing Tools Directory');
   });
 
   it('uses free offer for open source and contact pricing for commercial', () => {

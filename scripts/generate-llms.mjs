@@ -9,7 +9,9 @@ const { buildLlmsFullTxt, buildLlmsTxt } = await import(
   '../src/lib/llmsGenerated.ts'
 );
 const {
+  buildAgentInstructionsMarkdown,
   buildApiCatalog,
+  buildApiHealthJson,
   buildHomepageMarkdown,
   buildNotFoundJson,
   buildNotFoundMarkdown,
@@ -29,8 +31,18 @@ const homepageMd = buildHomepageMarkdown(
   siteOrigin,
   datasetLastVerified,
 );
+const agentInstructionsMd = buildAgentInstructionsMarkdown(
+  tools,
+  siteOrigin,
+  datasetLastVerified,
+);
 const notFoundMd = buildNotFoundMarkdown(siteOrigin);
 const notFoundJson = `${JSON.stringify(buildNotFoundJson(siteOrigin), null, 2)}\n`;
+const apiHealthJson = `${JSON.stringify(
+  buildApiHealthJson(tools, siteOrigin, datasetLastVerified),
+  null,
+  2,
+)}\n`;
 const openApiJson = `${JSON.stringify(
   buildOpenApiSpec(tools, siteOrigin, datasetLastVerified),
   null,
@@ -42,7 +54,12 @@ await writeFile(resolve(publicDir, 'llms.txt'), llmsTxt);
 await writeFile(resolve(publicDir, 'llms-full.txt'), llmsFull);
 await writeFile(resolve(wellKnownDir, 'llms.txt'), llmsTxt);
 await writeFile(resolve(publicDir, 'index.md'), homepageMd);
+await writeFile(
+  resolve(publicDir, 'agent-instructions.md'),
+  agentInstructionsMd,
+);
 await writeFile(resolve(publicDir, '404.md'), notFoundMd);
 await writeFile(resolve(publicDir, '404.json'), notFoundJson);
+await writeFile(resolve(publicDir, 'api-health.json'), apiHealthJson);
 await writeFile(resolve(publicDir, 'openapi.json'), openApiJson);
 await writeFile(resolve(wellKnownDir, 'api-catalog'), apiCatalogJson);

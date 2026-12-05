@@ -8,8 +8,10 @@ public/llms-full.txt
 public/.well-known/llms.txt
 public/.well-known/api-catalog
 public/index.md
+public/agent-instructions.md
 public/404.md
 public/404.json
+public/api-health.json
 public/openapi.json
 public/robots.txt
 public/tools.json

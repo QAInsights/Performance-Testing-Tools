@@ -1,0 +1,392 @@
+---
+import ConsoleLayout from '../layouts/ConsoleLayout.astro';
+import Footer from '../components/Footer.astro';
+import { datasetLastVerified, tools } from '../data/tools';
+import { siteOrigin } from '../config/site';
+import { absoluteUrl, siteUrl } from '../lib/urls';
+import { breadcrumbs } from '../lib/seo';
+
+const apiRoot = `${siteOrigin}/api/v1`;
+const title = 'Developer Portal & Catalog API (v1) - Performance Testing Tools';
+const description = `Documentation, quickstart guides, versioning policy, rate limits, and interactive sandbox for the Performance Testing Tools v1 Catalog API (${tools.length} tools).`;
+---
+
+<ConsoleLayout
+  title={title}
+  description={description}
+  structuredData={[
+    breadcrumbs([
+      { name: 'Directory', path: '' },
+      { name: 'Developers', path: 'developers' },
+    ]),
+  ]}
+>
+  <main class="dev-page">
+    <nav class="breadcrumbs mono">
+      <a href={siteUrl()}>← Directory</a><span>/</span><strong
+        >Developers</strong
+      >
+    </nav>
+
+    <header class="dev-hero">
+      <p class="eyebrow">CATALOG API v1 / DEVELOPER PORTAL</p>
+      <h1>Build with the Performance Testing Tools API.</h1>
+      <p class="lead">
+        Unauthenticated, read-only REST endpoints and Markdown mirrors for
+        {tools.length} performance testing tools. Last verified{' '}
+        <span class="mono">{datasetLastVerified}</span>.
+      </p>
+      <div class="dev-actions mono">
+        <a href={siteUrl('openapi.json')} class="dev-btn primary">
+          OpenAPI 3.1 Spec
+        </a>
+        <a href={siteUrl('.well-known/api-catalog')} class="dev-btn">
+          API Catalog (RFC 9727)
+        </a>
+        <a href={siteUrl('agent-instructions.md')} class="dev-btn">
+          Agent Instructions
+        </a>
+        <a href={siteUrl('llms.txt')} class="dev-btn">llms.txt</a>
+      </div>
+    </header>
+
+    <section class="dev-grid">
+      <article class="panel dev-card">
+        <h2>API Keys &amp; Authentication</h2>
+        <p>
+          <strong>No API key is required</strong> for standard public read-only access
+          to the v1 Catalog API. Agents and scripts can call every endpoint directly
+          without registration or OAuth tokens.
+        </p>
+        <p class="muted">
+          Include a descriptive <code>User-Agent</code> header in automated clients.
+          Need higher rate limits or dedicated feeds? Open an issue on{' '}
+          <a
+            href="https://github.com/QAInsights/Performance-Testing-Tools/issues"
+            target="_blank"
+            rel="noreferrer">GitHub</a
+          >.
+        </p>
+      </article>
+
+      <article class="panel dev-card">
+        <h2>Versioning &amp; Deprecation Policy</h2>
+        <ul>
+          <li>
+            <strong>URL versioning:</strong> Breaking changes ship under a new major
+            path (<code>/api/v1/...</code>, <code>/api/v2/...</code>).
+          </li>
+          <li>
+            <strong>Version header:</strong> Optional request header{' '}
+            <code>API-Version: 1</code>; responses return{' '}
+            <code>API-Version: 1</code>.
+          </li>
+          <li>
+            <strong>Deprecation notice:</strong> Minimum 90 days advance notice signaled
+            with RFC 8594 <code>Deprecation</code> and{' '}
+            <code>Sunset</code> headers.
+          </li>
+        </ul>
+      </article>
+
+      <article class="panel dev-card">
+        <h2>Rate Limits &amp; JSON Errors</h2>
+        <ul>
+          <li>
+            <strong>Quota:</strong> 120 requests / 60s advertised via{' '}
+            <code>RateLimit-Policy</code>, <code>RateLimit</code>,{' '}
+            <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code>, and{
+              ' '
+            }
+            <code>RateLimit-Reset</code>.
+          </li>
+          <li>
+            <strong>HTTP 429:</strong> Includes <code>Retry-After</code> and a structured
+            JSON error body.
+          </li>
+          <li>
+            <strong>Structured errors:</strong> Missing resources return HTTP 404
+            JSON with <code>error.code</code>, <code>error.message</code>,{' '}
+            <code>error.hint</code>, and RFC 9457 fields.
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="panel dev-section">
+      <h2>Endpoints (v1)</h2>
+      <div class="table-wrap">
+        <table class="dev-table mono">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Path</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>GET</td>
+              <td><code>/api/v1/tools</code></td>
+              <td>Full catalog JSON ({tools.length} tools)</td>
+            </tr>
+            <tr>
+              <td>GET</td>
+              <td><code>/api/v1/tools/{'{slug}'}</code></td>
+              <td>Single tool record JSON (404 JSON if unknown)</td>
+            </tr>
+            <tr>
+              <td>GET</td>
+              <td><code>/api/v1/health</code></td>
+              <td>API version, status, and verification timestamp</td>
+            </tr>
+            <tr>
+              <td>GET</td>
+              <td><code>/openapi.json</code></td>
+              <td>OpenAPI 3.1.0 machine-readable specification</td>
+            </tr>
+            <tr>
+              <td>GET</td>
+              <td><code>/.well-known/api-catalog</code></td>
+              <td>RFC 9727 linkset+json API discovery catalog</td>
+            </tr>
+            <tr>
+              <td>GET</td>
+              <td><code>/</code> (<code>Accept: text/markdown</code>)</td>
+              <td>Markdown content negotiation on home and tool pages</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel dev-section">
+      <h2>Quickstart</h2>
+      <div class="code-grid">
+        <div>
+          <h3 class="mono">cURL</h3>
+          <pre><code>{`curl -sS -H "API-Version: 1" \\
+  ${apiRoot}/tools/apache-jmeter`}</code></pre>
+        </div>
+        <div>
+          <h3 class="mono">JavaScript</h3>
+          <pre><code>{`const res = await fetch('${apiRoot}/tools');
+const { count, tools } = await res.json();
+console.log(count, tools[0].name);`}</code></pre>
+        </div>
+        <div>
+          <h3 class="mono">Python</h3>
+          <pre><code>{`import json, urllib.request
+req = urllib.request.Request(
+    '${apiRoot}/tools/grafana-k6',
+    headers={'API-Version': '1'},
+)
+with urllib.request.urlopen(req) as r:
+    print(json.load(r)['name'])`}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel dev-section" data-sandbox>
+      <h2>Interactive API Sandbox</h2>
+      <p class="muted">
+        Send a live request against the catalog endpoints and inspect the HTTP
+        status, headers, and JSON response.
+      </p>
+      <form class="sandbox-controls" data-sandbox-form>
+        <label class="mono" for="sandbox-endpoint">Endpoint</label>
+        <select id="sandbox-endpoint" data-sandbox-select class="mono">
+          <option value={siteUrl('tools.json')}>GET /api/v1/tools</option>
+          <option value={siteUrl('tools/apache-jmeter.json')}>
+            GET /api/v1/tools/apache-jmeter
+          </option>
+          <option value={siteUrl('tools/grafana-k6.json')}>
+            GET /api/v1/tools/grafana-k6
+          </option>
+          <option value={siteUrl('api-health.json')}>
+            GET /api/v1/health
+          </option>
+          <option value={siteUrl('openapi.json')}>GET /openapi.json</option>
+          <option value={siteUrl('404.json')}>
+            GET /api/v1/tools/nonexistent (404 JSON error)
+          </option>
+        </select>
+        <button type="submit" class="dev-btn primary mono">Send Request</button>
+      </form>
+      <div class="sandbox-meta mono" data-sandbox-status>
+        Ready — select an endpoint and click Send Request.
+      </div>
+      <pre
+        class="sandbox-output"
+        data-sandbox-output><code>{`// Response JSON will appear here\n// Canonical API root: ${absoluteUrl('api/v1/tools')}`}</code></pre>
+    </section>
+  </main>
+  <Footer />
+</ConsoleLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-sandbox-form]');
+  const select = document.querySelector<HTMLSelectElement>(
+    '[data-sandbox-select]',
+  );
+  const statusEl = document.querySelector<HTMLElement>('[data-sandbox-status]');
+  const outputEl = document.querySelector<HTMLElement>('[data-sandbox-output]');
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!select || !statusEl || !outputEl) return;
+    const url = select.value;
+    statusEl.textContent = `Fetching ${url}…`;
+    try {
+      const response = await fetch(url, {
+        headers: { Accept: 'application/json', 'API-Version': '1' },
+      });
+      const text = await response.text();
+      let formatted = text;
+      try {
+        const parsed = JSON.parse(text);
+        formatted = JSON.stringify(parsed, null, 2);
+      } catch {
+        // Keep raw body if non-JSON
+      }
+      const limit = response.headers.get('ratelimit-limit');
+      const remaining = response.headers.get('ratelimit-remaining');
+      const rateInfo = limit ? ` · RateLimit ${remaining ?? '-'}/${limit}` : '';
+      statusEl.textContent = `HTTP ${response.status} ${response.statusText}${rateInfo}`;
+      outputEl.textContent =
+        formatted.length > 6000
+          ? `${formatted.slice(0, 6000)}\n… (truncated for display)`
+          : formatted;
+    } catch (error) {
+      statusEl.textContent = 'Request failed';
+      outputEl.textContent = String(error);
+    }
+  });
+</script>
+
+<style>
+  .dev-page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+
+  .dev-hero {
+    margin-top: 16px;
+  }
+
+  .dev-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .dev-btn {
+    display: inline-block;
+    padding: 8px 14px;
+    border: 1px solid rgba(112, 211, 203, 0.35);
+    border-radius: 6px;
+    color: var(--color-teal-300, #70d3cb);
+    text-decoration: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .dev-btn.primary {
+    background: rgba(112, 211, 203, 0.14);
+    border-color: rgba(112, 211, 203, 0.7);
+  }
+
+  .dev-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .dev-card,
+  .dev-section {
+    padding: 22px;
+  }
+
+  .dev-section {
+    margin-top: 20px;
+  }
+
+  .dev-card ul {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .muted {
+    color: var(--color-text-muted, #aab5b4);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .dev-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+
+  .dev-table th,
+  .dev-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .code-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  pre {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding: 12px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .sandbox-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .sandbox-controls select {
+    flex: 1 1 280px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(112, 211, 203, 0.35);
+    background: rgba(0, 0, 0, 0.5);
+    color: inherit;
+  }
+
+  .sandbox-meta {
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--color-amber-400, #fbb03b);
+  }
+
+  .sandbox-output {
+    margin-top: 10px;
+    max-height: 360px;
+    overflow: auto;
+  }
+</style>
