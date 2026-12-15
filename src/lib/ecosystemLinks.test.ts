@@ -13,6 +13,11 @@ describe('ecosystem links', () => {
     expect(links.some((link) => link.href.includes('docs.jmeter.ai'))).toBe(
       true,
     );
+    expect(links).toContainEqual({
+      label: 'Feather Wand Free (JMeter AI assistant)',
+      href: 'https://jmeter.ai/feather-wand-free/',
+      external: true,
+    });
   });
 
   it('links JMeter DSL and k6 browser into the ecosystem graph', () => {

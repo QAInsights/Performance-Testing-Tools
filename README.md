@@ -9,6 +9,8 @@ Performance Testing Tools is a dark-first, searchable directory of performance t
 
 Live site: <https://perf.jmeter.ai/>
 
+Working in JMeter? [Feather Wand Free](https://jmeter.ai/feather-wand-free/) is an AI assistant inside the JMeter GUI. No API key is needed to start. See the [Feather Wand repository](https://github.com/QAInsights/jmeter-ai) for installation and documentation.
+
 Machine-readable catalogs for answer engines: [`/llms.txt`](https://perf.jmeter.ai/llms.txt), [`/llms-full.txt`](https://perf.jmeter.ai/llms-full.txt) (also at `/.well-known/llms.txt`), open dataset [`/tools.json`](https://perf.jmeter.ai/tools.json), and per-tool JSON under [`/tools/{slug}.json`](https://perf.jmeter.ai/tools/apache-jmeter.json).
 
 Static SEO surfaces include Tier-A [`/vs/*`](https://perf.jmeter.ai/vs/apache-jmeter-vs-grafana-k6) comparisons, [`/alternatives/*`](https://perf.jmeter.ai/alternatives/apache-jmeter) hubs, and protocol/language/deployment landings.

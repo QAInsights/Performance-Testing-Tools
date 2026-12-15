@@ -51,8 +51,8 @@ export function ecosystemLinksForTool(tool: Tool): EcosystemLink[] {
     tool.slug === 'jmeter-java-dsl'
   ) {
     links.push({
-      label: 'JMeter AI assistant',
-      href: 'https://jmeter.ai/',
+      label: 'Feather Wand Free (JMeter AI assistant)',
+      href: 'https://jmeter.ai/feather-wand-free/',
       external: true,
     });
     links.push({
