@@ -1,0 +1,202 @@
+<script is:inline>
+  (() => {
+    const storageKey = 'jmai-banner-top-plugins-2026';
+    const expired = Date.now() >= Date.parse('2027-02-01T00:00:00Z');
+    let dismissed = false;
+    try {
+      dismissed = window.localStorage.getItem(storageKey) === 'dismissed';
+    } catch {}
+    if (dismissed || expired)
+      document.documentElement.classList.add('jmai-banner-hidden');
+  })();
+</script>
+
+<div id="jmai-banner" role="region" aria-label="Announcement">
+  <a
+    class="jb-link"
+    href="https://plugins.jmeter.ai/top-jmeter-plugins-2026/?utm_source=perf.jmeter.ai&utm_medium=banner&utm_campaign=top-plugins-2026"
+  >
+    <svg
+      class="jb-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      aria-hidden="true"
+    >
+      <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
+      <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path>
+    </svg>
+    <span class="jb-pill">NEW</span>
+    <span class="jb-text"
+      ><strong>Top 10 JMeter Plugins of 2026</strong><span class="jb-sub">
+        · ranked by adoption and growth</span
+      ></span
+    >
+    <span class="jb-cta"
+      >See the rankings<span class="jb-arrow" aria-hidden="true">→</span></span
+    >
+  </a>
+  <button class="jb-close" type="button" aria-label="Dismiss announcement">
+    <svg
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <path d="M6 6l12 12M18 6 6 18"></path>
+    </svg>
+  </button>
+</div>
+
+<script is:inline>
+  (() => {
+    document
+      .querySelector('#jmai-banner .jb-close')
+      ?.addEventListener('click', () => {
+        try {
+          window.localStorage.setItem(
+            'jmai-banner-top-plugins-2026',
+            'dismissed',
+          );
+        } catch {}
+        document.documentElement.classList.add('jmai-banner-hidden');
+      });
+  })();
+</script>
+
+<style>
+  #jmai-banner {
+    --b-bg: #0f1a19;
+    --b-ink: #e6f2ef;
+    --b-muted: #8fb3ab;
+    --b-accent: #f5c542;
+    --b-border: #1f3b37;
+    --b-pill: transparent;
+    --b-pill-ink: #5eead4;
+    position: relative;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 6px 48px;
+    border-bottom: 1px solid var(--b-border);
+    background: var(--b-bg);
+    color: var(--b-ink);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  #jmai-banner .jb-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  #jmai-banner .jb-icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--b-accent);
+  }
+
+  #jmai-banner .jb-pill {
+    flex: none;
+    padding: 2px 8px;
+    border: 1px solid var(--b-pill-ink);
+    border-radius: 999px;
+    background: var(--b-pill);
+    color: var(--b-pill-ink);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  #jmai-banner .jb-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #jmai-banner .jb-text strong {
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  #jmai-banner .jb-sub {
+    color: var(--b-muted);
+  }
+
+  #jmai-banner .jb-cta {
+    flex: none;
+    color: var(--b-accent);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  #jmai-banner .jb-link:hover .jb-cta {
+    text-decoration-thickness: 2px;
+  }
+
+  #jmai-banner .jb-close {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    transform: translateY(-50%);
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--b-muted);
+    cursor: pointer;
+  }
+
+  #jmai-banner .jb-close:hover {
+    background: color-mix(in srgb, var(--b-ink) 8%, transparent);
+    color: var(--b-ink);
+  }
+
+  :global(html.jmai-banner-hidden) #jmai-banner {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    #jmai-banner {
+      justify-content: flex-start;
+      padding: 8px 44px 8px 14px;
+      font-size: 13px;
+    }
+
+    #jmai-banner .jb-link {
+      width: 100%;
+    }
+
+    #jmai-banner .jb-sub,
+    #jmai-banner .jb-pill {
+      display: none;
+    }
+
+    #jmai-banner .jb-cta {
+      font-size: 0;
+      text-decoration: none;
+    }
+
+    #jmai-banner .jb-arrow {
+      font-size: 14px;
+    }
+  }
+</style>

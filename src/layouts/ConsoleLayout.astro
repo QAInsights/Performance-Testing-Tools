@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Seo from '../components/Seo.astro';
+import TopPluginsBanner from '../components/TopPluginsBanner.astro';
 import EthicalAd from '../components/EthicalAd.astro';
 import { resolveEthicalAdsPublisher } from '../lib/ethicalAds';
 import { baseUrl } from '../lib/urls';
@@ -58,6 +59,7 @@ const adPublisher = showAd
     />
   </head>
   <body class="console-grid">
+    <TopPluginsBanner />
     <slot />
     {adPublisher && <EthicalAd publisher={adPublisher} keywords={adKeywords} />}
     <script src="../scripts/analytics.ts"></script>
