@@ -236,6 +236,7 @@ for (const profile of profiles) {
   };
 
   saveButton?.addEventListener('click', () => {
+    saved = readList('perf-tools-saved', 'local');
     saved = saved.includes(slug)
       ? saved.filter((item) => item !== slug)
       : [...saved, slug];
@@ -256,6 +257,7 @@ for (const profile of profiles) {
   });
 
   compareButton?.addEventListener('click', () => {
+    compared = [...new Set(readList('ptt-compare', 'session'))].slice(0, 3);
     if (compared.includes(slug)) {
       compared = compared.filter((item) => item !== slug);
       if (status) status.textContent = `${name} removed from comparison.`;

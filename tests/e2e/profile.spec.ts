@@ -248,3 +248,25 @@ test('profile actions save tools and build a comparison selection', async ({
   await page.getByRole('link', { name: 'Compare 2' }).click();
   await expect(page.locator('.matrix-table thead th')).toHaveCount(3);
 });
+
+test('profile toggles preserve newer saved and comparison selections', async ({
+  page,
+}) => {
+  await page.goto(sitePath('tools/apache-jmeter/'));
+  await page.evaluate(() => {
+    localStorage.setItem('perf-tools-saved', JSON.stringify(['grafana-k6']));
+    sessionStorage.setItem('ptt-compare', JSON.stringify(['grafana-k6']));
+  });
+
+  await page.locator('[data-profile-save]').click();
+  await page.locator('[data-profile-compare]').click();
+
+  const selections = await page.evaluate(() => ({
+    saved: JSON.parse(localStorage.getItem('perf-tools-saved') || '[]'),
+    compared: JSON.parse(sessionStorage.getItem('ptt-compare') || '[]'),
+  }));
+  expect(selections).toEqual({
+    saved: ['grafana-k6', 'apache-jmeter'],
+    compared: ['grafana-k6', 'apache-jmeter'],
+  });
+});
