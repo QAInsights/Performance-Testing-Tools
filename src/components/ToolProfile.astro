@@ -4,11 +4,18 @@ import { datasetLastVerified, tools } from '../data/tools';
 import { getReview } from '../data/reviews';
 import { getEnrichment } from '../lib/enrichmentData';
 import { getGithubHealth } from '../lib/githubHealth';
+import { ecosystemLinksForTool } from '../lib/ecosystemLinks';
 import { buildToolFaq } from '../lib/toolFaq';
 import { icon } from '../lib/catalogView';
 import { siteUrl } from '../lib/urls';
 import { toolMarks, languageMarks } from '../data/marks';
 import { curatorPerson } from '../lib/methodology';
+import {
+  compareWithLinks,
+  languageChips,
+  protocolChips,
+  similarTools,
+} from '../lib/toolRelations';
 import {
   alternativesForHub,
   alternativesHubForTool,
@@ -62,6 +69,17 @@ const alternativesCount = alternativesHub
     ? hubPeers(tool, tools).length
     : alternativesForHub(alternativesHub, tools).length
   : 0;
+const relatedLinks = [
+  compareWithLinks(tool, tools),
+  similarTools(tool, tools),
+  languageChips(tool),
+  protocolChips(tool),
+  ecosystemLinksForTool(tool),
+];
+const hasAlternatives =
+  comparisons.length > 0 ||
+  Boolean(alternativesHub) ||
+  relatedLinks.some((links) => links.length > 0);
 const categorySlug = tool.category.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
 const enrichmentDate = enrichment
   ? new Date(enrichment.fetchedAt).toISOString().slice(0, 10)
@@ -93,7 +111,7 @@ const profileTabs = [
   ...(review ? [{ id: 'review', label: 'Review' }] : []),
   { id: 'specs', label: 'Specs' },
   { id: 'faq', label: 'Q&A' },
-  ...(comparisons.length || alternativesHub
+  ...(hasAlternatives
     ? [{ id: 'alternatives', label: 'Alternatives' }]
     : []),
 ];
@@ -556,7 +574,7 @@ const availableTabs = profileTabs.map((tab) => tab.id);
         </section>
 
         {
-          (comparisons.length > 0 || alternativesHub) && (
+          hasAlternatives && (
             <section
               class="profile-panel"
               id="panel-alternatives"

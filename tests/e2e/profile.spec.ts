@@ -32,6 +32,18 @@ test('/reviews opens with the Review tab selected', async ({ page }) => {
   await expect(page.locator('[data-profile-panel="review"]')).toBeVisible();
 });
 
+test('Alternatives tab includes related links without a comparison hub', async ({
+  page,
+}) => {
+  await page.goto(sitePath('tools/loadfocus/'));
+  const tab = page.getByRole('tab', { name: 'Alternatives' });
+  await expect(tab).toBeVisible();
+  await tab.click();
+  const panel = page.locator('[data-profile-panel="alternatives"]');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('.profile-related-links a').first()).toBeVisible();
+});
+
 test('mobile profile keeps actions in one row and tabs above the fold', async ({
   page,
 }) => {
