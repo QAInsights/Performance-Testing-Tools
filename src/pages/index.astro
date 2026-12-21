@@ -1,7 +1,7 @@
 ---
 import ConsoleLayout from '../layouts/ConsoleLayout.astro';
 import Directory from '../components/Directory.astro';
-import { tools } from '../data/tools';
+import { orderedTools } from '../lib/catalogData';
 import {
   datasetSchema,
   organizationSchema,
@@ -12,18 +12,16 @@ import { homeDescription, homeTitle } from '../lib/pageMeta';
 ---
 
 <ConsoleLayout
+  directory
   title={homeTitle()}
   description={homeDescription()}
   markdownHref="index.md"
   structuredData={[
-    toolItemList(tools),
+    toolItemList(orderedTools),
     websiteSchema(),
     organizationSchema(),
     datasetSchema(),
   ]}
 >
-  <Directory
-    title={`${tools.length} performance testing tools`}
-    intro="Compare licenses, protocols, deployment models, and lifecycle status, then shortlist with the Test Rig."
-  />
+  <Directory />
 </ConsoleLayout>

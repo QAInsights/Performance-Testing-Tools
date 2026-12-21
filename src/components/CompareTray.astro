@@ -1,21 +1,13 @@
----
-
----
-
-<div class="compare-tray panel" data-compare-tray hidden>
-  <div>
-    <span class="eyebrow">TEST RIG</span><strong data-compare-count
-      >0 / 3 selected</strong
-    ><span class="compare-feedback" data-compare-feedback aria-live="polite"
-    ></span>
-  </div>
-  <div class="compare-chips" data-compare-chips></div>
+<div id="tray" data-compare-tray hidden>
+  <span data-compare-count></span>
+  <div class="selections" data-compare-chips></div>
+  <span data-compare-feedback role="status" hidden></span>
+  <button data-act="clearPick">Clear</button>
   <button
-    class="button button--amber focus-ring"
+    class="primary"
+    data-act="compare"
     data-open-compare
     data-analytics-event="compare_open"
-    data-analytics-placement="directory"
-    disabled
-    type="button">Compare tools →</button
+    data-analytics-placement="directory">Compare</button
   >
 </div>

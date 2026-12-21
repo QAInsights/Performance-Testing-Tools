@@ -18,6 +18,7 @@ const {
   noIndex = false,
   adKeywords = [],
   showAd = true,
+  directory = false,
 } = Astro.props;
 
 const adPublisher = showAd
@@ -58,7 +59,7 @@ const adPublisher = showAd
       noIndex={noIndex}
     />
   </head>
-  <body class="console-grid">
+  <body class={directory ? 'perf' : 'console-grid'}>
     <TopPluginsBanner />
     <slot />
     {adPublisher && <EthicalAd publisher={adPublisher} keywords={adKeywords} />}

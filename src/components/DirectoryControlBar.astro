@@ -1,9 +1,18 @@
 ---
-
+import { icon } from '../lib/catalogView';
 ---
 
-<div class="controlbar panel">
-  <search class="ai-search-shell">
+<div class="controlbar">
+  <label class="search"
+    ><Fragment set:html={icon('search', 20)} /><input
+      aria-label="Search tools or protocols"
+      type="search"
+      placeholder="Search tools or protocols"
+      id="query"
+      autocomplete="off"
+    /><kbd>/</kbd></label
+  >
+  <search class="ai-search-shell" hidden>
     <search-bar-snippet
       id="aiToolSearch"
       data-ai-search
@@ -16,37 +25,13 @@
       show-date="true"
       hide-branding="true"
       hide-thumbnails
-      theme="dark"
+      theme="light"
       translations='{"searchInputAriaLabel":"Search performance testing tools with AI","searchButtonLabel":"Ask AI"}'
     >
       <span class="ai-search-fallback" role="status">Loading AI search…</span>
     </search-bar-snippet>
-    <kbd aria-label="Press slash to focus AI search">/</kbd>
   </search>
-  <label class="sort-wrap mono"
-    >SORT <select data-sort aria-label="Sort tools"
-      ><option value="name">Name</option><option value="category"
-        >Category</option
-      ><option value="vendor">Vendor</option><option value="released"
-        >First released</option
-      ></select
-    ></label
-  >
-  <div class="view-toggle" role="group" aria-label="View mode">
-    <button
-      type="button"
-      data-view="table"
-      class="selected focus-ring"
-      aria-label="Table view"
-      aria-pressed="true">▤</button
-    ><button
-      type="button"
-      data-view="grid"
-      class="focus-ring"
-      aria-label="Grid view"
-      aria-pressed="false">▦</button
-    >
-  </div>
+  <button data-act="toggleSearch" aria-pressed="false">AI search</button>
 </div>
 
 <script
