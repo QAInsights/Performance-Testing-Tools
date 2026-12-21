@@ -3,6 +3,23 @@ import { getReview } from '../data/reviews';
 import { buildToolFaq } from './toolFaq';
 import { batchSize, type Entry, type Profile } from './catalog';
 
+const summaries: Record<string, string> = {
+  'apache-jmeter':
+    'Build test plans in a GUI and run them from the command line against APIs, databases and message queues.',
+  'grafana-k6':
+    'Write load tests in JavaScript or TypeScript and set pass criteria for latency and errors in CI.',
+  gatling:
+    'Model high-throughput HTTP, WebSocket and messaging workloads in Java, Scala or Kotlin.',
+  locust:
+    'Describe user behavior in Python and adjust the load from a web interface while the test runs.',
+  artillery:
+    'Test HTTP, WebSocket, Socket.IO and MQTT services with scenarios written in YAML or JavaScript.',
+  blazemeter:
+    'Run existing JMeter, k6 and Gatling scripts across cloud regions and review results with your team.',
+  'azure-load-testing':
+    'Run JMeter or Locust workloads in Azure and correlate test results with application metrics.',
+};
+
 const lead = [
   'apache-jmeter',
   'grafana-k6',
@@ -83,6 +100,7 @@ export function directoryIndex(category?: string): Entry[] {
           ? 'Hands-on review'
           : 'Desk review'
         : undefined,
+      summary: summaries[slug] || tool.description,
       tags: tool.tags,
       profile:
         visible && visibleCount < batchSize ? profileFor(tool) : undefined,

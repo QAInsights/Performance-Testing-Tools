@@ -71,23 +71,6 @@ export const facts = (t: Entry): Record<string, string> => ({
   Pricing: t.profile!.pricingModel,
 });
 
-const summaries: Record<string, string> = {
-  'apache-jmeter':
-    'Build test plans in a GUI and run them from the command line against APIs, databases and message queues.',
-  'grafana-k6':
-    'Write load tests in JavaScript or TypeScript and set pass criteria for latency and errors in CI.',
-  gatling:
-    'Model high-throughput HTTP, WebSocket and messaging workloads in Java, Scala or Kotlin.',
-  locust:
-    'Describe user behavior in Python and adjust the load from a web interface while the test runs.',
-  artillery:
-    'Test HTTP, WebSocket, Socket.IO and MQTT services with scenarios written in YAML or JavaScript.',
-  blazemeter:
-    'Run existing JMeter, k6 and Gatling scripts across cloud regions and review results with your team.',
-  'azure-load-testing':
-    'Run JMeter or Locust workloads in Azure and correlate test results with application metrics.',
-};
-
 const toolLink = (t: Entry, content: string, cls = '') =>
   `<a data-tool="${t.slug}" href="${toolUrl(t)}" class="${cls}">${content}</a>`;
 function bookmark(t: Entry, state: DirectoryState) {
@@ -140,7 +123,7 @@ function meta(t: Entry) {
 function card(t: Entry, state: DirectoryState) {
   return `<article class="tile" data-tool-card="${esc(t.slug)}" data-released="${t.firstReleased ?? ''}">
  <div class="headline">${logo(t)}<h2>${toolLink(t, esc(t.name))}</h2>${bookmark(t, state)}</div>
- <p>${esc(summaries[t.slug] || t.profile!.description)}</p>${meta(t)}
+ <p>${esc(t.summary)}</p>${meta(t)}
  <div class="actions">${checkbox(t, state)}${toolLink(t, 'View tool ' + icon('next', 17))}</div>
  </article>`;
 }

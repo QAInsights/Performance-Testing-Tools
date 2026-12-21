@@ -129,3 +129,12 @@ test('palette distinguishes unknown lifecycle from unknown language', async ({
   await expect(page).toHaveURL(/status=Unknown/);
   await expect(page.locator('[data-tool-card="httperf"]')).toBeVisible();
 });
+
+test('local search includes capabilities in the card summary', async ({
+  page,
+}) => {
+  await page.goto(sitePath());
+  await page.locator('#query').fill('database');
+  await expect(page.locator('[data-tool-card="apache-jmeter"]')).toBeVisible();
+  await expect(page.locator('[data-tool-card="grafana-k6"]')).toHaveCount(0);
+});

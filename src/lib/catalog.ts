@@ -57,6 +57,7 @@ export type Entry = Pick<
   | 'tags'
 > & {
   batch: number;
+  summary: string;
   pick: string[];
   reviewKind?: string;
 
@@ -82,6 +83,7 @@ export function matches(t: Entry, key: Facet, value: string) {
 function searchableText(tool: Entry) {
   return [
     tool.name,
+    tool.summary,
     tool.vendor,
     tool.category,
     tool.license,
