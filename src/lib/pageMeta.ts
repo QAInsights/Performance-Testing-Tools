@@ -135,7 +135,7 @@ export function timelineTitle(): string {
 
 export function timelineDescription(): string {
   return clampMetaDescription(
-    'Explore performance testing tools by first release year, from early load-testing platforms to modern cloud and code-first tools.',
+    'Explore performance testing tools by first release year and see the latest catalog additions, from early platforms to modern cloud tools.',
   );
 }
 

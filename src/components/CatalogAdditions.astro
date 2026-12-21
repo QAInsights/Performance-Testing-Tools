@@ -1,0 +1,162 @@
+---
+import type { Tool } from '../data/tools';
+import {
+  formatCatalogAdditionDate,
+  recentCatalogAdditions,
+} from '../lib/catalogAdditions';
+import { siteUrl } from '../lib/urls';
+
+interface Props {
+  tools: readonly Tool[];
+  limit?: number;
+  title?: string;
+  eyebrow?: string;
+  description?: string;
+}
+
+const {
+  tools,
+  limit = 3,
+  title = 'Newly added',
+  eyebrow = 'CATALOG UPDATES',
+  description,
+} = Astro.props;
+const additions = recentCatalogAdditions(tools, { limit });
+---
+
+{
+  additions.length > 0 && (
+    <section
+      class="catalog-additions panel"
+      aria-labelledby="catalog-additions-title"
+    >
+      <div class="catalog-additions-head">
+        <div>
+          <p class="eyebrow mono">{eyebrow}</p>
+          <h2 id="catalog-additions-title">{title}</h2>
+        </div>
+        <span class="catalog-additions-count mono">
+          {additions.length} recent
+        </span>
+      </div>
+      {description && (
+        <p class="catalog-additions-description">{description}</p>
+      )}
+      <div class="catalog-additions-list">
+        {additions.map((tool) => (
+          <a
+            class="catalog-addition focus-ring"
+            href={siteUrl(`tools/${tool.slug}`)}
+            data-analytics-event="catalog_addition_click"
+            data-analytics-label={tool.slug}
+          >
+            <time class="mono" datetime={tool.catalogAddedAt}>
+              {formatCatalogAdditionDate(tool.catalogAddedAt)}
+            </time>
+            <strong>{tool.name}</strong>
+            <span class="catalog-addition-vendor">{tool.vendor}</span>
+            <span class="catalog-addition-category mono">{tool.category}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .catalog-additions {
+    container-type: inline-size;
+    margin-block-start: 10px;
+    padding-block: 11px 8px;
+    padding-inline: 14px;
+  }
+  .catalog-additions-head {
+    align-items: start;
+    border-bottom: 1px solid var(--color-teal-700);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block-end: 9px;
+  }
+  .eyebrow {
+    color: var(--color-teal-300);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    margin-block: 0 4px;
+    margin-inline: 0;
+  }
+  .catalog-additions h2 {
+    color: var(--color-surface-100);
+    font-size: 17px;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .catalog-additions-count {
+    color: var(--color-amber-400);
+    flex-shrink: 0;
+    font-size: 11px;
+    margin-block-start: 4px;
+  }
+  .catalog-additions-description {
+    color: var(--color-surface-300);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-block: 9px 0;
+    margin-inline: 0;
+    max-width: 680px;
+  }
+  .catalog-addition {
+    align-items: center;
+    color: inherit;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 104px minmax(140px, 0.8fr) minmax(110px, 1fr) auto;
+    padding-block: 8px;
+    padding-inline: 0;
+    text-decoration: none;
+  }
+  .catalog-addition + .catalog-addition {
+    border-top: 1px solid
+      color-mix(in srgb, var(--color-teal-700) 60%, transparent);
+  }
+  .catalog-addition time {
+    color: var(--color-teal-300);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .catalog-addition strong {
+    color: var(--color-surface-100);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .catalog-addition:hover strong,
+  .catalog-addition:focus-visible strong {
+    color: var(--color-amber-400);
+  }
+  .catalog-addition-vendor {
+    color: var(--color-surface-300);
+    font-size: 13px;
+  }
+  .catalog-addition-category {
+    color: var(--color-teal-300);
+    font-size: 11px;
+    justify-self: end;
+    white-space: nowrap;
+  }
+  @container (inline-size < 700px) {
+    .catalog-additions {
+      padding-block: 10px 7px;
+      padding-inline: 12px;
+    }
+    .catalog-addition {
+      column-gap: 10px;
+      grid-template-columns: 92px minmax(0, 1fr);
+      row-gap: 2px;
+    }
+    .catalog-addition-vendor,
+    .catalog-addition-category {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+</style>

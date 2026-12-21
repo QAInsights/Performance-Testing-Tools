@@ -384,6 +384,7 @@ export function buildOpenApiSpec(
             protocols: { type: 'array', items: { type: 'string' } },
             osSupport: { type: 'array', items: { type: 'string' } },
             firstReleased: { type: ['integer', 'null'] },
+            catalogAddedAt: { type: ['string', 'null'], format: 'date' },
             status: { type: 'string' },
             successor: { type: ['string', 'null'] },
             personalPick: { type: 'boolean' },

@@ -51,6 +51,15 @@ describe('performance tools dataset', () => {
     }
   });
 
+  it('rejects impossible catalog addition dates', () => {
+    expect(validateTool({ ...tools[0], catalogAddedAt: '2026-02-31' })).toBe(
+      false,
+    );
+    expect(validateTool({ ...tools[0], catalogAddedAt: '2026-12-21' })).toBe(
+      true,
+    );
+  });
+
   it('keeps top 20 entity copy specific and decision-useful', () => {
     expect(TOP_TOOL_ENTITY_SLUGS).toHaveLength(20);
     expect(new Set(TOP_TOOL_ENTITY_SLUGS).size).toBe(20);

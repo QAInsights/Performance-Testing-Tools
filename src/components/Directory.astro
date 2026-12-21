@@ -6,6 +6,7 @@ import ToolRow from './ToolRow.astro';
 import ToolCard from './ToolCard.astro';
 import DirectorySidebar from './DirectorySidebar.astro';
 import DirectoryControlBar from './DirectoryControlBar.astro';
+import CatalogAdditions from './CatalogAdditions.astro';
 import CompareTray from './CompareTray.astro';
 import CommandPalette from './CommandPalette.astro';
 import Footer from './Footer.astro';
@@ -139,6 +140,7 @@ const optionGroups = [
       )
     }
     <DirectoryControlBar />
+    {!category && <CatalogAdditions tools={tools} limit={3} />}
     <div class="results-line mono">
       <span data-results-count>{visibleTools.length}</span> signals found <span
         class="live-region"

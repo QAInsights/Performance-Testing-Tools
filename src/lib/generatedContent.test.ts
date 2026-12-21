@@ -61,6 +61,13 @@ describe('generated public content', () => {
         (tool: { featured?: unknown }) => typeof tool.featured === 'boolean',
       ),
     ).toBe(true);
+    expect(
+      catalog.tools.every(
+        (tool: { catalogAddedAt?: unknown }) =>
+          tool.catalogAddedAt === null ||
+          typeof tool.catalogAddedAt === 'string',
+      ),
+    ).toBe(true);
     expect(existsSync('public/tools/apache-jmeter.json')).toBe(true);
   });
 

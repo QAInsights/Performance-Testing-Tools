@@ -67,9 +67,10 @@ To add or correct a tool:
 
 1. Add or edit one typed record in `src/data/tools.ts`.
 2. Verify the official site, repository, vendor, licensing, and lifecycle status.
-3. Keep descriptions factual and under 140 characters.
-4. Run `npm test`, `npm run typecheck`, and `npm run build`.
-5. For a public correction or suggestion, [open a GitHub issue](https://github.com/QAInsights/Performance-Testing-Tools/issues/new).
+3. For a new record, set `catalogAddedAt` to the ISO date it enters the catalog; this powers the recent-additions surfaces and is separate from the product's `firstReleased` year.
+4. Keep descriptions factual and under 140 characters.
+5. Run `npm test`, `npm run typecheck`, and `npm run build`.
+6. For a public correction or suggestion, [open a GitHub issue](https://github.com/QAInsights/Performance-Testing-Tools/issues/new).
 
 Build-time generation creates `public/llms.txt`, `public/llms-full.txt`, `public/.well-known/llms.txt`, `public/manifest.webmanifest` (scoped to `SITE_BASE`), per-tool PNG OG images, and `public/robots.txt` from the dataset using the selected deployment origin and base.
 

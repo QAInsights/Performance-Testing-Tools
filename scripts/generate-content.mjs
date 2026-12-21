@@ -86,6 +86,7 @@ const catalogJson = {
     protocols: tool.protocols,
     osSupport: tool.osSupport,
     firstReleased: tool.firstReleased ?? null,
+    catalogAddedAt: tool.catalogAddedAt ?? null,
     status: tool.status,
     successor: tool.successor ?? null,
     personalPick: tool.personalPick,
