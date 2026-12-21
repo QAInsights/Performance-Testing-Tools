@@ -1,5 +1,6 @@
 ---
 import ConsoleLayout from '../layouts/ConsoleLayout.astro';
+import CatalogAdditions from '../components/CatalogAdditions.astro';
 import Footer from '../components/Footer.astro';
 import { tools, type Tool } from '../data/tools';
 import { absoluteUrl, siteUrl } from '../lib/urls';
@@ -42,12 +43,20 @@ const decades = [...new Set(timelineEntries.map((entry) => entry.decade))];
       <h1>Tool timeline</h1>
       <p class="intro">
         A historical view of the catalog, ordered by each tool's earliest
-        verified release year.
+        verified release year. Catalog additions are tracked separately from
+        product release history.
       </p>
       <p class="timeline-note mono">
         {withoutYearCount} tools without a verified first release are omitted
       </p>
     </header>
+
+    <CatalogAdditions
+      tools={tools}
+      limit={6}
+      title="Newly added to the catalog"
+      description="Recent directory additions, including tools whose first release year is not yet verified."
+    />
 
     <div class="timeline">
       {

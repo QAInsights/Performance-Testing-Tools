@@ -33,6 +33,8 @@ export interface Tool {
   protocols: string[];
   osSupport: string[];
   firstReleased?: number;
+  /** ISO date when the record entered this catalog, not the vendor release date. */
+  catalogAddedAt?: string;
   status: Status;
   successor?: string;
   personalPick: boolean;
@@ -1632,6 +1634,7 @@ export const tools: Tool[] = [
     protocols: ['None'],
     osSupport: ['Windows', 'macOS', 'Linux'],
     firstReleased: 2026,
+    catalogAddedAt: '2026-12-21',
     status: 'Active',
     tags: ['jmeter', 'k6', 'locust', 'reporting', 'analysis', 'beta'],
   }),
@@ -2988,6 +2991,7 @@ export const tools: Tool[] = [
     scriptingLanguages: ['None'],
     protocols: ['HTTP', 'HTTPS', 'REST'],
     osSupport: ['Windows', 'macOS', 'Linux'],
+    catalogAddedAt: '2026-12-21',
     status: 'Active',
     resources: [
       {
@@ -3002,6 +3006,12 @@ export const tools: Tool[] = [
 const values = ['Open Source', 'Commercial', 'Freemium'];
 const deployments = ['Cloud', 'Self-hosted', 'Hybrid'];
 const statuses = ['Active', 'Discontinued', 'Unknown'];
+const isoDatePattern = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+
+const isValidIsoDate = (value: string): boolean => {
+  if (!isoDatePattern.test(value)) return false;
+  return new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+};
 
 export function validateTool(tool: Tool): boolean {
   return Boolean(
@@ -3018,6 +3028,8 @@ export function validateTool(tool: Tool): boolean {
       Array.isArray(tool.protocols) &&
       Array.isArray(tool.osSupport) &&
       Array.isArray(tool.tags) &&
+      (tool.catalogAddedAt === undefined ||
+        isValidIsoDate(tool.catalogAddedAt)) &&
       typeof tool.personalPick === 'boolean' &&
       typeof tool.generalPick === 'boolean' &&
       typeof tool.cloudBased === 'boolean' &&
