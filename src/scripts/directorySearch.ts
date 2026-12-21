@@ -153,16 +153,14 @@ export function initSearch(
   );
   let paletteOpener: HTMLElement | null = null;
   const paletteCategories = [...new Set(tools.map((tool) => tool.category))];
-  const paletteFilters = [
-    'Open Source',
-    'Commercial',
-    'Freemium',
-    'Cloud',
-    'Self-hosted',
-    'Active',
-    'Discontinued',
-    'Unknown',
-  ].map((value) => ({ label: `Filter: ${value}`, filter: value }));
+  const paletteFilters = (['license', 'deployment', 'status'] as const).flatMap(
+    (key) =>
+      [...new Set(tools.map((tool) => tool[key]))].map((value) => ({
+        label: `Filter: ${value}`,
+        key,
+        filter: value,
+      })),
+  );
   const openPalette = () => {
     if (!palette || !palette.hidden || root.querySelector('dialog[open]'))
       return;
@@ -210,7 +208,7 @@ export function initSearch(
       if ('filter' in entry)
         (item as HTMLButtonElement).addEventListener('click', () => {
           const input = root.querySelector<HTMLInputElement>(
-            `#facets [data-key][value="${CSS.escape(entry.filter)}"]`,
+            `#facets [data-key="${entry.key}"][value="${CSS.escape(entry.filter)}"]`,
           );
           if (input) {
             input.checked = true;

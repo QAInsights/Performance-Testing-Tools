@@ -118,3 +118,14 @@ test('keeps comparison picks across categories', async ({ page }) => {
   await page.goto(sitePath());
   await expect(page.locator('[data-compare-chips] button')).toHaveCount(2);
 });
+
+test('palette distinguishes unknown lifecycle from unknown language', async ({
+  page,
+}) => {
+  await page.goto(sitePath());
+  await page.keyboard.press('Control+k');
+  await page.locator('[data-palette-search]').fill('Unknown');
+  await page.getByRole('button', { name: 'Filter: Unknown' }).click();
+  await expect(page).toHaveURL(/status=Unknown/);
+  await expect(page.locator('[data-tool-card="httperf"]')).toBeVisible();
+});
