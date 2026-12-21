@@ -43,7 +43,19 @@ let filterDraft: Filter[] = [],
   delay: ReturnType<typeof setTimeout>;
 const params = new URLSearchParams(location.search);
 const directoryReturnKey = 'ptt-directory-return';
-type DirectoryReturn = { href: string; loaded: number; scrollY: number };
+type DirectoryReturn = {
+  href: string;
+  loaded: number;
+  scrollY: number;
+  tab: string;
+  layout: string;
+};
+const isBackForward = () =>
+  (
+    performance.getEntriesByType('navigation')[0] as
+      | PerformanceNavigationTiming
+      | undefined
+  )?.type === 'back_forward';
 function takeDirectoryReturn(): DirectoryReturn | null {
   try {
     const saved = JSON.parse(
@@ -52,6 +64,7 @@ function takeDirectoryReturn(): DirectoryReturn | null {
     sessionStorage.removeItem(directoryReturnKey);
     if (
       !saved ||
+      !isBackForward() ||
       saved.href !== location.href ||
       !Number.isInteger(saved.loaded) ||
       !Number.isFinite(saved.scrollY)
@@ -114,7 +127,13 @@ window.addEventListener('pagehide', () => {
   try {
     sessionStorage.setItem(
       directoryReturnKey,
-      JSON.stringify({ href: location.href, loaded, scrollY: window.scrollY }),
+      JSON.stringify({
+        href: location.href,
+        loaded,
+        scrollY: window.scrollY,
+        tab: state.tab,
+        layout: $('#tiles').className,
+      }),
     );
   } catch {
     /* Storage may be blocked. */
@@ -731,7 +750,28 @@ const toggleSearch = initSearch(root, tools, () => {
   window.scrollTo(0, 0);
 });
 async function initializeDirectory() {
-  if (state.query || state.filter.length || state.sort !== 'default')
+  if (directoryReturn) {
+    if (
+      typeof directoryReturn.tab === 'string' &&
+      document.querySelector(`[data-tab="${CSS.escape(directoryReturn.tab)}"]`)
+    )
+      state.tab = directoryReturn.tab;
+    const layout = all<HTMLElement>('[data-layout]').find(
+      (x) => x.dataset.layout === directoryReturn.layout,
+    );
+    if (layout) {
+      $('#tiles').className = layout.dataset.layout!;
+      all('[data-layout]').forEach((x) =>
+        x.setAttribute('aria-pressed', String(x === layout)),
+      );
+    }
+  }
+  if (
+    state.query ||
+    state.filter.length ||
+    state.sort !== 'default' ||
+    state.tab !== 'All tools'
+  )
     await render();
   else {
     // Static builds may outlive the recent additions window.

@@ -122,6 +122,39 @@ test('browser Back restores loaded cards and the second-batch scroll position', 
   await expect(page.locator(`[data-tool-card="${slug}"]`)).toBeInViewport();
 });
 
+test('browser Back restores the directory tab and layout', async ({ page }) => {
+  await page.goto(sitePath());
+  await page.locator('[data-tab="Reviewed"]').click();
+  const list = page.locator('[data-layout]').last();
+  await list.click();
+  const layout = await page.locator('#tiles').getAttribute('class');
+  const card = page.locator('[data-tool-card]').first();
+  const slug = (await card.getAttribute('data-tool-card'))!;
+  await card.locator('h2 a').click();
+  await expect
+    .poll(() => new URL(page.url()).pathname)
+    .toBe(sitePath(`tools/${slug}/`));
+  await page.goBack();
+  await expect(page.locator('[data-tab="Reviewed"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('#tiles')).toHaveAttribute('class', layout!);
+  await expect(page.locator(`[data-tool-card="${slug}"]`)).toBeVisible();
+});
+
+test('a fresh visit to the directory starts at the top', async ({ page }) => {
+  await page.goto(sitePath());
+  await page.locator('[data-act=more]').click();
+  const card = page.locator('[data-tool-card]').nth(15);
+  await card.scrollIntoViewIfNeeded();
+  await card.locator('h2 a').click();
+  await page.waitForURL(/\/tools\//);
+  await page.goto(sitePath());
+  await expect(page.locator('[data-tool-card]')).toHaveCount(12);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test('footer shows the live year and curator attribution', async ({ page }) => {
   await page.goto(sitePath());
   const footer = page.locator('#footer .footerBase');
