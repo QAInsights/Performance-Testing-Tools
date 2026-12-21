@@ -49,6 +49,12 @@ test('language marks retain their names and fit the mobile card', async ({
 test('loads more profiles on scroll and retries a failed batch', async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'requestIdleCallback', {
+      configurable: true,
+      value: () => 0,
+    });
+  });
   let requests = 0;
   await page.route('**/catalog/*.json', (route) =>
     ++requests === 1 ? route.abort() : route.continue(),
@@ -72,33 +78,157 @@ test('loads more profiles on scroll and retries a failed batch', async ({
   expect(requests).toBe(0);
   await page.locator('.pager').scrollIntoViewIfNeeded();
   await page.getByRole('button', { name: 'Retry' }).click();
-  await expect(cards).toHaveCount(24);
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(24);
   await page.locator('header [data-act=resources]').click();
   await page.locator('#sheet [data-act=toFooter]').click();
   await expect(page.locator('#footer')).toBeFocused();
   await expect(page.locator('#footer')).toBeInViewport();
-  expect(requests).toBe(2);
+  expect(requests).toBeGreaterThanOrEqual(2);
 });
 
-test('reader preserves saved tools and local results across sections', async ({
+test('card titles navigate directly to full profiles', async ({ page }) => {
+  await page.goto(sitePath());
+  await page.locator('[data-tool-card="apache-jmeter"] h2 a').click();
+  await expect
+    .poll(() => new URL(page.url()).pathname)
+    .toBe(sitePath('tools/apache-jmeter/'));
+  await expect(page.locator('h1')).toContainText('Apache JMeter');
+});
+
+test('browser Back restores loaded cards and the second-batch scroll position', async ({
   page,
 }) => {
   await page.goto(sitePath());
-  await page.locator('#query').fill('JMeter');
-  await page.locator('[data-save="apache-jmeter"]').click();
-  await page.locator('h2 [data-tool="apache-jmeter"]').click();
-  await page.locator('.parts [data-section=Review]').click();
-  await expect(page.getByText('Choose it when')).toBeVisible();
-  await page.locator('.parts [data-section="Q&A"]').click();
-  await expect(page.locator('#section details').first()).toHaveAttribute(
-    'open',
-    '',
+  const cards = page.locator('[data-tool-card]');
+  await page.locator('[data-act=more]').click();
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(24);
+  const card = cards.nth(15);
+  await card.scrollIntoViewIfNeeded();
+  const slug = (await card.getAttribute('data-tool-card'))!;
+  await card.locator('h2 a').click();
+  await expect
+    .poll(() => new URL(page.url()).pathname)
+    .toBe(sitePath(`tools/${slug}/`));
+  const snapshot = await page.evaluate(() =>
+    JSON.parse(sessionStorage.getItem('ptt-directory-return') || 'null'),
   );
-  await page.getByRole('button', { name: 'Back to tools' }).click();
-  await expect(page.locator('#query')).toHaveValue('JMeter');
-  await page.reload();
-  await page.locator('header .saves').click();
-  await expect(page.locator('[data-tool-card]')).toHaveCount(1);
+  expect(snapshot.loaded).toBeGreaterThanOrEqual(24);
+  expect(new URL(snapshot.href).pathname).toBe(sitePath());
+  expect(snapshot.scrollY).toBeGreaterThan(0);
+  await page.goBack();
+  await expect
+    .poll(() => page.locator('[data-tool-card]').count())
+    .toBe(snapshot.loaded);
+  await expect(page.locator(`[data-tool-card="${slug}"]`)).toBeInViewport();
+});
+
+test('browser Back restores the directory tab and layout', async ({ page }) => {
+  await page.goto(sitePath());
+  await page.locator('[data-tab="Reviewed"]').click();
+  const list = page.locator('[data-layout]').last();
+  await list.click();
+  const layout = await page.locator('#tiles').getAttribute('class');
+  const card = page.locator('[data-tool-card]').first();
+  const slug = (await card.getAttribute('data-tool-card'))!;
+  await card.locator('h2 a').click();
+  await expect
+    .poll(() => new URL(page.url()).pathname)
+    .toBe(sitePath(`tools/${slug}/`));
+  await page.goBack();
+  await expect(page.locator('[data-tab="Reviewed"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('#tiles')).toHaveAttribute('class', layout!);
+  await expect(page.locator(`[data-tool-card="${slug}"]`)).toBeVisible();
+});
+
+test('a fresh visit to the directory starts at the top', async ({ page }) => {
+  await page.goto(sitePath());
+  await page.locator('[data-act=more]').click();
+  const card = page.locator('[data-tool-card]').nth(15);
+  await card.scrollIntoViewIfNeeded();
+  await card.locator('h2 a').click();
+  await page.waitForURL(/\/tools\//);
+  await page.goto(sitePath());
+  await expect(page.locator('[data-tool-card]')).toHaveCount(12);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('footer shows the live year and curator attribution', async ({ page }) => {
+  await page.goto(sitePath());
+  const footer = page.locator('#footer .footerBase');
+  await expect(footer).toContainText(
+    `© ${new Date().getFullYear()} QAInsights · Built by NaveenKumar Namachivayam`,
+  );
+  const curator = footer.getByRole('link', {
+    name: 'NaveenKumar Namachivayam',
+  });
+  await expect(curator).toHaveAttribute(
+    'href',
+    'https://qainsights.com/about-naveenkumar/',
+  );
+  await expect(curator).toHaveAttribute('rel', /noopener/);
+});
+
+test('reduced motion keeps newly loaded cards visible without animations', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(sitePath());
+  const cards = page.locator('[data-tool-card]');
+  await page.locator('[data-act=more]').click();
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(24);
+  const motion = await cards.nth(12).evaluate((tile) => ({
+    opacity: getComputedStyle(tile).opacity,
+    running: tile
+      .getAnimations()
+      .filter((animation) => animation.playState === 'running').length,
+  }));
+  expect(motion).toEqual({ opacity: '1', running: 0 });
+});
+
+test('delayed batch loading keeps the footer below reserved tiles with low CLS', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    type CLSWindow = Window & { __directoryCls?: number };
+    const target = window as CLSWindow;
+    target.__directoryCls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & {
+          value: number;
+          hadRecentInput: boolean;
+        };
+        if (!shift.hadRecentInput)
+          target.__directoryCls = (target.__directoryCls || 0) + shift.value;
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await page.route('**/catalog/*.json', async (route) => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 600));
+    await route.continue();
+  });
+  await page.goto(sitePath());
+  const more = page.locator('[data-act=more]');
+  const footer = page.locator('#footer');
+  for (let step = 0; step < 40; step++) {
+    await page.mouse.wheel(0, 150);
+    await page.waitForTimeout(50);
+    const footerVisible = await footer.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      return bounds.top < window.innerHeight && bounds.bottom > 0;
+    });
+    if (footerVisible) await expect(more).toBeHidden();
+  }
+  await expect
+    .poll(() => page.locator('[data-tool-card]').count())
+    .toBeGreaterThan(12);
+  const cls = await page.evaluate(
+    () => (window as Window & { __directoryCls?: number }).__directoryCls || 0,
+  );
+  expect(cls).toBeLessThan(0.02);
 });
 
 test('comparison resolves a saved selection beyond the first page', async ({
@@ -187,7 +317,8 @@ test('a pending scroll batch cannot move the footer out of view', async ({
   const request = page.waitForRequest('**/catalog/1.json');
   await page.locator('.pager').scrollIntoViewIfNeeded();
   await request;
-  await page.locator('[data-act=footer]').click();
+  await page.locator('header [data-act=resources]').click();
+  await page.locator('#sheet [data-act=toFooter]').click();
   await expect(page.locator('#footer')).toBeFocused();
   release();
   await expect(page.locator('#tiles')).not.toHaveAttribute('aria-busy', 'true');

@@ -14,13 +14,10 @@ import {
 import {
   filterGroups,
   collection,
-  section,
-  reading,
   icon,
   esc,
   logo,
   facts,
-  railItems,
   external,
   facetOptions,
 } from '../lib/catalogView';
@@ -42,12 +39,43 @@ const find = (slug: string) => catalog.find((t) => t.slug === slug)!;
 const results = (tab?: string) => filterResults(tools, state, undefined, tab);
 const sheet = $<HTMLDialogElement>('#sheet');
 const mobile = matchMedia('(max-width:960px)');
-let returnCount: number,
-  returnY = 0,
-  returnLink: HTMLElement,
-  filterDraft: Filter[] = [],
+let filterDraft: Filter[] = [],
   delay: ReturnType<typeof setTimeout>;
 const params = new URLSearchParams(location.search);
+const directoryReturnKey = 'ptt-directory-return';
+type DirectoryReturn = {
+  href: string;
+  loaded: number;
+  scrollY: number;
+  tab: string;
+  layout: string;
+};
+const isBackForward = () =>
+  (
+    performance.getEntriesByType('navigation')[0] as
+      | PerformanceNavigationTiming
+      | undefined
+  )?.type === 'back_forward';
+function takeDirectoryReturn(): DirectoryReturn | null {
+  try {
+    const saved = JSON.parse(
+      sessionStorage.getItem(directoryReturnKey) || 'null',
+    ) as Partial<DirectoryReturn> | null;
+    sessionStorage.removeItem(directoryReturnKey);
+    if (
+      !saved ||
+      !isBackForward() ||
+      saved.href !== location.href ||
+      !Number.isInteger(saved.loaded) ||
+      !Number.isFinite(saved.scrollY)
+    )
+      return null;
+    return saved as DirectoryReturn;
+  } catch {
+    return null;
+  }
+}
+const directoryReturn = takeDirectoryReturn();
 const requestedSort = params.get('sort');
 if (requestedSort && Object.hasOwn(sortLabels, requestedSort))
   state.sort = requestedSort;
@@ -89,9 +117,28 @@ function syncUrl() {
 let loaded = Math.min(batchSize, tools.length);
 let revision = 0;
 let autoPaused = false;
+let restoringDirectory = Boolean(directoryReturn);
+let restoredScrollY: number | null = null;
+let fillSequence = 0;
 const pending = new Map<number, Promise<void>>();
 const moreButton = $<HTMLButtonElement>('[data-act=more]');
 const progress = $('#progress');
+window.addEventListener('pagehide', () => {
+  try {
+    sessionStorage.setItem(
+      directoryReturnKey,
+      JSON.stringify({
+        href: location.href,
+        loaded,
+        scrollY: window.scrollY,
+        tab: state.tab,
+        layout: $('#tiles').className,
+      }),
+    );
+  } catch {
+    /* Storage may be blocked. */
+  }
+});
 function loadBatch(batch: number) {
   if (!pending.has(batch)) {
     const request = async () => {
@@ -118,12 +165,53 @@ function loadBatch(batch: number) {
   }
   return pending.get(batch)!;
 }
+function prefetchNextBatch(rows: Entry[]) {
+  const batches = [
+    ...new Set(
+      rows
+        .slice(loaded, loaded + batchSize)
+        .filter((tool) => !tool.profile)
+        .map((tool) => tool.batch),
+    ),
+  ];
+  if (!batches.length) return;
+  const prefetch = () => {
+    void Promise.all(batches.map(loadBatch)).catch(() => {});
+  };
+  const idleWindow = window as Window & {
+    requestIdleCallback?: (
+      callback: () => void,
+      options?: { timeout: number },
+    ) => number;
+  };
+  if (typeof idleWindow.requestIdleCallback === 'function')
+    idleWindow.requestIdleCallback(prefetch, { timeout: 1000 });
+  else window.setTimeout(prefetch, 0);
+}
+function removeSkeletons(fillId?: number) {
+  all<HTMLElement>('.skeleton[data-fill]').forEach((skeleton) => {
+    if (fillId === undefined || skeleton.dataset.fill === String(fillId))
+      skeleton.remove();
+  });
+}
 async function fill(rows: Entry[], replace = false, manual = false) {
   // Ignore a late response after a search, sort or filter change.
   const token = revision;
   const start = replace ? 0 : loaded;
   const next = rows.slice(start, start + batchSize);
   const tiles = $('#tiles');
+  const fillId = ++fillSequence;
+  removeSkeletons();
+  const skeletonCount = Math.min(rows.length - start, batchSize);
+  if (skeletonCount > 0)
+    tiles.insertAdjacentHTML(
+      'beforeend',
+      Array.from(
+        { length: skeletonCount },
+        () =>
+          `<div class="tile skeleton" data-fill="${fillId}" aria-hidden="true"></div>`,
+      ).join(''),
+    );
   moreButton.disabled = true;
   tiles.setAttribute('aria-busy', 'true');
   try {
@@ -134,6 +222,7 @@ async function fill(rows: Entry[], replace = false, manual = false) {
     );
     // A jump to the footer can pause scrolling while this batch is in flight.
     if (token !== revision || (!replace && autoPaused)) return;
+    removeSkeletons(fillId);
     if (!start) tiles.innerHTML = collection(next, state);
     else tiles.insertAdjacentHTML('beforeend', collection(next, state));
     loaded = start + next.length;
@@ -144,7 +233,8 @@ async function fill(rows: Entry[], replace = false, manual = false) {
     if (!replace) $('#announce').textContent = progress.textContent;
     if (manual)
       tiles.children[start]?.querySelector<HTMLElement>('h2 a')?.focus();
-    if (next.length && observer && scrollY > 0) {
+    prefetchNextBatch(rows);
+    if (next.length && observer && scrollY > 0 && !restoringDirectory) {
       observer.unobserve(moreButton);
       if (!moreButton.hidden) observer.observe(moreButton);
     }
@@ -156,6 +246,7 @@ async function fill(rows: Entry[], replace = false, manual = false) {
     moreButton.textContent = 'Retry';
     autoPaused = true;
   } finally {
+    removeSkeletons(fillId);
     if (token === revision) {
       moreButton.disabled = false;
       tiles.removeAttribute('aria-busy');
@@ -163,7 +254,7 @@ async function fill(rows: Entry[], replace = false, manual = false) {
   }
 }
 function appendBatch(manual: boolean) {
-  if (moreButton.disabled || moreButton.hidden || state.selected) return;
+  if (moreButton.disabled || moreButton.hidden || restoringDirectory) return;
   fill(results(), false, manual);
 }
 const observer =
@@ -173,12 +264,13 @@ const observer =
           if (
             entries.at(-1)?.isIntersecting &&
             !autoPaused &&
+            !restoringDirectory &&
             !sheet.open &&
             !$('#footer').contains(document.activeElement)
           )
             appendBatch(false);
         },
-        { rootMargin: '0px 0px 320px' },
+        { rootMargin: '0px 0px 1200px' },
       )
     : null;
 function jumpFooter() {
@@ -194,7 +286,12 @@ document.addEventListener('focusin', (e) => {
 window.addEventListener(
   'scroll',
   () => {
-    if (!state.selected && scrollY > 0 && !autoPaused && !moreButton.hidden)
+    if (restoringDirectory) return;
+    if (restoredScrollY !== null) {
+      if (window.scrollY === restoredScrollY) return;
+      restoredScrollY = null;
+    }
+    if (scrollY > 0 && !autoPaused && !restoringDirectory && !moreButton.hidden)
       observer?.observe(moreButton);
     if (
       autoPaused &&
@@ -223,9 +320,22 @@ function updateFilters() {
   $('#filters').scrollTop = scroll;
   $('.filterHead .clear').hidden = !state.filter.length;
 }
+function pop(element: HTMLElement) {
+  if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  element.classList.remove('pop');
+  void element.offsetWidth;
+  element.classList.add('pop');
+}
+function setCount(element: HTMLElement, count: number) {
+  const value = String(count || '');
+  if (element.dataset.count !== undefined && element.dataset.count !== value)
+    pop(element);
+  element.dataset.count = value;
+  element.textContent = value;
+}
 function updateSaved() {
   const n = tools.filter((tool) => state.saved.includes(tool.slug)).length;
-  $('#savedCount').textContent = String(n || '');
+  setCount($('#savedCount'), n);
   $('.saves').setAttribute('aria-pressed', String(state.tab === 'Saved'));
   $('.saves').setAttribute('aria-label', 'Saved tools (' + n + ')');
   all('[data-save]').forEach((el) => {
@@ -246,12 +356,14 @@ function persistComparison() {
 if (params.has('rig')) persistComparison();
 function syncComparison() {
   const n = state.picked.length;
-  $('#pickCount').textContent = String(n || '');
+  setCount($('#pickCount'), n);
   all<HTMLInputElement>('[data-compare]').forEach((el) => {
     el.checked = state.picked.includes(el.dataset.compare!);
   });
   const tray = $('#tray');
-  tray.hidden = !n;
+  tray.classList.toggle('visible', n > 0);
+  tray.inert = n === 0;
+  tray.setAttribute('aria-hidden', String(n === 0));
   $('[data-compare-count]').textContent = n + ' of 3 selected';
   $('[data-compare-chips]').innerHTML = state.picked
     .map(
@@ -264,7 +376,6 @@ function syncComparison() {
   syncUrl();
 }
 function render() {
-  activeRequest++;
   revision++;
   observer?.disconnect();
   autoPaused = false;
@@ -279,7 +390,7 @@ function render() {
     );
   });
   $('#tiles').replaceChildren();
-  fill(rows, true);
+  const loading = fill(rows, true);
   const chips = $('#refinements');
   const filtered = !!(
     state.query ||
@@ -298,63 +409,23 @@ function render() {
     () => ($('#announce').textContent = rows.length + ' results'),
     250,
   );
+  return loading;
 }
-function toggleRail() {
-  const hidden = $('#reader').classList.toggle('wideReader');
-  $('[data-act=rail]').setAttribute('aria-expanded', String(!hidden));
-}
-let activeRequest = 0;
-async function showTool(id: string) {
-  const request = ++activeRequest;
-  const tool = find(id);
-  if (!tool.profile) {
-    try {
-      await loadBatch(tool.batch);
-    } catch {
-      if (request !== activeRequest) return;
-      modal(
-        'Tool unavailable',
-        '<p>Unable to load the profile. Try again.</p>',
-      );
-      return;
-    }
+async function restoreDirectory(saved: DirectoryReturn) {
+  restoringDirectory = true;
+  observer?.disconnect();
+  const rows = results();
+  const target = Math.min(saved.loaded, rows.length);
+  while (loaded < target) {
+    const before = loaded;
+    await fill(rows);
+    if (loaded === before) break;
   }
-  if (request !== activeRequest) return;
-  if (!state.selected) {
-    observer?.disconnect();
-    returnCount = results().length;
-    returnY = window.scrollY;
-    returnLink = $(`#tiles [data-tool="${id}"]`);
-    state.section = 'Overview';
-  }
-  state.selected = id;
-  $('#catalog').hidden = true;
-  $('#reader').hidden = false;
-  $('#reader').innerHTML = reading(tool, results(), state, loaded);
-  $<HTMLAnchorElement>('.skip').href = '#reader';
-  $('[data-act=rail]').setAttribute(
-    'aria-expanded',
-    String(!$('#reader').classList.contains('wideReader')),
-  );
-  const rail = $('.rail'),
-    link = $('.rail .selected');
-  if (link) rail.scrollTop = link.offsetTop - rail.clientHeight / 3;
-  $('.profile h1').focus({ preventScroll: true });
-  window.scrollTo(0, 0);
-  // Static builds may outlive the recent additions window.
-  $('[data-tab="Recently added"] span').textContent = String(
-    results('Recently added').length,
-  );
-  syncComparison();
-  updateSaved();
-}
-function leave() {
-  activeRequest++;
-  $('#reader').hidden = true;
-  $('#reader').innerHTML = '';
-  $('#catalog').hidden = false;
-  $<HTMLAnchorElement>('.skip').href = '#content';
-  state.selected = '';
+  window.scrollTo(0, Math.max(0, saved.scrollY));
+  requestAnimationFrame(() => {
+    restoredScrollY = window.scrollY;
+    restoringDirectory = false;
+  });
 }
 let feedbackTimer: ReturnType<typeof setTimeout>;
 function pick(id: string) {
@@ -449,7 +520,6 @@ async function compare() {
 }
 function navigate(tab: string) {
   sheet.close();
-  leave();
   state.tab = tab;
   state.filter = [];
   state.query = '';
@@ -506,20 +576,9 @@ const actions: Record<string, () => void> = {
     autoPaused = false;
     appendBatch(true);
   },
-  railMore() {
-    const rail = $('.rail');
-    const count = rail.querySelectorAll('a').length;
-    rail.innerHTML = railItems(
-      find(state.selected),
-      results(),
-      count + batchSize,
-    );
-    rail.querySelectorAll('a')[count]?.focus();
-  },
   choiceMore() {
     showChoices(all('.choices [data-add]').length + batchSize);
   },
-  footer: jumpFooter,
   toFooter() {
     sheet.close();
     jumpFooter();
@@ -527,11 +586,8 @@ const actions: Record<string, () => void> = {
   top() {
     autoPaused = false;
     window.scrollTo(0, 0);
-    $(state.selected ? '.profile h1' : '#content').focus({
-      preventScroll: true,
-    });
+    $('#content').focus({ preventScroll: true });
   },
-  rail: toggleRail,
   menu() {
     modal(
       'Navigation',
@@ -561,12 +617,6 @@ const actions: Record<string, () => void> = {
   },
   saved() {
     navigate(state.tab === 'Saved' ? 'All tools' : 'Saved');
-  },
-  back() {
-    leave();
-    if (state.tab === 'Saved' && results().length !== returnCount) render();
-    if (returnLink?.isConnected) returnLink.focus({ preventScroll: true });
-    window.scrollTo(0, returnY);
   },
   collapse() {
     collapse(true);
@@ -613,10 +663,7 @@ document.addEventListener('click', async (e) => {
     e.preventDefault();
     jumpFooter();
   } else if (d.act) actions[d.act]();
-  else if (d.tool) {
-    e.preventDefault();
-    showTool(d.tool);
-  } else if (d.tab) {
+  else if (d.tab) {
     state.tab = d.tab;
     render();
     window.scrollTo(0, 0);
@@ -629,17 +676,22 @@ document.addEventListener('click', async (e) => {
       x.setAttribute('aria-pressed', String(x === b)),
     );
   } else if (d.save) {
-    if (state.saved.includes(d.save))
-      state.saved = state.saved.filter((id) => id !== d.save);
+    const wasSaved = state.saved.includes(d.save);
+    if (wasSaved) state.saved = state.saved.filter((id) => id !== d.save);
     else state.saved.push(d.save);
     try {
       localStorage.setItem('perf-tools-saved', JSON.stringify(state.saved));
     } catch {
       /* Keep session state in memory if storage is blocked. */
     }
-    if (state.tab === 'Saved' && !state.selected) render();
-    else if (state.tab === 'Saved' && state.selected) actions.back();
+    if (state.tab === 'Saved') render();
     else updateSaved();
+    if (!wasSaved) {
+      const saveButton = all<HTMLButtonElement>('[data-save]').find(
+        (el) => el.dataset.save === d.save,
+      );
+      if (saveButton) pop(saveButton);
+    }
     $('#announce').textContent = state.saved.length + ' saved tools';
   } else if (d.remove) pick(d.remove);
   else if (d.add) {
@@ -657,16 +709,6 @@ document.addEventListener('click', async (e) => {
     }
     pick(d.add);
     compare();
-  } else if (d.section) {
-    state.section = d.section;
-    all('.parts button').forEach((x) =>
-      x.setAttribute(
-        'aria-pressed',
-        String(x.dataset.section === state.section),
-      ),
-    );
-    $('#section').innerHTML = section(find(state.selected), state);
-    if (!b.isConnected) $('.parts').scrollIntoView({ block: 'center' });
   }
 });
 document.addEventListener('input', (e) => {
@@ -700,31 +742,46 @@ document.addEventListener('change', (e) => {
   if (input.id === 'differences')
     all('tbody.same').forEach((x) => (x.hidden = input.checked));
 });
-document.addEventListener('keydown', (event) => {
-  if (
-    sheet.open ||
-    !$('[data-palette]').hidden ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.altKey
-  )
-    return;
-  if (event.key === 'Escape' && state.selected) actions.back();
-});
 const toggleSearch = initSearch(root, tools, () => {
-  leave();
   state.filter = all<HTMLInputElement>('#facets [data-key]:checked').map(
     (input) => ({ k: input.dataset.key as Facet, v: input.value }),
   );
   render();
   window.scrollTo(0, 0);
 });
-if (state.query || state.filter.length || state.sort !== 'default') render();
-else {
-  // Static builds may outlive the recent additions window.
-  $('[data-tab="Recently added"] span').textContent = String(
-    results('Recently added').length,
-  );
-  syncComparison();
-  updateSaved();
+async function initializeDirectory() {
+  if (directoryReturn) {
+    if (
+      typeof directoryReturn.tab === 'string' &&
+      document.querySelector(`[data-tab="${CSS.escape(directoryReturn.tab)}"]`)
+    )
+      state.tab = directoryReturn.tab;
+    const layout = all<HTMLElement>('[data-layout]').find(
+      (x) => x.dataset.layout === directoryReturn.layout,
+    );
+    if (layout) {
+      $('#tiles').className = layout.dataset.layout!;
+      all('[data-layout]').forEach((x) =>
+        x.setAttribute('aria-pressed', String(x === layout)),
+      );
+    }
+  }
+  if (
+    state.query ||
+    state.filter.length ||
+    state.sort !== 'default' ||
+    state.tab !== 'All tools'
+  )
+    await render();
+  else {
+    // Static builds may outlive the recent additions window.
+    $('[data-tab="Recently added"] span').textContent = String(
+      results('Recently added').length,
+    );
+    syncComparison();
+    updateSaved();
+    prefetchNextBatch(results());
+  }
+  if (directoryReturn) await restoreDirectory(directoryReturn);
 }
+void initializeDirectory();

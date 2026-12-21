@@ -51,7 +51,7 @@ const hasFeaturedSlots = featuredTools.length > 0;
     href="#footer"
     class="skip">Skip to footer</a
   >
-  <header>
+  <header class="site-header">
     <a class="brand" href={siteUrl()}
       ><Logo class="mark" size={30} />perf.jmeter.ai</a
     >
@@ -92,6 +92,7 @@ const hasFeaturedSlots = featuredTools.length > 0;
       />
     </div>
   </header>
+  <div class="scroll-progress" aria-hidden="true"></div>
   <div id="catalog" class="collapsed">
     <DirectorySidebar entries={entries} category={category} />
     <main tabindex="-1" id="content">
@@ -216,13 +217,9 @@ const hasFeaturedSlots = featuredTools.length > 0;
           aria-controls="tiles"
           >Load more <Fragment set:html={icon('down', 16)} /></button
         >
-        <button data-act="footer"
-          >Footer <Fragment set:html={icon('down', 16)} /></button
-        >
       </div>
     </main>
   </div>
-  <div id="reader" hidden></div>
   <Footer directory markdownHref={category ? undefined : 'index.md'} />
   <CompareTray />
   <CommandPalette />

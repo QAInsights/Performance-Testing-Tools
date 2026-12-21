@@ -125,7 +125,9 @@ test('AI search state is reflected in the URL and command palette opens', async 
   await expect(page.locator('.palette-item:focus')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(palette).toBeHidden();
-  expect(await page.evaluate(() => window.scrollY)).toBe(scrollBeforePalette);
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBe(scrollBeforePalette);
   await expect
     .poll(() =>
       page.evaluate(() => {
