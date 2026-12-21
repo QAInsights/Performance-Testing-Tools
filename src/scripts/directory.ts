@@ -132,7 +132,8 @@ async function fill(rows: Entry[], replace = false, manual = false) {
         loadBatch,
       ),
     );
-    if (token !== revision) return;
+    // A jump to the footer can pause scrolling while this batch is in flight.
+    if (token !== revision || (!replace && autoPaused)) return;
     if (!start) tiles.innerHTML = collection(next, state);
     else tiles.insertAdjacentHTML('beforeend', collection(next, state));
     loaded = start + next.length;
@@ -148,7 +149,7 @@ async function fill(rows: Entry[], replace = false, manual = false) {
       if (!moreButton.hidden) observer.observe(moreButton);
     }
   } catch {
-    if (token !== revision) return;
+    if (token !== revision || (!replace && autoPaused)) return;
     progress.textContent = 'Could not load tools.';
     $('#announce').textContent = progress.textContent;
     moreButton.hidden = false;

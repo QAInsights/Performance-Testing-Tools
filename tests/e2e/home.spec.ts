@@ -45,7 +45,8 @@ test('loads more profiles on scroll and retries a failed batch', async ({
   await page.locator('.pager').scrollIntoViewIfNeeded();
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect(cards).toHaveCount(24);
-  await page.locator('[data-act=footer]').click();
+  await page.locator('header [data-act=resources]').click();
+  await page.locator('#sheet [data-act=toFooter]').click();
   await expect(page.locator('#footer')).toBeFocused();
   await expect(page.locator('#footer')).toBeInViewport();
   expect(requests).toBe(2);
@@ -141,4 +142,27 @@ test('local search includes capabilities in the card summary', async ({
   await page.locator('#query').fill('database');
   await expect(page.locator('[data-tool-card="apache-jmeter"]')).toBeVisible();
   await expect(page.locator('[data-tool-card="grafana-k6"]')).toHaveCount(0);
+});
+
+test('a pending scroll batch cannot move the footer out of view', async ({
+  page,
+}) => {
+  let release!: () => void;
+  const blocked = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/catalog/1.json', async (route) => {
+    await blocked;
+    await route.continue();
+  });
+  await page.goto(sitePath());
+  const request = page.waitForRequest('**/catalog/1.json');
+  await page.locator('.pager').scrollIntoViewIfNeeded();
+  await request;
+  await page.locator('[data-act=footer]').click();
+  await expect(page.locator('#footer')).toBeFocused();
+  release();
+  await expect(page.locator('#tiles')).not.toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('#footer')).toBeInViewport();
+  await expect(page.locator('[data-tool-card]')).toHaveCount(12);
 });
