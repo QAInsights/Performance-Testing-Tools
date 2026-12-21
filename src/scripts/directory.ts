@@ -91,7 +91,9 @@ const progress = $('#progress');
 function loadBatch(batch: number) {
   if (!pending.has(batch)) {
     const request = async () => {
-      const response = await fetch(base + 'catalog/' + batch + '.json');
+      // Astro dev applies trailingSlash to dynamic routes. Static hosts serve the file directly.
+      const path = `${base}catalog/${batch}.json`;
+      const response = await fetch(import.meta.env.DEV ? path + '/' : path);
       if (!response.ok) throw Error(String(response.status));
       const records: Record<string, Profile> = await response.json();
       for (const tool of tools) {
