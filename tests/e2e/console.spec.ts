@@ -298,15 +298,16 @@ test('compare renders a real matrix for two and three tools', async ({
   page,
 }) => {
   await page.goto(path('tools/grafana-k6'));
-  await expect(page.locator('.badge').first()).toHaveClass(/badge/);
-  await expect(page.locator('.profile-line')).toHaveCSS('fill', 'none');
+  await expect(page.locator('[data-profile-tab="overview"]')).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   await page.goto(`${path('compare')}?tools=apache-jmeter,grafana-k6`);
   await expect(page.locator('.matrix-table')).toBeVisible();
   await expect(page.locator('.matrix-table thead th')).toHaveCount(3);
-  await expect(page.locator('.matrix-table td').first()).toHaveCSS(
-    'padding-top',
-    '15px',
-  );
+  const matrixCell = page.locator('.matrix-table td').first();
+  await expect(matrixCell).toHaveCSS('padding-top', '8px');
+  await expect(matrixCell).toHaveCSS('height', '48px');
   await expect(page.locator('.matrix-profile-line')).toHaveCount(2);
   await page.goto(`${path('compare')}?tools=apache-jmeter,grafana-k6,locust`);
   await expect(page.locator('.matrix-table thead th')).toHaveCount(4);

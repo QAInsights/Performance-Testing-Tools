@@ -9,7 +9,6 @@ import {
 import { breadcrumbs } from '../lib/seo';
 import { absoluteUrl, siteUrl } from '../lib/urls';
 import { seoYear } from '../lib/pageMeta';
-import '../styles/editorial.css';
 ---
 
 <ConsoleLayout
@@ -20,28 +19,35 @@ import '../styles/editorial.css';
   showAd={false}
   structuredData={[
     breadcrumbs([
-      { name: 'Directory', path: '' },
+      { name: 'Tools', path: '' },
       { name: 'Sponsors', path: 'sponsors' },
     ]),
   ]}
 >
-  <main class="editorial-page sponsor-page">
-    <nav class="breadcrumbs mono">
-      <a href={siteUrl()}>Directory</a><span>/</span>
-      <strong>Sponsors</strong>
+  <main class="page-shell sponsor-page">
+    <nav class="page-breadcrumbs" aria-label="Breadcrumb">
+      <a href={siteUrl()}>Tools</a><span>/</span><strong>Sponsors</strong>
     </nav>
-    <p class="eyebrow">SPONSORSHIP / SOFT LAUNCH</p>
-    <h1>Sponsor the performance tooling map</h1>
-    <div class="answer-box">
-      <span class="answer-box-label">Answer</span>
-      {FEATURED_SLOT_COUNT} featured placements are available on the homepage. Every
-      placement is labeled sponsored, links to the existing tool page, and is kept
-      separate from filters, ranking, comparison verdicts, and curator picks.
-    </div>
+    <header class="page-heading">
+      <h1>Sponsor the performance tooling map</h1>
+      <p class="page-lead">
+        Clearly labeled sponsorships help vendors reach performance engineers
+        without influencing editorial decisions.
+      </p>
+    </header>
+    <aside class="sponsor-answer" aria-label="Answer">
+      <p class="sponsor-answer-label">Answer</p>
+      <p>
+        {FEATURED_SLOT_COUNT} featured placements are available on the homepage.
+        Every placement is labeled sponsored, links to the existing tool page, and
+        is kept separate from filters, ranking, comparison verdicts, and curator
+        picks.
+      </p>
+    </aside>
 
-    <section class="editorial-section">
+    <section class="sponsor-section">
       <h2>Why sponsor this directory</h2>
-      <div class="editorial-prose">
+      <div class="sponsor-prose">
         <p>
           Engineers land on tool entity pages, static vs pages, and alternatives
           hubs while shortlisting. A featured slot puts a vendor in that
@@ -57,13 +63,13 @@ import '../styles/editorial.css';
       </div>
     </section>
 
-    <section class="editorial-section">
+    <section class="sponsor-section">
       <h2>Sponsorship options</h2>
       <div class="sponsor-tier-grid">
         {
           SPONSOR_TIERS.map((tier) => (
-            <article class="panel sponsor-tier" data-sponsor-tier={tier.name}>
-              <p class="eyebrow">{tier.label}</p>
+            <article class="tile sponsor-tier" data-sponsor-tier={tier.name}>
+              <p class="sponsor-tier-label">{tier.label}</p>
               <h3>{tier.name}</h3>
               <p>{tier.summary}</p>
               <ul>
@@ -77,9 +83,9 @@ import '../styles/editorial.css';
       </div>
     </section>
 
-    <section class="editorial-section">
+    <section class="sponsor-section">
       <h2>Editorial rules</h2>
-      <ul class="decision-list trust-list">
+      <ul class="trust-list">
         <li>Always labeled sponsored.</li>
         <li>Personal and general picks remain editorially independent.</li>
         <li>Never hide discontinued status.</li>
@@ -94,26 +100,26 @@ import '../styles/editorial.css';
       </ul>
     </section>
 
-    <section class="editorial-section">
+    <section class="sponsor-section">
       <h2>Pricing and availability</h2>
       <p class="sponsor-note">
         We are soft-launching {FEATURED_SLOT_COUNT} featured slots and keeping rates
         out of the public catalog until availability is confirmed. Request the current
         rate card, slot availability, and reporting options through the sponsor inquiry.
       </p>
-      <div class="editorial-actions">
+      <div class="sponsor-actions">
         <a
-          class="button button--amber"
+          class="sponsor-button sponsor-button--primary"
           href={sponsorInquiryUrl}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           data-sponsor-cta="inquiry"
           data-analytics-event="sponsor_click"
           data-analytics-cta="inquiry"
           data-analytics-placement="sponsors">Request availability ↗</a
         >
         <a
-          class="button button--ghost"
+          class="sponsor-button"
           href={siteUrl('tools.json')}
           data-analytics-event="dataset_view"
           data-analytics-label="tools_json"
@@ -122,60 +128,14 @@ import '../styles/editorial.css';
       </div>
     </section>
 
-    <section class="cta-band panel">
+    <section class="sponsor-cta">
       <p>
         Want a listing claim, a featured placement, or a compare partner pilot?
         Open an inquiry and include the tool URL and campaign goals.
       </p>
-      <a class="button button--amber" href={siteUrl()}>Back to directory</a>
+      <a class="sponsor-button sponsor-button--primary" href={siteUrl()}
+        >Back to directory</a
+      >
     </section>
   </main>
 </ConsoleLayout>
-
-<style>
-  .sponsor-page h1 {
-    max-width: 820px;
-  }
-  .sponsor-tier-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin-top: 12px;
-  }
-  .sponsor-tier {
-    padding: 18px 20px;
-  }
-  .sponsor-tier h3 {
-    color: var(--color-surface-100);
-    font-size: 19px;
-    margin: 0 0 10px;
-  }
-  .sponsor-tier p {
-    color: var(--color-surface-300);
-    font-size: 14px;
-    line-height: 1.55;
-    margin: 0 0 12px;
-  }
-  .sponsor-tier ul {
-    color: var(--color-surface-300);
-    line-height: 1.55;
-    margin: 0;
-    padding-left: 18px;
-  }
-  .sponsor-tier li + li {
-    margin-top: 6px;
-  }
-  .trust-list {
-    max-width: 78ch;
-  }
-  .sponsor-note {
-    color: var(--color-surface-300);
-    line-height: 1.6;
-    max-width: 74ch;
-  }
-  @media (max-width: 850px) {
-    .sponsor-tier-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>

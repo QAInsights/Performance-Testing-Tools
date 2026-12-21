@@ -9,7 +9,6 @@ import { breadcrumbs, toolItemList } from '../../lib/seo';
 import { absoluteUrl, siteUrl } from '../../lib/urls';
 import { clampMetaDescription, seoYear } from '../../lib/pageMeta';
 import { curatorPerson } from '../../lib/methodology';
-import '../../styles/editorial.css';
 
 export function getStaticPaths() {
   return allComparisonSpecs(tools).flatMap((spec) => {
@@ -39,7 +38,7 @@ const compareQuery = [left.slug, right.slug].sort().join(',');
   structuredData={[
     toolItemList([left, right]),
     breadcrumbs([
-      { name: 'Directory', path: '' },
+      { name: 'Tools', path: '' },
       {
         name: `${spec.leftLabel} vs ${spec.rightLabel}`,
         path: `vs/${spec.pairPath}`,
@@ -61,33 +60,42 @@ const compareQuery = [left.slug, right.slug].sort().join(',');
     },
   ]}
 >
-  <main class="editorial-page">
-    <nav class="breadcrumbs mono">
-      <a href={siteUrl()}>Directory</a><span>/</span>
+  <main class="page-shell vs-page">
+    <nav class="page-breadcrumbs" aria-label="Breadcrumb">
+      <a href={siteUrl()}>Tools</a><span>/</span>
       <a href={siteUrl('compare')}>Compare</a><span>/</span>
       <strong>{spec.leftLabel} vs {spec.rightLabel}</strong>
     </nav>
-    <p class="eyebrow">STATIC COMPARISON / TIER {spec.tier ?? 'A'}</p>
-    <h1>{spec.leftLabel} vs {spec.rightLabel}</h1>
-    <div class="answer-box">
-      <span class="answer-box-label">Answer</span>
-      {spec.answerBox}
-    </div>
-    <section class="editorial-section">
+    <header class="page-heading">
+      <h1>{spec.leftLabel} vs {spec.rightLabel}</h1>
+      <p class="page-lead">{spec.answerBox}</p>
+      <p class="page-meta">Static comparison · Tier {spec.tier ?? 'A'}</p>
+    </header>
+    <aside class="guide-answer vs-answer" aria-label="Answer">
+      <p class="guide-answer-label">Answer</p>
+      <p>{spec.answerBox}</p>
+    </aside>
+    <section class="vs-section">
       <h2>Curator verdict</h2>
-      <div class="editorial-prose"><p>{spec.verdict}</p></div>
+      <div class="vs-prose"><p>{spec.verdict}</p></div>
     </section>
-    <section class="editorial-section">
-      <h2>Spec matrix</h2>
-      <div class="spec-table-wrap panel">
+    <section class="vs-section">
+      <h2 id="vs-matrix-title">Spec matrix</h2>
+      <div
+        class="spec-table-wrap"
+        role="region"
+        aria-labelledby="vs-matrix-title"
+        tabindex="0"
+      >
         <table class="spec-table">
+          <caption>{left.name} and {right.name} feature comparison</caption>
           <thead>
             <tr>
-              <th>Field</th>
-              <th>
+              <th scope="col">Field</th>
+              <th scope="col">
                 <a href={siteUrl(`tools/${left.slug}`)}>{left.name}</a>
               </th>
-              <th>
+              <th scope="col">
                 <a href={siteUrl(`tools/${right.slug}`)}>{right.name}</a>
               </th>
             </tr>
@@ -110,20 +118,21 @@ const compareQuery = [left.slug, right.slug].sort().join(',');
         </table>
       </div>
     </section>
-    <section class="editorial-section">
+    <section class="vs-section">
       <h2>How to choose</h2>
-      <ul class="decision-list">
+      <ul class="vs-decisions">
         {spec.decisions.map((item) => <li>{item}</li>)}
       </ul>
-      <div class="editorial-actions">
-        <a class="button button--amber" href={siteUrl(`tools/${left.slug}`)}
-          >{left.name} listing</a
+      <div class="vs-actions">
+        <a
+          class="vs-action vs-action--primary"
+          href={siteUrl(`tools/${left.slug}`)}>{left.name} listing</a
         >
-        <a class="button button--ghost" href={siteUrl(`tools/${right.slug}`)}
+        <a class="vs-action" href={siteUrl(`tools/${right.slug}`)}
           >{right.name} listing</a
         >
         <a
-          class="button button--ghost"
+          class="vs-action"
           href={siteUrl(`compare?tools=${compareQuery}`)}
           rel="nofollow"
           data-analytics-event="vs_compare_click"
@@ -132,17 +141,17 @@ const compareQuery = [left.slug, right.slug].sort().join(',');
         >
       </div>
     </section>
-    <section class="cta-band panel">
+    <section class="vs-cta">
       <p>
         Need more than two tools or a shareable matrix? Use the live Test Rig
         from the directory compare tray.
       </p>
-      <a class="button button--amber" href={siteUrl()}>Browse directory</a>
-    </section>
-    <p class="editorial-meta mono">
-      CURATED BY <a href={siteUrl('about#methodology')}
-        >{curatorPerson.name.toUpperCase()}</a
+      <a class="vs-action vs-action--primary" href={siteUrl()}
+        >Browse directory</a
       >
+    </section>
+    <p class="page-meta vs-meta">
+      Curated by <a href={siteUrl('about#methodology')}>{curatorPerson.name}</a>
     </p>
   </main>
 </ConsoleLayout>

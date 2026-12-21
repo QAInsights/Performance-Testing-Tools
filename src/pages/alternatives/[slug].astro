@@ -11,7 +11,6 @@ import { breadcrumbs, toolItemList } from '../../lib/seo';
 import { absoluteUrl, siteUrl } from '../../lib/urls';
 import { clampMetaDescription, seoYear } from '../../lib/pageMeta';
 import { curatorPerson } from '../../lib/methodology';
-import '../../styles/editorial.css';
 
 export function getStaticPaths() {
   return allAlternativesHubs(tools).flatMap((hub) => {
@@ -47,30 +46,33 @@ const description = clampMetaDescription(hub.intro);
   structuredData={[
     toolItemList([tool, ...alternatives]),
     breadcrumbs([
-      { name: 'Directory', path: '' },
+      { name: 'Tools', path: '' },
       { name: hub.headline, path: `alternatives/${hub.toolSlug}` },
     ]),
   ]}
 >
-  <main class="editorial-page">
-    <nav class="breadcrumbs mono">
-      <a href={siteUrl()}>Directory</a><span>/</span>
+  <main class="page-shell alternatives-page">
+    <nav class="page-breadcrumbs" aria-label="Breadcrumb">
+      <a href={siteUrl()}>Tools</a><span>/</span>
       <a href={siteUrl(`tools/${tool.slug}`)}>{tool.name}</a><span>/</span>
       <strong>Alternatives</strong>
     </nav>
-    <p class="eyebrow">ALTERNATIVES HUB / TIER {hub.tier ?? 'A'}</p>
-    <h1>{hub.headline}</h1>
-    <div class="answer-box">
-      <span class="answer-box-label">Answer</span>
-      {hub.intro.split('. ').slice(0, 2).join('. ')}.
-    </div>
-    <div class="editorial-prose editorial-section">
+    <header class="page-heading">
+      <h1>{hub.headline}</h1>
+      <p class="page-lead">{hub.intro}</p>
+      <p class="page-meta">Alternatives hub · Tier {hub.tier ?? 'A'}</p>
+    </header>
+    <aside class="guide-answer alternatives-answer" aria-label="Answer">
+      <p class="guide-answer-label">Answer</p>
+      <p>{hub.intro.split('. ').slice(0, 2).join('. ')}.</p>
+    </aside>
+    <div class="alternatives-prose">
       <p>{hub.intro}</p>
     </div>
-    <section class="editorial-section">
+    <section class="alternatives-section">
       <h2>Baseline tool</h2>
-      <div class="tool-list">
-        <a class="panel focus-ring" href={siteUrl(`tools/${tool.slug}`)}>
+      <div class="tool-list tool-list--single">
+        <a class="tile alternatives-tool" href={siteUrl(`tools/${tool.slug}`)}>
           <strong>{tool.name}</strong>
           <small
             >{tool.vendor} · {tool.license} · {tool.deployment} · {
@@ -80,26 +82,29 @@ const description = clampMetaDescription(hub.intro);
         </a>
       </div>
     </section>
-    <section class="editorial-section">
+    <section class="alternatives-section">
       <h2>When to stay</h2>
-      <ul class="decision-list">
+      <ul class="alternatives-list">
         {hub.whenToStay.map((item) => <li>{item}</li>)}
       </ul>
     </section>
-    <section class="editorial-section">
+    <section class="alternatives-section">
       <h2>When to consider switching</h2>
-      <ul class="decision-list">
+      <ul class="alternatives-list">
         {hub.whenToSwitch.map((item) => <li>{item}</li>)}
       </ul>
     </section>
-    <section class="editorial-section">
+    <section class="alternatives-section">
       <h2>Active alternatives to compare</h2>
       <div class="tool-list">
         {
           alternatives.map((item) => {
             const vs = preferredCompareHref(tool.slug, item.slug);
             return (
-              <a class="panel focus-ring" href={siteUrl(`tools/${item.slug}`)}>
+              <a
+                class="tile alternatives-tool"
+                href={siteUrl(`tools/${item.slug}`)}
+              >
                 <strong>{item.name}</strong>
                 <small>
                   {item.vendor} · {item.license} · {item.category}
@@ -110,17 +115,16 @@ const description = clampMetaDescription(hub.intro);
           })
         }
       </div>
-      <div class="editorial-actions">
-        <a class="button button--amber" href={siteUrl(`tools/${tool.slug}`)}
-          >Open {tool.name} page</a
+      <div class="alternatives-actions">
+        <a
+          class="alternatives-action alternatives-action--primary"
+          href={siteUrl(`tools/${tool.slug}`)}>Open {tool.name} page</a
         >
-        <a class="button button--ghost" href={siteUrl()}>Full directory</a>
+        <a class="alternatives-action" href={siteUrl()}>Full directory</a>
       </div>
     </section>
-    <p class="editorial-meta mono">
-      CURATED BY <a href={siteUrl('about#methodology')}
-        >{curatorPerson.name.toUpperCase()}</a
-      >
+    <p class="page-meta alternatives-meta">
+      Curated by <a href={siteUrl('about#methodology')}>{curatorPerson.name}</a>
     </p>
   </main>
 </ConsoleLayout>

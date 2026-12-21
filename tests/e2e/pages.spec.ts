@@ -1,0 +1,176 @@
+import { expect, test } from '@playwright/test';
+import {
+  PROTOCOL_LANDINGS,
+  LANGUAGE_LANDINGS,
+  DEPLOYMENT_LANDINGS,
+  GUIDE_LANDINGS,
+} from '../../src/data/landings';
+import { reviews } from '../../src/data/reviews';
+import { tools } from '../../src/data/tools';
+import {
+  allAlternativesHubs,
+  allComparisonSpecs,
+} from '../../src/lib/comparisonContent';
+import { sitePath } from './paths';
+
+const landings = [
+  ...PROTOCOL_LANDINGS,
+  ...LANGUAGE_LANDINGS,
+  ...DEPLOYMENT_LANDINGS,
+  ...GUIDE_LANDINGS,
+];
+
+const landingSections = {
+  protocol: 'protocols',
+  language: 'languages',
+  deployment: 'deployment',
+  guide: 'guides',
+} as const;
+
+const routes = [
+  { name: 'directory', path: '' },
+  { name: 'wizard', path: 'wizard/' },
+  { name: 'reviews-index', path: 'reviews/' },
+  { name: 'timeline', path: 'timeline/' },
+  { name: 'health', path: 'health/' },
+  {
+    name: 'state-of-performance-tools',
+    path: 'reports/state-of-performance-tools/',
+  },
+  { name: 'about', path: 'about/' },
+  { name: 'compare-empty', path: 'compare/' },
+  {
+    name: 'compare-populated',
+    path: 'compare/?tools=apache-jmeter,grafana-k6',
+  },
+  { name: 'developers', path: 'developers/' },
+  { name: 'sponsors', path: 'sponsors/' },
+  {
+    name: 'not-found',
+    path: '__responsive-check-not-found__/',
+  },
+  ...[...new Set(tools.map((tool) => tool.category))].map((category) => ({
+    name: `category-${category}`,
+    path: `categories/${category.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}/`,
+  })),
+  ...tools.map((tool) => ({
+    name: `tool-${tool.slug}`,
+    path: `tools/${tool.slug}/`,
+  })),
+  ...reviews.map((review) => ({
+    name: `review-${review.slug}`,
+    path: `reviews/${review.slug}/`,
+  })),
+  ...landings.map((landing) => ({
+    name: `${landingSections[landing.kind]}-${landing.slug}`,
+    path: `${landingSections[landing.kind]}/${landing.slug}/`,
+  })),
+  ...allAlternativesHubs(tools).map((hub) => ({
+    name: `alternatives-${hub.toolSlug}`,
+    path: `alternatives/${hub.toolSlug}/`,
+  })),
+  ...allComparisonSpecs(tools).map((spec) => ({
+    name: `vs-${spec.pairPath}`,
+    path: `vs/${spec.pairPath}/`,
+  })),
+];
+
+const viewports = [
+  { label: '320-classic', width: 305, height: 780 },
+  { label: '390', width: 390, height: 844 },
+  { label: '768', width: 768, height: 900 },
+  { label: '1024', width: 1024, height: 900 },
+  { label: '1440', width: 1440, height: 900 },
+];
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://**', (route) => route.abort());
+});
+
+test('all migrated routes fit the page shell at required viewports', async ({
+  page,
+}) => {
+  test.setTimeout(0);
+  const saveScreenshots = process.env.SAVE_PAGE_SCREENSHOTS === '1';
+  const coverageViewports = saveScreenshots
+    ? viewports.filter(
+        (viewport) => viewport.label === '390' || viewport.label === '1440',
+      )
+    : viewports;
+
+  for (const route of routes) {
+    for (const viewport of coverageViewports) {
+      await page.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      const response = await page.goto(sitePath(route.path));
+      expect(response?.status(), route.name).toBe(
+        route.name === 'not-found' ? 404 : 200,
+      );
+      await expect(page.locator('body')).toHaveClass(/\bperf\b/);
+      await expect(page.locator('.site-header').first()).toBeVisible();
+      await expect(page.locator('#footer')).toBeVisible();
+      const breadcrumbRoot = page
+        .locator('.page-breadcrumbs a, .profile-breadcrumbs a')
+        .first();
+      if (await breadcrumbRoot.count()) {
+        await expect(breadcrumbRoot).toHaveText('Tools');
+      }
+      if (route.path === 'about/') {
+        await expect(page.locator('.about-card p a').first()).toHaveCSS(
+          'display',
+          'inline',
+        );
+      }
+      if (route.path === 'tools/apache-jmeter/') {
+        await expect(page.locator('.profile-curator a')).toHaveCSS(
+          'display',
+          'inline',
+        );
+        await expect(
+          page.locator('.profile-review-byline a').first(),
+        ).toHaveCSS('display', 'inline');
+        await expect(page.locator('.profile-sources li a').first()).toHaveCSS(
+          'display',
+          'grid',
+        );
+      }
+      if (route.path === 'timeline/' && viewport.width >= 1024) {
+        const columns = await page
+          .locator('.timeline-items')
+          .first()
+          .evaluate(
+            (element) =>
+              getComputedStyle(element).gridTemplateColumns.split(' ').length,
+          );
+        expect(columns).toBeGreaterThanOrEqual(2);
+        await expect(page.locator('.timeline-card.tile').first()).toHaveCSS(
+          'min-height',
+          '0px',
+        );
+      }
+
+      const dimensions = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      expect(
+        dimensions.scrollWidth,
+        `${route.name} overflows at ${viewport.label}px`,
+      ).toBeLessThanOrEqual(dimensions.innerWidth);
+
+      if (
+        saveScreenshots &&
+        (viewport.label === '390' || viewport.label === '1440')
+      ) {
+        await page.evaluate(() => document.fonts.ready);
+        const name = route.name.replaceAll(/[^a-z0-9-]+/gi, '-').toLowerCase();
+        await page.screenshot({
+          path: `/home/ubuntu/audit/pages/${name}-${viewport.label}.png`,
+          fullPage: true,
+        });
+      }
+    }
+  }
+});

@@ -55,23 +55,31 @@ const noIndexCompare = true;
   description={compareDescription()}
   noIndex={noIndexCompare}
 >
-  <main class="compare-page">
-    <nav class="breadcrumbs mono">
-      <a href={siteUrl()}>← Directory</a><span>/</span><strong>Test Rig</strong>
+  <main class="page-shell compare-page">
+    <nav class="page-breadcrumbs" aria-label="Breadcrumb">
+      <a href={siteUrl()}>Tools</a><span>/</span><strong>Test Rig</strong>
     </nav>
-    <header>
-      <p class="eyebrow">COMPARISON MATRIX</p><h1>Test Rig</h1><p class="intro">
+    <header class="page-heading">
+      <h1>Test Rig</h1>
+      <p class="page-lead">
         Put up to three load profiles side by side. Share this URL with your
         team.
       </p>
     </header>
-    <div data-compare-matrix class="matrix panel"></div>
+    <div
+      data-compare-matrix
+      class="matrix"
+      role="region"
+      aria-label="Side-by-side comparison"
+      tabindex="0"
+    >
+    </div>
     <div data-compare-actions class="compare-actions" hidden>
-      <button class="button button--ghost mono" type="button" data-copy-share>
-        COPY SHARE LINK
+      <button class="compare-share-button" type="button" data-copy-share>
+        Copy share link
       </button>
     </div>
-    <div data-compare-empty class="empty panel">
+    <div data-compare-empty class="compare-empty">
       <p>
         Select tools from the <a href={siteUrl()}>directory</a> to populate the rig,
         or open a prebuilt comparison. A populated rig URL can be shared with your
@@ -126,7 +134,6 @@ const noIndexCompare = true;
         `Side-by-side comparison of ${names.join(', ')}: license, deployment, protocols, scripting languages, status, and pricing model.`,
       );
     }
-    matrix.style.setProperty('--compare-columns', String(data.length));
     const fields = [
       ['Vendor', 'vendor'],
       ['Category', 'category'],
@@ -145,11 +152,13 @@ const noIndexCompare = true;
         : item[key] || 'Not recorded';
     const table = document.createElement('table');
     table.className = 'matrix-table';
+    const caption = table.createCaption();
+    caption.textContent = `${names.join(' and ')} specification comparison`;
     const thead = document.createElement('thead');
     const headRow = document.createElement('tr');
     const fieldHead = document.createElement('th');
     fieldHead.scope = 'col';
-    fieldHead.textContent = 'FIELD';
+    fieldHead.textContent = 'Field';
     headRow.append(fieldHead);
     data.forEach((tool) => {
       const th = document.createElement('th');
@@ -172,7 +181,7 @@ const noIndexCompare = true;
       field.scope = 'row';
       field.textContent = label;
       row.append(field);
-      values.forEach((item) => {
+      values.forEach((item, index) => {
         const cell = document.createElement('td');
         if (key === 'profile') {
           const profile = document.createElementNS(
@@ -182,7 +191,10 @@ const noIndexCompare = true;
           profile.setAttribute('class', 'matrix-profile');
           profile.setAttribute('viewBox', '0 0 180 42');
           profile.setAttribute('role', 'img');
-          profile.setAttribute('aria-label', `Load profile for ${item}`);
+          profile.setAttribute(
+            'aria-label',
+            `Load profile for ${data[index].name}`,
+          );
           const baseline = document.createElementNS(
             'http://www.w3.org/2000/svg',
             'path',
@@ -210,104 +222,10 @@ const noIndexCompare = true;
     copyShare?.addEventListener('click', async () => {
       await navigator.clipboard.writeText(location.href);
       if (!(copyShare instanceof HTMLButtonElement)) return;
-      copyShare.textContent = 'COPIED';
+      copyShare.textContent = 'Copied';
       window.setTimeout(() => {
-        copyShare.textContent = 'COPY SHARE LINK';
+        copyShare.textContent = 'Copy share link';
       }, 1500);
     });
   }
 </script>
-<style>
-  .compare-page {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 38px 24px 80px;
-  }
-  .breadcrumbs {
-    display: flex;
-    gap: 10px;
-    color: var(--color-surface-300);
-    font-size: 13px;
-    margin-bottom: 35px;
-  }
-  .breadcrumbs a {
-    color: var(--color-teal-300);
-  }
-  .compare-page h1 {
-    font-size: clamp(42px, 8vw, 90px);
-    letter-spacing: -0.08em;
-    margin: 0;
-  }
-  .intro {
-    color: var(--color-surface-300);
-  }
-  .matrix {
-    margin-top: 38px;
-    overflow: auto;
-  }
-  .compare-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 12px;
-  }
-  .matrix-head,
-  .matrix-row {
-    display: grid;
-    grid-template-columns: 170px repeat(
-        var(--compare-columns, 3),
-        minmax(170px, 1fr)
-      );
-    min-width: 680px;
-  }
-  .matrix-head {
-    border-bottom: 1px solid var(--color-teal-700);
-    color: var(--color-teal-300);
-    font: 12px var(--font-mono);
-  }
-  .matrix-head > div,
-  .matrix-row > div {
-    padding: 15px;
-    border-right: 1px solid
-      color-mix(in srgb, var(--color-teal-300) 13%, transparent);
-  }
-  .matrix-head strong,
-  .matrix-head small {
-    display: block;
-    color: var(--color-surface-100);
-    font: 600 14px var(--font-sans);
-  }
-  .matrix-head small {
-    color: var(--color-surface-300);
-    font: 12px var(--font-mono);
-    margin-top: 4px;
-  }
-  .matrix-row {
-    color: var(--color-surface-300);
-    font-size: 14px;
-    border-bottom: 1px solid
-      color-mix(in srgb, var(--color-teal-300) 13%, transparent);
-  }
-  .matrix-row > div:first-child {
-    color: var(--color-teal-300);
-    font: 12px var(--font-mono);
-    text-transform: uppercase;
-  }
-  .matrix-row .different:not(:first-child) {
-    color: var(--color-amber-400);
-  }
-  .empty {
-    margin-top: 30px;
-    padding: 30px;
-    color: var(--color-surface-300);
-  }
-  .empty a {
-    color: var(--color-teal-300);
-  }
-  .empty-links {
-    margin: 16px 0 0;
-    padding-left: 18px;
-  }
-  .empty-links li + li {
-    margin-top: 8px;
-  }
-</style>

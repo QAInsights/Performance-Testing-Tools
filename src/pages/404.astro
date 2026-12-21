@@ -9,18 +9,18 @@ import { siteUrl } from '../lib/urls';
   noIndex={true}
   showAd={false}
 >
-  <main class="not-found-page">
-    <nav class="breadcrumbs mono">
-      <a href={siteUrl()}>← Directory</a><span>/</span><strong>404</strong>
+  <main class="page-shell not-found-page">
+    <nav class="page-breadcrumbs" aria-label="Breadcrumb">
+      <a href={siteUrl()}>Tools</a><span>/</span><strong>404</strong>
     </nav>
-    <section class="panel not-found-card">
-      <p class="eyebrow">HTTP 404 / NOT FOUND</p>
+    <section class="not-found-card">
+      <p class="not-found-code">404 · Page not found</p>
       <h1>Resource not found.</h1>
-      <p class="lead">
+      <p class="page-lead">
         The requested path does not exist in the Performance Testing Tools
         directory. Use the directory index or machine-readable endpoints below.
       </p>
-      <ul class="not-found-links mono">
+      <ul class="not-found-links">
         <li><a href={siteUrl()}>Directory home</a></li>
         <li>
           <a href={siteUrl('developers')}>Developer portal &amp; API v1</a>
@@ -33,33 +33,3 @@ import { siteUrl } from '../lib/urls';
     </section>
   </main>
 </ConsoleLayout>
-
-<style>
-  .not-found-page {
-    max-width: 780px;
-    margin: 0 auto;
-    padding: 36px 24px 64px;
-  }
-
-  .not-found-card {
-    padding: 28px;
-    margin-top: 20px;
-  }
-
-  .not-found-links {
-    list-style: none;
-    padding: 0;
-    margin: 20px 0 0;
-    display: grid;
-    gap: 10px;
-  }
-
-  .not-found-links a {
-    color: var(--teal-bright, #70d3cb);
-    text-decoration: none;
-  }
-
-  .not-found-links a:hover {
-    text-decoration: underline;
-  }
-</style>
