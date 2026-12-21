@@ -97,7 +97,9 @@ function storedIds(key: string, session = false): string[] {
   }
 }
 state.saved = storedIds('perf-tools-saved');
-const rig = params.get('rig')?.split(',') ?? storedIds('ptt-compare', true);
+const rig = isBackForward()
+  ? storedIds('ptt-compare', true)
+  : (params.get('rig')?.split(',') ?? storedIds('ptt-compare', true));
 state.picked = [...new Set(rig)].filter((id) => find(id)).slice(0, 3);
 function syncUrl() {
   const params = new URLSearchParams(location.search);
