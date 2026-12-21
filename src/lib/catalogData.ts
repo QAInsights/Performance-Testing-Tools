@@ -43,8 +43,9 @@ export function profileFor(tool: Tool): Profile {
 // The client needs facets and names for every match, even before a card is loaded.
 export function directoryIndex(category?: string): Entry[] {
   const index: Entry[] = [];
+  let visibleCount = 0;
   orderedTools.forEach((tool, i) => {
-    if (category && category !== tool.category) return;
+    const visible = !category || category === tool.category;
     const {
       slug,
       name,
@@ -83,8 +84,10 @@ export function directoryIndex(category?: string): Entry[] {
           : 'Desk review'
         : undefined,
       tags: tool.tags,
-      profile: index.length < batchSize ? profileFor(tool) : undefined,
+      profile:
+        visible && visibleCount < batchSize ? profileFor(tool) : undefined,
     });
+    if (visible) visibleCount++;
   });
   return index;
 }

@@ -107,3 +107,14 @@ test.describe('static directory', () => {
     );
   });
 });
+
+test('keeps comparison picks across categories', async ({ page }) => {
+  await page.goto(sitePath('?rig=apache-jmeter'));
+  await page.goto(sitePath('categories/database-benchmarking/'));
+  await expect(page.locator('[data-tool-card="apache-jmeter"]')).toHaveCount(0);
+  await page.locator('[data-compare]').first().check();
+  await page.locator('[data-open-compare]').click();
+  await expect(page.locator('#sheet thead')).toContainText('Apache JMeter');
+  await page.goto(sitePath());
+  await expect(page.locator('[data-compare-chips] button')).toHaveCount(2);
+});

@@ -17,7 +17,10 @@ interface Props {
   category?: Category;
 }
 const { title = 'Performance Testing Tools', category, intro } = Astro.props;
-const entries = directoryIndex(category);
+const catalog = directoryIndex(category);
+const entries = category
+  ? catalog.filter((tool) => tool.category === category)
+  : catalog;
 const state = createState();
 const tabs = [
   ['All tools', entries.length],
@@ -38,7 +41,7 @@ const hasFeaturedSlots = featuredTools.length > 0;
     is:inline
     type="application/json"
     id="directory-index"
-    set:html={JSON.stringify(entries).replaceAll('<', '\\u003c')}
+    set:html={JSON.stringify(catalog).replaceAll('<', '\\u003c')}
   />
   <a href="#content" class="skip">Skip to content</a><a
     href="#footer"

@@ -32,9 +32,13 @@ const all = <T extends HTMLElement = HTMLElement>(selector: string) =>
 const root = $('[data-directory]');
 const category = root.dataset.category;
 const base = root.dataset.base!;
-const tools: Entry[] = JSON.parse($('#directory-index').textContent!);
+// Comparison picks span categories. Scope only the displayed results and filters.
+const catalog: Entry[] = JSON.parse($('#directory-index').textContent!);
+const tools = category
+  ? catalog.filter((tool) => tool.category === category)
+  : catalog;
 const state = createState();
-const find = (slug: string) => tools.find((t) => t.slug === slug)!;
+const find = (slug: string) => catalog.find((t) => t.slug === slug)!;
 const results = (tab?: string) => filterResults(tools, state, undefined, tab);
 const sheet = $<HTMLDialogElement>('#sheet');
 const mobile = matchMedia('(max-width:960px)');
@@ -96,7 +100,7 @@ function loadBatch(batch: number) {
       const response = await fetch(import.meta.env.DEV ? path + '/' : path);
       if (!response.ok) throw Error(String(response.status));
       const records: Record<string, Profile> = await response.json();
-      for (const tool of tools) {
+      for (const tool of catalog) {
         if (tool.batch === batch) {
           if (!Object.hasOwn(records, tool.slug))
             throw Error('Catalog data changed');
