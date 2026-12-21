@@ -2944,6 +2944,32 @@ export const tools: Tool[] = [
     cloudBased: true,
     tags: ['saas', 'real-browser', 'api', 'ai-assisted'],
   }),
+  makeTool({
+    slug: 'thunder-client',
+    name: 'Thunder Client',
+    vendor: 'Thunder Client Limited',
+    url: 'https://www.thunderclient.com/',
+    description:
+      'Lightweight API client for VS Code and JetBrains with free CLI load testing on all plans.',
+    longDescription:
+      "Thunder Client is a local-first API client for VS Code and JetBrains IDEs whose CLI can turn any collection or folder into an API load test with tc load. Performance testing is available on every plan, including Free, and supports fixed or ramp-up load for 1 to 10,000 virtual users over 1 to 60 minutes. The terminal dashboard streams request throughput, average response time, p95 latency, and errors, while HTML and JSON reports capture response-time, error-rate, and requests-per-second trends. Tests reuse collection environments, variables, and Bearer, Basic, or OAuth 2.0 auth, then run entirely on the user's machine, so local CPU and network capacity remain the practical ceiling. During a load run, pre-request scripts, post-request scripts, tests, and form-file fields do not execute; data-driven CSV or JSON input requires a paid plan.",
+    category: 'Protocol/API Load',
+    license: 'Freemium',
+    pricingModel:
+      'Performance testing is free on all plans; data-driven testing requires a paid plan.',
+    deployment: 'Self-hosted',
+    scriptingLanguages: ['None'],
+    protocols: ['HTTP', 'HTTPS', 'REST'],
+    osSupport: ['Windows', 'macOS', 'Linux'],
+    status: 'Active',
+    resources: [
+      {
+        label: 'CLI performance testing docs',
+        url: 'https://docs.thunderclient.com/cli/performance',
+      },
+    ],
+    tags: ['api', 'cli', 'vscode', 'jetbrains', 'local-first'],
+  }),
 ];
 
 const values = ['Open Source', 'Commercial', 'Freemium'];
