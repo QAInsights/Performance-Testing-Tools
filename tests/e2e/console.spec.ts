@@ -54,11 +54,16 @@ const mockCloudflareAiSearch = (page: Page) =>
       }),
   );
 
+test.beforeEach(async ({ page }) => {
+  await page.route('https://**', (route) => route.abort());
+});
+
 test('AI search state is reflected in the URL and command palette opens', async ({
   page,
 }) => {
   await mockCloudflareAiSearch(page);
   await page.goto(path());
+  await page.locator('[data-act=toggleSearch]').click();
   const aiSearch = page.getByLabel('Search performance testing tools with AI');
   await expect(page.locator('[data-ai-search]')).toHaveAttribute(
     'hide-branding',
@@ -66,12 +71,14 @@ test('AI search state is reflected in the URL and command palette opens', async 
   );
   await expect(aiSearch).toBeVisible();
   await expect(aiSearch).toHaveAttribute('type', 'search');
-  const initialCount = await page.locator('[data-results-count]').textContent();
+  const initialCount = await page
+    .locator('[data-tab="All tools"] span')
+    .textContent();
   await aiSearch.fill('jmeter');
   await expect(page).toHaveURL(/q=jmeter/);
-  await expect(page.locator('tr[data-tool="apache-jmeter"]')).toBeVisible();
-  await expect(page.locator('tr[data-tool="grafana-k6"]')).toBeVisible();
-  await expect(page.locator('[data-results-count]')).toHaveText(
+  await expect(page.locator('[data-tool-card="apache-jmeter"]')).toBeVisible();
+  await expect(page.locator('[data-tool-card="grafana-k6"]')).toBeVisible();
+  await expect(page.locator('[data-tab="All tools"] span')).toHaveText(
     initialCount || '',
   );
   await expect(page.locator('.search-result-item')).toHaveCount(1);
@@ -138,15 +145,16 @@ test('desktop AI search stays compact and left aligned in the toolbar', async ({
   await mockCloudflareAiSearch(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(path());
+  await page.locator('[data-act=toggleSearch]').click();
   const controlBox = await page.locator('.controlbar').boundingBox();
   const searchBox = await page.locator('.ai-search-shell').boundingBox();
-  const viewBox = await page.locator('.view-toggle').boundingBox();
+  const viewBox = await page.locator('[data-act=toggleSearch]').boundingBox();
   expect(controlBox).not.toBeNull();
   expect(searchBox).not.toBeNull();
   expect(viewBox).not.toBeNull();
   expect(searchBox!.x - controlBox!.x).toBeGreaterThanOrEqual(0);
   expect(searchBox!.x - controlBox!.x).toBeLessThan(30);
-  expect(searchBox!.width).toBeGreaterThan(480);
+  expect(searchBox!.width).toBeGreaterThan(380);
   expect(searchBox!.width).toBeLessThanOrEqual(521);
   expect(
     controlBox!.x + controlBox!.width - (viewBox!.x + viewBox!.width),
@@ -159,6 +167,7 @@ test('desktop AI search stays compact and left aligned in the toolbar', async ({
 test('Escape-cleared AI search is removed from the URL', async ({ page }) => {
   await mockCloudflareAiSearch(page);
   await page.goto(path());
+  await page.locator('[data-act=toggleSearch]').click();
   const aiSearch = page.getByLabel('Search performance testing tools with AI');
   await aiSearch.fill('jmeter');
   await expect(page).toHaveURL(/q=jmeter/);
@@ -169,6 +178,7 @@ test('Escape-cleared AI search is removed from the URL', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page).not.toHaveURL(/[?&]q=/);
   await page.reload();
+  await page.locator('[data-act=toggleSearch]').click();
   await expect(aiSearch).toHaveValue('');
 });
 
@@ -180,9 +190,9 @@ test('AI search restores the query parameter without filtering rows', async ({
   await expect(
     page.getByLabel('Search performance testing tools with AI'),
   ).toHaveValue('Locust');
-  await expect(page.locator('tr[data-tool="apache-jmeter"]')).toBeVisible();
+  await expect(page.locator('[data-tool-card="apache-jmeter"]')).toBeVisible();
   await expect(
-    page.locator('tr[data-tool="azure-load-testing"]'),
+    page.locator('[data-tool-card="azure-load-testing"]'),
   ).toBeVisible();
 });
 
@@ -194,9 +204,9 @@ test('python filter keeps Locust-capable Azure Load Testing visible', async ({
   await expect(
     page.getByLabel('Search performance testing tools with AI'),
   ).toHaveValue('JMeter');
-  await expect(page.locator('tr[data-tool="apache-jmeter"]')).toBeHidden();
+  await expect(page.locator('[data-tool-card="apache-jmeter"]')).toBeHidden();
   await expect(
-    page.locator('tr[data-tool="azure-load-testing"]'),
+    page.locator('[data-tool-card="azure-load-testing"]'),
   ).toBeVisible();
 });
 
@@ -213,11 +223,19 @@ test('tool pages show expanded catalog copy next to enrichment answers', async (
 test('released-date sorting puts undated tools last', async ({ page }) => {
   await page.goto(path());
   await page.getByLabel('Sort tools').selectOption('released');
-  await expect(page.locator('[data-tool-list] tr').first()).toHaveAttribute(
-    'data-tool',
+  await expect(page.locator('[data-tool-card]').first()).toHaveAttribute(
+    'data-tool-card',
     'loadrunner-professional',
   );
-  await expect(page.locator('[data-tool-list] tr').last()).toHaveAttribute(
+  const more = page.locator('[data-act=more]');
+  while (await more.isVisible()) {
+    const count = await page.locator('[data-tool-card]').count();
+    await more.evaluate((button) => (button as HTMLButtonElement).click());
+    await expect
+      .poll(() => page.locator('[data-tool-card]').count())
+      .toBeGreaterThan(count);
+  }
+  await expect(page.locator('[data-tool-card]').last()).toHaveAttribute(
     'data-released',
     '',
   );
@@ -225,12 +243,17 @@ test('released-date sorting puts undated tools last', async ({ page }) => {
 
 test('empty state and desktop grid view are usable', async ({ page }) => {
   await page.goto(path());
-  await page.locator('[data-filter="license"][value="Freemium"]').check();
-  await page.locator('[data-filter="status"][value="Unknown"]').check();
+  await page.locator('[data-act=expand]').click();
+  await page.locator('[data-key="license"][value="Freemium"]').check();
+  await expect(page).toHaveURL(/license=Freemium/);
+  await page.locator('#query').fill('no-such-performance-tool');
   await expect(page.locator('[data-empty]')).toBeVisible();
-  await expect(page.locator('[data-tool-list] tr:visible')).toHaveCount(0);
-  await page.locator('[data-clear-filters]').first().click();
+  await expect(page.locator('[data-tool-card]:visible')).toHaveCount(0);
+  await page.locator('#refinements [data-act=reset]').first().click();
   await expect(page.locator('[data-empty]')).toBeHidden();
+  await page.locator('[data-act=collapse]').click();
+  await page.getByRole('button', { name: 'List view' }).click();
+  await expect(page.locator('#tiles')).toHaveClass('list');
   await page.getByRole('button', { name: 'Grid view' }).click();
   await expect(page.getByRole('button', { name: 'Grid view' })).toHaveAttribute(
     'aria-pressed',
@@ -242,8 +265,14 @@ test('empty state and desktop grid view are usable', async ({ page }) => {
 test('mobile users can open the shared filter controls', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(path());
-  await expect(page.locator('.filter-disclosure')).toBeVisible();
-  await expect(page.locator('[data-filter="license"]').first()).toBeVisible();
+  await expect(page.locator('#filters')).toBeHidden();
+  await page.locator('[data-act=expand]').click();
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  await dialog.locator('[value="Commercial"]').check();
+  await dialog.locator('[data-act=apply]').click();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/license=Commercial/);
+  await expect(page.locator('[data-tool-card="apache-jmeter"]')).toHaveCount(0);
 });
 
 test('compare renders a real matrix for two and three tools', async ({

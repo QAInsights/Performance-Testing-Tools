@@ -2,39 +2,138 @@
 import { ecosystemFooterLinks, llmsTxtHref } from '../lib/organization';
 import { siteUrl } from '../lib/urls';
 
-const { markdownHref } = Astro.props;
+import { icon, mark } from '../lib/catalogView';
+const { markdownHref, directory = false } = Astro.props;
+const sections = [
+  {
+    title: 'Explore',
+    links: [
+      ['Tool finder', 'wizard'],
+      ['Tool reviews', 'reviews'],
+      ['Timeline', 'timeline'],
+      ['Repository health', 'health'],
+      ['State report', 'reports/state-of-performance-tools'],
+    ].map(([label, path]) => ({ label, href: siteUrl(path) })),
+  },
+  {
+    title: 'Developers',
+    links: [
+      { label: 'Developer resources', href: siteUrl('developers') },
+      { label: 'Catalog JSON', href: siteUrl('tools.json') },
+      { label: 'llms.txt', href: llmsTxtHref() },
+      { label: 'RSS feed', href: siteUrl('feed.xml') },
+      ...ecosystemFooterLinks.filter((l) => l.label === 'GitHub'),
+      ...(markdownHref
+        ? [{ label: 'View as Markdown', href: siteUrl(markdownHref) }]
+        : []),
+    ],
+  },
+  {
+    title: 'QAInsights',
+    links: ecosystemFooterLinks.filter((l) => l.label !== 'GitHub'),
+  },
+];
 ---
 
-<footer class="site-footer panel">
-  <nav class="footer-links mono" aria-label="Ecosystem and resources">
-    {
-      ecosystemFooterLinks.map((link) => (
-        <a href={link.href} target="_blank" rel="noreferrer" class="focus-ring">
-          {link.label} ↗
+{
+  directory ? (
+    <footer id="footer" tabindex="-1">
+      <div class="footerGrid">
+        <div class="footerBrand">
+          <a class="brand" href={siteUrl()}>
+            <Fragment set:html={mark} />
+            perf.jmeter.ai
+          </a>
+          <p>
+            Performance testing tools and independent reviews by QAInsights.
+          </p>
+          <a href={siteUrl('about')}>
+            About the directory <Fragment set:html={icon('next', 16)} />
+          </a>
+        </div>
+        {sections.map((section) => (
+          <nav aria-label={'Footer ' + section.title}>
+            <h2>{section.title}</h2>
+            {section.links.map(({ label, href }) => (
+              <a href={href}>
+                {label}
+                {href.startsWith('https:') && (
+                  <Fragment set:html={icon('open', 15)} />
+                )}
+              </a>
+            ))}
+          </nav>
+        ))}
+      </div>
+      <div class="footerBase">
+        <span>© {new Date().getFullYear()} QAInsights</span>
+        <a
+          href={siteUrl('sponsors')}
+          data-analytics-event="sponsor_click"
+          data-analytics-placement="footer"
+        >
+          Sponsors
         </a>
-      ))
-    }
-    <a href={siteUrl('wizard')} class="focus-ring">Tool Finder</a>
-    <a href={siteUrl('reviews')} class="focus-ring">Reviews</a>
-    <a href={siteUrl('sponsors')} class="focus-ring">Sponsors</a>
-    <a href={siteUrl('reports/state-of-performance-tools')} class="focus-ring"
-      >State Report</a
-    >
-    <a href={siteUrl('timeline')} class="focus-ring">Timeline</a>
-    <a href={siteUrl('health')} class="focus-ring">Repo Health</a>
-    <a href={siteUrl('developers')} class="focus-ring">Developers</a>
-    <a href={llmsTxtHref()} class="focus-ring">llms.txt</a>
-    <a href={siteUrl('tools.json')} class="focus-ring">tools.json</a>
-    <a href={siteUrl('feed.xml')} class="focus-ring">RSS</a>
-    {
-      markdownHref && (
-        <a href={markdownHref} class="focus-ring">
-          View as Markdown
+        <button data-act="top">
+          Back to top <Fragment set:html={icon('down', 16)} />
+        </button>
+      </div>
+    </footer>
+  ) : (
+    <footer class="site-footer panel">
+      <nav class="footer-links mono" aria-label="Ecosystem and resources">
+        {ecosystemFooterLinks.map((link) => (
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noreferrer"
+            class="focus-ring"
+          >
+            {link.label} ↗
+          </a>
+        ))}
+        <a href={siteUrl('wizard')} class="focus-ring">
+          Tool Finder
         </a>
-      )
-    }
-  </nav>
-</footer>
+        <a href={siteUrl('reviews')} class="focus-ring">
+          Reviews
+        </a>
+        <a href={siteUrl('sponsors')} class="focus-ring">
+          Sponsors
+        </a>
+        <a
+          href={siteUrl('reports/state-of-performance-tools')}
+          class="focus-ring"
+        >
+          State Report
+        </a>
+        <a href={siteUrl('timeline')} class="focus-ring">
+          Timeline
+        </a>
+        <a href={siteUrl('health')} class="focus-ring">
+          Repo Health
+        </a>
+        <a href={siteUrl('developers')} class="focus-ring">
+          Developers
+        </a>
+        <a href={llmsTxtHref()} class="focus-ring">
+          llms.txt
+        </a>
+        <a href={siteUrl('tools.json')} class="focus-ring">
+          tools.json
+        </a>
+        <a href={siteUrl('feed.xml')} class="focus-ring">
+          RSS
+        </a>
+        {markdownHref && (
+          <a href={markdownHref} class="focus-ring">
+            View as Markdown
+          </a>
+        )}
+      </nav>
+    </footer>
+  )
+}
 
 <style>
   .site-footer {

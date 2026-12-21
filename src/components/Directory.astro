@@ -1,32 +1,29 @@
 ---
 import { tools, type Category } from '../data/tools';
 import { FEATURED_SLOT_COUNT } from '../data/sponsors';
+import { directoryIndex } from '../lib/catalogData';
+import { createState, batchSize, sortLabels } from '../lib/catalog';
+import { collection, icon, mark } from '../lib/catalogView';
 import { siteUrl } from '../lib/urls';
-import ToolRow from './ToolRow.astro';
-import ToolCard from './ToolCard.astro';
 import DirectorySidebar from './DirectorySidebar.astro';
 import DirectoryControlBar from './DirectoryControlBar.astro';
-import CatalogAdditions from './CatalogAdditions.astro';
 import CompareTray from './CompareTray.astro';
 import CommandPalette from './CommandPalette.astro';
 import Footer from './Footer.astro';
 import '../styles/directory.css';
-
 interface Props {
   title?: string;
   intro?: string;
   category?: Category;
 }
-
-const {
-  title = 'Performance Testing Tools',
-  intro = 'Instrument your next performance test with a tool that fits the load profile.',
-  category,
-} = Astro.props;
-
-const visibleTools = category
-  ? tools.filter((tool) => tool.category === category)
-  : tools;
+const { title = 'Performance Testing Tools', category, intro } = Astro.props;
+const entries = directoryIndex(category);
+const state = createState();
+const tabs = [
+  ['All tools', entries.length],
+  ['Reviewed', entries.filter((t) => t.reviewKind).length],
+  ['Recently added', entries.filter((t) => t.catalogAddedAt).length],
+];
 const showSponsorSlot = !category;
 const featuredTools = showSponsorSlot
   ? tools
@@ -34,150 +31,195 @@ const featuredTools = showSponsorSlot
       .slice(0, FEATURED_SLOT_COUNT)
   : [];
 const hasFeaturedSlots = featuredTools.length > 0;
-const categories = [...new Set(tools.map((tool) => tool.category))];
-const licenses = [...new Set(tools.map((tool) => tool.license))];
-const deployments = [...new Set(tools.map((tool) => tool.deployment))];
-const statuses = [...new Set(tools.map((tool) => tool.status))];
-const languages = [
-  ...new Set(tools.flatMap((tool) => tool.scriptingLanguages)),
-].sort();
-const protocols = [...new Set(tools.flatMap((tool) => tool.protocols))].sort();
-const optionGroups = [
-  ['category', categories],
-  ['license', licenses],
-  ['deployment', deployments],
-  ['status', statuses],
-  ['language', languages],
-  ['protocol', protocols],
-] as const;
 ---
 
-<section
-  class="directory-shell"
-  data-directory
-  data-category={category}
-  data-base={siteUrl()}
->
-  <DirectorySidebar
-    category={category}
-    toolsCount={tools.length}
-    categoriesCount={categories.length}
-    optionGroups={optionGroups}
+<div data-directory data-base={siteUrl()} data-category={category}>
+  <script
+    is:inline
+    type="application/json"
+    id="directory-index"
+    set:html={JSON.stringify(entries).replaceAll('<', '\\u003c')}
   />
-  <div class="directory-main">
-    <header class:list={['topbar', showSponsorSlot && 'topbar--with-sponsor']}>
-      <div class="topbar-copy">
-        <p class="eyebrow">
-          PERFORMANCE TOOLING / {category ? 'CATEGORY VIEW' : 'LIVE DIRECTORY'}
-        </p>
-        <h1>{title}</h1>
-        <p class="intro">{intro}</p>
-        {
-          !category && (
-            <a
-              class="directory-wizard-link mono"
-              href={siteUrl('wizard')}
-              data-analytics-event="wizard_click"
-              data-analytics-placement="homepage"
-            >
-              TOOL FINDER →
-            </a>
-          )
-        }
-      </div>
+  <a href="#content" class="skip">Skip to content</a><a
+    href="#footer"
+    class="skip">Skip to footer</a
+  >
+  <header>
+    <a class="brand" href={siteUrl()}
+      ><Fragment set:html={mark} />perf.jmeter.ai</a
+    >
+    <nav aria-label="Directory">
+      <a href={siteUrl()} aria-current={!category ? 'page' : undefined}>Tools</a
+      >
+      <a
+        href={siteUrl('wizard')}
+        data-analytics-event="wizard_click"
+        data-analytics-placement="homepage"
+        >Tool finder <Fragment set:html={icon('open', 15)} /></a
+      >
+      <a href={siteUrl('timeline')}
+        >Timeline <Fragment set:html={icon('open', 15)} /></a
+      >
+      <button data-act="resources"
+        >Resources <Fragment set:html={icon('down', 15)} /></button
+      >
+    </nav>
+    <div class="utilities">
+      <button
+        class="saves"
+        data-act="saved"
+        aria-label="Saved tools"
+        aria-pressed="false"
+        ><Fragment set:html={icon('save')} /><span>Saved</span><b
+          id="savedCount"></b></button
+      >
+      <button class="compare" data-act="compare"
+        ><Fragment set:html={icon('compare', 17)} /> Compare <span
+          id="pickCount"></span></button
+      >
+      <button
+        class="menu"
+        data-act="menu"
+        aria-label="Navigation"
+        set:html={icon('menu', 21)}
+      />
+    </div>
+  </header>
+  <div id="catalog" class="collapsed">
+    <DirectorySidebar entries={entries} category={category} />
+    <main tabindex="-1" id="content">
+      <div class="title"><h1>{title}</h1><DirectoryControlBar /></div>
+      {intro && <p class="category-intro">{intro}</p>}
       {
-        showSponsorSlot && (
-          <a
-            class="sponsor-slot focus-ring"
-            href={siteUrl('sponsors')}
-            data-sponsor-cta="topbar"
-            data-analytics-event="sponsor_click"
-            data-analytics-cta="topbar"
-            data-analytics-placement="homepage"
+        showSponsorSlot && hasFeaturedSlots && (
+          <section
+            class="featured-slots"
+            aria-labelledby="featured-slots-title"
           >
-            <span class="sponsor-slot-label mono">Sponsored</span>
-            <span class="sponsor-slot-title">Featured partner slots</span>
-          </a>
+            <div class="featured-slots-header">
+              <p class="eyebrow">SPONSORED / FEATURED PARTNERS</p>
+              <h2 id="featured-slots-title">
+                {FEATURED_SLOT_COUNT} clearly labeled featured placements
+              </h2>
+              <p>
+                Sponsored listings are separate from directory filters, ranking,
+                and curator picks. Open slots are available for vendors who want
+                buyer-intent visibility without changing editorial signals.
+              </p>
+            </div>
+            <div class="featured-slot-grid">
+              {featuredTools.map((tool, index) => (
+                <a
+                  class="featured-slot panel focus-ring"
+                  href={siteUrl(`tools/${tool.slug}`)}
+                  rel="sponsored"
+                  data-sponsor-slot={index + 1}
+                  data-analytics-event="sponsor_click"
+                  data-analytics-cta="featured_tool"
+                  data-analytics-label={tool.slug}
+                  data-analytics-slot={index + 1}
+                  data-analytics-placement="homepage"
+                >
+                  <span class="featured-slot-label mono">Sponsored</span>
+                  <strong>{tool.name}</strong>
+                  <small>
+                    {tool.vendor} · {tool.status} · {tool.category}
+                  </small>
+                </a>
+              ))}
+            </div>
+          </section>
         )
       }
-    </header>
-    {
-      showSponsorSlot && hasFeaturedSlots && (
-        <section class="featured-slots" aria-labelledby="featured-slots-title">
-          <div class="featured-slots-header">
-            <p class="eyebrow">SPONSORED / FEATURED PARTNERS</p>
-            <h2 id="featured-slots-title">
-              {FEATURED_SLOT_COUNT} clearly labeled featured placements
-            </h2>
-            <p>
-              Sponsored listings are separate from directory filters, ranking,
-              and curator picks. Open slots are available for vendors who want
-              buyer-intent visibility without changing editorial signals.
-            </p>
+
+      <div class="controls">
+        <div class="tabs">
+          {
+            tabs.map(([name, count], i) => (
+              <button data-tab={name} aria-pressed={i === 0 ? 'true' : 'false'}>
+                {name}
+                <span>{count}</span>
+              </button>
+            ))
+          }
+        </div>
+        <div class="controlsRight">
+          <button
+            class="reveal"
+            data-act="expand"
+            aria-controls="filters"
+            aria-expanded="false"
+            ><Fragment set:html={icon('filter', 17)} /> Filters</button
+          >
+          <label class="sort"
+            ><Fragment set:html={icon('sort', 16)} /><select
+              id="order"
+              aria-label="Sort tools"
+              >{
+                Object.entries(sortLabels).map(([value, label]) => (
+                  <option value={value}>{label}</option>
+                ))
+              }</select
+            ><Fragment set:html={icon('down', 14)} /></label
+          >
+          <div class="modes">
+            {
+              ['grid', 'list'].map((mode, i) => (
+                <button
+                  data-layout={mode}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                  aria-label={i ? 'List view' : 'Grid view'}
+                  set:html={icon(mode, 18)}
+                />
+              ))
+            }
           </div>
-          <div class="featured-slot-grid">
-            {featuredTools.map((tool, index) => (
-              <a
-                class="featured-slot panel focus-ring"
-                href={siteUrl(`tools/${tool.slug}`)}
-                rel="sponsored"
-                data-sponsor-slot={index + 1}
-                data-analytics-event="sponsor_click"
-                data-analytics-cta="featured_tool"
-                data-analytics-label={tool.slug}
-                data-analytics-slot={index + 1}
-                data-analytics-placement="homepage"
-              >
-                <span class="featured-slot-label mono">Sponsored</span>
-                <strong>{tool.name}</strong>
-                <small>
-                  {tool.vendor} · {tool.status} · {tool.category}
-                </small>
-              </a>
-            ))}
-          </div>
-        </section>
-      )
-    }
-    <DirectoryControlBar />
-    {!category && <CatalogAdditions tools={tools} limit={3} />}
-    <div class="results-line mono">
-      <span data-results-count>{visibleTools.length}</span> signals found <span
-        class="live-region"
-        aria-live="polite"
-        data-announcement></span><button
-        type="button"
-        data-clear-filters
-        class="clear-button">clear filters</button
-      >
-    </div>
-    <div class="table-wrap panel" data-table-wrap>
-      <table>
-        <caption class="sr-only">Performance testing tools directory</caption>
-        <thead
-          ><tr
-            ><th>TOOL / VENDOR</th><th>DESCRIPTION</th><th>CLASS</th><th
-              >LOAD PROFILE</th
-            ><th>COMPARE</th></tr
-          ></thead
+        </div>
+      </div>
+      <div id="refinements" hidden></div>
+      <div
+        id="tiles"
+        data-card-list
+        class="grid"
+        set:html={collection(entries.slice(0, batchSize), state)}
+      />
+      {
+        entries.length > batchSize && (
+          <noscript>
+            <>
+              <h2>More tools</h2>
+              <ul>
+                {entries.slice(batchSize).map((t) => (
+                  <li>
+                    <a href={siteUrl('tools/' + t.slug)}>{t.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          </noscript>
+        )
+      }
+      <div class="pager">
+        <span id="progress"
+          >{Math.min(batchSize, entries.length)} of {entries.length} tools</span
         >
-        <tbody data-tool-list>
-          {visibleTools.map((tool) => <ToolRow tool={tool} />)}
-        </tbody>
-      </table>
-    </div>
-    <div class="card-list" data-card-list>
-      {visibleTools.map((tool) => <ToolCard tool={tool} />)}
-    </div>
-    <div class="empty-state panel" data-empty hidden>
-      No tools match this signal set. <button type="button" data-clear-filters
-        >Reset filters</button
-      >
-    </div>
-    <Footer />
+        <button
+          data-act="more"
+          hidden={entries.length <= batchSize}
+          aria-controls="tiles"
+          >Load more <Fragment set:html={icon('down', 16)} /></button
+        >
+        <button data-act="footer"
+          >Footer <Fragment set:html={icon('down', 16)} /></button
+        >
+      </div>
+    </main>
   </div>
+  <div id="reader" hidden></div>
+  <Footer directory markdownHref={category ? undefined : 'index.md'} />
   <CompareTray />
   <CommandPalette />
-</section>
-
+  <dialog aria-labelledby="dialogTitle" id="sheet"></dialog>
+  <div id="announce" class="sr" aria-live="polite"></div>
+</div>
 <script src="../scripts/directory.ts"></script>

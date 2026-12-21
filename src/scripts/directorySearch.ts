@@ -1,0 +1,290 @@
+import type { Entry } from '../lib/catalog';
+export function initSearch(
+  root: HTMLElement,
+  tools: Entry[],
+  updateFilters: () => void,
+) {
+  const projectBase = root.dataset.base!.replace(/\/$/, '');
+  let searchQuery = new URLSearchParams(location.search).get('q')?.trim() || '';
+  const update = () => {
+    const url = new URL(location.href);
+    if (searchQuery) url.searchParams.set('q', searchQuery);
+    else url.searchParams.delete('q');
+    history.replaceState(history.state, '', url);
+  };
+  const aiSearch = root.querySelector<HTMLElement>('[data-ai-search]');
+  const aiSearchShell = aiSearch?.closest('.ai-search-shell');
+  const getAiSearchInput = () =>
+    aiSearch?.shadowRoot?.querySelector<HTMLInputElement>('input') ?? null;
+
+  const local = root.querySelector<HTMLElement>('.search')!;
+  const query = root.querySelector<HTMLInputElement>('#query')!;
+  const toggle = root.querySelector<HTMLButtonElement>(
+    '[data-act=toggleSearch]',
+  )!;
+  function toggleSearch(active = local.hidden === false, focus = true) {
+    local.hidden = active;
+    aiSearchShell?.toggleAttribute('hidden', !active);
+    toggle.setAttribute('aria-pressed', String(active));
+    toggle.textContent = active ? 'Local search' : 'AI search';
+    if (focus) (active ? getAiSearchInput() : query)?.focus();
+  }
+  toggleSearch(!!searchQuery, false);
+  aiSearch?.addEventListener('input', () => {
+    searchQuery = getAiSearchInput()?.value.trim() || '';
+    aiSearchShell?.classList.toggle(
+      'ai-search-shell--has-query',
+      Boolean(searchQuery),
+    );
+    update();
+  });
+  if (aiSearch) {
+    window.setTimeout(() => {
+      if (customElements.get('search-bar-snippet')) return;
+      const fallback = aiSearch.querySelector('.ai-search-fallback');
+      if (fallback)
+        fallback.textContent = 'AI search is temporarily unavailable';
+    }, 6000);
+    customElements.whenDefined('search-bar-snippet').then(() => {
+      const input = getAiSearchInput();
+      if (!input || !aiSearch.shadowRoot) return;
+
+      aiSearchShell?.classList.toggle(
+        'ai-search-shell--has-query',
+        Boolean(searchQuery),
+      );
+      input.type = 'search';
+      input.setAttribute('enterkeyhint', 'search');
+      input.setAttribute('autocorrect', 'off');
+      input.setAttribute('autocapitalize', 'none');
+      input.setAttribute('spellcheck', 'false');
+
+      if (!aiSearch.shadowRoot.querySelector('[data-ptt-search-overrides]')) {
+        const style = document.createElement('style');
+        style.dataset.pttSearchOverrides = 'true';
+        style.textContent = [
+          '.search-input{font:inherit;min-width:0;padding-right:34px;}',
+          '.search-view:has(.search-input:placeholder-shown) .search-content{display:none;}',
+          '.search-view:has(.search-input:not(:placeholder-shown)) .search-content{position:absolute;inset-inline:0;max-height:min(60vh,480px);overscroll-behavior:contain;box-shadow:var(--search-snippet-shadow-lg);}',
+          '@media (max-width:620px){.search-view:has(.search-input:not(:placeholder-shown)) .search-content{position:static;box-shadow:none;max-height:min(55vh,420px);}}',
+          '.button{color:var(--ptt-search-button-text,#0a0a0a);font-family:var(--font-mono,monospace);font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;}',
+          'a.search-result-item{border-radius:2px;}',
+          'a.search-result-item:hover{transform:none;}',
+          '.search-result-title{font-weight:600;}',
+          '.search-result-url,.search-count{font-family:var(--font-mono,monospace);}',
+        ].join('');
+        aiSearch.shadowRoot.appendChild(style);
+      }
+
+      const entityDecoder = document.createElement('textarea');
+      const cleanResultText = (value: string) => {
+        entityDecoder.innerHTML = value;
+        return entityDecoder.value
+          .replace(/<[^>]*>/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      };
+      const sanitizeResultText = () => {
+        aiSearch.shadowRoot
+          ?.querySelectorAll('.search-result-title, .search-result-snippet')
+          .forEach((element) => {
+            const current = element.textContent || '';
+            const cleaned = cleanResultText(current);
+            if (current !== cleaned) element.textContent = cleaned;
+          });
+      };
+      const resultsWrapper = aiSearch.shadowRoot.querySelector(
+        '.search-results-wrapper',
+      );
+      if (resultsWrapper) {
+        new MutationObserver(sanitizeResultText).observe(resultsWrapper, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+        });
+      }
+
+      if (searchQuery && !input.value) {
+        input.value = searchQuery;
+        input.dispatchEvent(
+          new Event('input', { bubbles: true, composed: true }),
+        );
+      }
+    });
+  }
+  document.addEventListener('keyup', (event) => {
+    if (event.key !== 'Escape') return;
+    const input = getAiSearchInput();
+    if (!input) return;
+    const nextQuery = input.value.trim();
+    if (nextQuery === searchQuery) return;
+    searchQuery = nextQuery;
+    aiSearchShell?.classList.toggle(
+      'ai-search-shell--has-query',
+      Boolean(searchQuery),
+    );
+    update();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey)
+      return;
+    const path = event.composedPath();
+    const isTyping = path.some(
+      (target) =>
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable),
+    );
+    if (isTyping || root.querySelector('dialog[open]')) return;
+    event.preventDefault();
+    if (
+      !root.querySelector('dialog[open]') &&
+      !root.querySelector('#catalog[hidden]')
+    )
+      (local.hidden ? getAiSearchInput() : query)?.focus();
+  });
+  const palette = root.querySelector<HTMLElement>('[data-palette]');
+  const paletteInput = root.querySelector<HTMLInputElement>(
+    '[data-palette-search]',
+  );
+  const paletteResults = root.querySelector<HTMLElement>(
+    '[data-palette-results]',
+  );
+  let paletteOpener: HTMLElement | null = null;
+  const paletteCategories = [...new Set(tools.map((tool) => tool.category))];
+  const paletteFilters = [
+    'Open Source',
+    'Commercial',
+    'Freemium',
+    'Cloud',
+    'Self-hosted',
+    'Active',
+    'Discontinued',
+    'Unknown',
+  ].map((value) => ({ label: `Filter: ${value}`, filter: value }));
+  const openPalette = () => {
+    if (!palette || !palette.hidden || root.querySelector('dialog[open]'))
+      return;
+    paletteOpener =
+      document.activeElement === aiSearch
+        ? getAiSearchInput()
+        : (document.activeElement as HTMLElement);
+    if (paletteInput) paletteInput.value = '';
+    palette.hidden = false;
+    paletteInput?.focus();
+    renderPalette('');
+  };
+  const closePalette = () => {
+    if (palette) palette.hidden = true;
+    if (paletteOpener) paletteOpener.focus({ preventScroll: true });
+    else getAiSearchInput()?.focus({ preventScroll: true });
+  };
+  let paletteIndex = 0;
+  const renderPalette = (query: string) => {
+    if (!paletteResults) return;
+    const toolsEntries = tools.map((tool) => ({
+      label: tool.name,
+      href: projectBase + '/tools/' + tool.slug + '/',
+    }));
+    const entries = [
+      ...toolsEntries,
+      ...paletteCategories.map((cat) => ({
+        label: `Category: ${cat}`,
+        href: `${projectBase}/categories/${cat.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}/`,
+      })),
+      ...paletteFilters,
+    ];
+    const filtered = entries
+      .filter((entry) =>
+        entry.label.toLowerCase().includes(query.toLowerCase()),
+      )
+      .slice(0, 12);
+    paletteResults.replaceChildren();
+    filtered.forEach((entry, index) => {
+      const item = document.createElement('href' in entry ? 'a' : 'button');
+      item.className = 'palette-item focus-ring';
+      item.textContent = entry.label;
+      item.dataset.paletteIndex = String(index);
+      if ('href' in entry) (item as HTMLAnchorElement).href = entry.href;
+      if ('filter' in entry)
+        (item as HTMLButtonElement).addEventListener('click', () => {
+          const input = root.querySelector<HTMLInputElement>(
+            `#facets [data-key][value="${CSS.escape(entry.filter)}"]`,
+          );
+          if (input) {
+            input.checked = true;
+            updateFilters();
+          }
+          closePalette();
+        });
+      paletteResults.append(item);
+    });
+    paletteIndex = 0;
+  };
+  const movePalette = (delta: number) => {
+    const items = [
+      ...(paletteResults?.querySelectorAll<HTMLElement>('.palette-item') || []),
+    ];
+    if (!items.length) return;
+    paletteIndex = (paletteIndex + delta + items.length) % items.length;
+    items.forEach((item, index) =>
+      item.classList.toggle('selected', index === paletteIndex),
+    );
+    items[paletteIndex]?.focus();
+  };
+  paletteInput?.addEventListener('input', () =>
+    renderPalette(paletteInput.value),
+  );
+  root
+    .querySelector('[data-palette-close]')
+    ?.addEventListener('click', closePalette);
+  palette?.addEventListener('click', (event) => {
+    if (event.target === palette) closePalette();
+  });
+  paletteInput?.addEventListener('keydown', (event) => {
+    const items = [
+      ...(paletteResults?.querySelectorAll<HTMLElement>('.palette-item') || []),
+    ];
+    if (
+      (event.key === 'ArrowDown' || event.key === 'ArrowUp') &&
+      items.length
+    ) {
+      event.preventDefault();
+      movePalette(event.key === 'ArrowDown' ? 1 : -1);
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      items[paletteIndex]?.click();
+    }
+  });
+  paletteResults?.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      movePalette(event.key === 'ArrowDown' ? 1 : -1);
+    }
+  });
+  palette?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    const focusable = [
+      ...palette.querySelectorAll<HTMLElement>('button, input, a[href]'),
+    ];
+    const first = focusable[0];
+    const last = focusable.at(-1);
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      openPalette();
+    }
+    if (event.key === 'Escape' && palette && !palette.hidden) closePalette();
+  });
+  return toggleSearch;
+}
