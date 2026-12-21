@@ -1,3 +1,5 @@
+import { graphite } from './brand-mark.mjs';
+
 /** Web manifest builder kept separate from the Astro-backed content mirrors. */
 
 export function buildWebManifest(basePath = '/') {
@@ -16,8 +18,8 @@ export function buildWebManifest(basePath = '/') {
       start_url: base,
       scope: base,
       display: 'standalone',
-      background_color: '#0A0A0A',
-      theme_color: '#0A0A0A',
+      background_color: graphite,
+      theme_color: graphite,
       icons: [
         {
           src: icon('icon-192.png'),

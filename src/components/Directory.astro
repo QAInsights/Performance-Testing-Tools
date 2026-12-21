@@ -1,9 +1,10 @@
 ---
+import Logo from './Logo.astro';
 import { tools, type Category } from '../data/tools';
 import { FEATURED_SLOT_COUNT } from '../data/sponsors';
 import { directoryIndex } from '../lib/catalogData';
 import { createState, batchSize, sortLabels, results } from '../lib/catalog';
-import { collection, icon, mark } from '../lib/catalogView';
+import { collection, icon } from '../lib/catalogView';
 import { siteUrl } from '../lib/urls';
 import DirectorySidebar from './DirectorySidebar.astro';
 import DirectoryControlBar from './DirectoryControlBar.astro';
@@ -52,7 +53,7 @@ const hasFeaturedSlots = featuredTools.length > 0;
   >
   <header>
     <a class="brand" href={siteUrl()}
-      ><Fragment set:html={mark} />perf.jmeter.ai</a
+      ><Logo class="mark" size={30} />perf.jmeter.ai</a
     >
     <nav aria-label="Directory">
       <a href={siteUrl()} aria-current={!category ? 'page' : undefined}>Tools</a
