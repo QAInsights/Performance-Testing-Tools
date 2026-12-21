@@ -2,7 +2,7 @@
 import { tools, type Category } from '../data/tools';
 import { FEATURED_SLOT_COUNT } from '../data/sponsors';
 import { directoryIndex } from '../lib/catalogData';
-import { createState, batchSize, sortLabels } from '../lib/catalog';
+import { createState, batchSize, sortLabels, results } from '../lib/catalog';
 import { collection, icon, mark } from '../lib/catalogView';
 import { siteUrl } from '../lib/urls';
 import DirectorySidebar from './DirectorySidebar.astro';
@@ -25,7 +25,10 @@ const state = createState();
 const tabs = [
   ['All tools', entries.length],
   ['Reviewed', entries.filter((t) => t.reviewKind).length],
-  ['Recently added', entries.filter((t) => t.catalogAddedAt).length],
+  [
+    'Recently added',
+    results(entries, state, undefined, 'Recently added').length,
+  ],
 ];
 const showSponsorSlot = !category;
 const featuredTools = showSponsorSlot

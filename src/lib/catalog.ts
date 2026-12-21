@@ -1,3 +1,4 @@
+import { isRecentAddition } from './catalogAdditions';
 import type { Tool } from '../data/tools';
 import type { ToolReview } from '../data/reviews';
 import type { FaqItem } from './toolFaq';
@@ -114,7 +115,8 @@ export function results(
     }
     if (tab === 'Saved' && !state.saved.includes(t.slug)) return false;
     if (tab === 'Reviewed' && !t.reviewKind) return false;
-    if (tab === 'Recently added' && !t.catalogAddedAt) return false;
+    if (tab === 'Recently added' && !isRecentAddition(t.catalogAddedAt))
+      return false;
     return facets.every((options) => options.some((f) => matches(t, f.k, f.v)));
   });
   const { sort } = state;

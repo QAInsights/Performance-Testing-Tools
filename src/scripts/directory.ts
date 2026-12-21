@@ -340,6 +340,10 @@ async function showTool(id: string) {
   if (link) rail.scrollTop = link.offsetTop - rail.clientHeight / 3;
   $('.profile h1').focus({ preventScroll: true });
   window.scrollTo(0, 0);
+  // Static builds may outlive the recent additions window.
+  $('[data-tab="Recently added"] span').textContent = String(
+    results('Recently added').length,
+  );
   syncComparison();
   updateSaved();
 }
@@ -716,6 +720,10 @@ const toggleSearch = initSearch(root, tools, () => {
 });
 if (state.query || state.filter.length || state.sort !== 'default') render();
 else {
+  // Static builds may outlive the recent additions window.
+  $('[data-tab="Recently added"] span').textContent = String(
+    results('Recently added').length,
+  );
   syncComparison();
   updateSaved();
 }

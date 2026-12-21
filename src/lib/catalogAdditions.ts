@@ -11,6 +11,16 @@ const additionDate = (value: string) => new Date(`${value}T00:00:00Z`);
 const hasCatalogAdditionDate = (tool: Tool): tool is CatalogDatedTool =>
   typeof tool.catalogAddedAt === 'string' && tool.catalogAddedAt.length > 0;
 
+export function isRecentAddition(
+  value: string | undefined,
+  now = new Date(),
+  withinDays = RECENT_CATALOG_ADDITION_DAYS,
+) {
+  if (!value) return false;
+  const age = now.getTime() - additionDate(value).getTime();
+  return age >= 0 && age <= withinDays * DAY_MS;
+}
+
 export function recentCatalogAdditions(
   catalog: readonly Tool[],
   {
@@ -19,13 +29,9 @@ export function recentCatalogAdditions(
     withinDays = RECENT_CATALOG_ADDITION_DAYS,
   }: { limit?: number; now?: Date; withinDays?: number } = {},
 ): CatalogDatedTool[] {
-  const cutoff = new Date(now.getTime() - withinDays * DAY_MS);
   return catalog
     .filter(hasCatalogAdditionDate)
-    .filter((tool) => {
-      const added = additionDate(tool.catalogAddedAt);
-      return added <= now && added >= cutoff;
-    })
+    .filter((tool) => isRecentAddition(tool.catalogAddedAt, now, withinDays))
     .sort(
       (left, right) =>
         right.catalogAddedAt.localeCompare(left.catalogAddedAt) ||
