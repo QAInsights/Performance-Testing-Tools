@@ -18,6 +18,34 @@ test('directory loads at the configured site base', async ({ page }) => {
   ).toHaveAttribute('data-analytics-event', 'sponsor_click');
 });
 
+test('language marks retain their names and fit the mobile card', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto(sitePath());
+  const languages = page.locator(
+    '[data-tool-card="loadrunner-professional"] .languages',
+  );
+  const c = languages.getByRole('img', { name: 'C', exact: true });
+  await expect(c).toHaveAttribute('src', /\/lang-c\.svg$/);
+  await expect(languages.getByRole('img', { name: 'C#' })).toHaveAttribute(
+    'src',
+    /\/lang-csharp\.svg$/,
+  );
+  const groovy = page.getByRole('img', { name: 'Groovy' }).first();
+  await expect(c).toHaveCSS('height', '22px');
+  await expect(groovy).toHaveCSS('width', '36px');
+  await expect(groovy).toHaveCSS('object-fit', 'contain');
+  await page
+    .locator('.languages img')
+    .evaluateAll((images) =>
+      Promise.all(images.map((image) => (image as HTMLImageElement).decode())),
+    );
+  expect(
+    await languages.evaluate((row) => row.scrollWidth <= row.clientWidth),
+  ).toBe(true);
+});
+
 test('loads more profiles on scroll and retries a failed batch', async ({
   page,
 }) => {

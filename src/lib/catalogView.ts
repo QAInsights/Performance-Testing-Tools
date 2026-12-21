@@ -106,6 +106,16 @@ export function filterGroups(
     })
     .join('');
 }
+// Reserve the full wordmark width even before the SVG loads.
+const wordmarkWidths: Record<string, number> = {
+  Apex: 36,
+  Erlang: 30,
+  Go: 36,
+  Groovy: 36,
+  PHP: 32,
+  XML: 36,
+};
+
 function meta(t: Entry) {
   const langs = t.scriptingLanguages.filter(
     (x) => !['None', 'Unknown'].includes(x),
@@ -113,7 +123,7 @@ function meta(t: Entry) {
   const marks = langs
     .map((lang) =>
       languageMarks[lang]
-        ? `<span title="${esc(lang)}"><img src="${siteUrl('marks/' + languageMarks[lang])}" alt="${esc(lang)}" width="20" height="20"></span>`
+        ? `<span title="${esc(lang)}"><img src="${siteUrl('marks/' + languageMarks[lang])}" alt="${esc(lang)}" width="${wordmarkWidths[lang] ?? 22}" height="22"></span>`
         : `<span>${esc(lang)}</span>`,
     )
     .join('');
