@@ -29,6 +29,7 @@ const icons: Record<string, string> = {
     '<path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
   down: '<path d="m6 9 6 6 6-6"/>',
   book: '<path d="M12 6c-3-2-7-2-10-1v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/>',
+  code: '<path d="m8 8-4 4 4 4m8-8 4 4-4 4m-5-7-2 6"/>',
   save: '<path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5Z"/>',
   saved:
     '<path fill="currentColor" d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5Z"/>',
@@ -41,18 +42,12 @@ const icons: Record<string, string> = {
 };
 export const icon = (id: string, size = 19) =>
   `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[id]}</svg>`;
-function palette(slug: string) {
-  let value = 0;
-  for (const character of slug)
-    value = (value * 31 + character.charCodeAt(0)) >>> 0;
-  return value % 6;
-}
 export function logo(t: Entry) {
   const img = toolMarks[t.slug];
   const letters = t.name.split(/[\s.-]+/).filter(Boolean);
   return img
     ? `<img class="logo" title="${esc(t.vendor)}" src="${siteUrl('marks/' + img)}" alt="" width="40" height="40">`
-    : `<span class="logo letters" data-tone="${palette(t.slug)}" role="img" aria-label="${esc(t.name)}">${esc((letters.length > 1 ? letters[0][0] + letters[1][0] : t.name.slice(0, 2)).toUpperCase())}</span>`;
+    : `<span class="logo letters" role="img" aria-label="${esc(t.name)}">${esc((letters.length > 1 ? letters[0][0] + letters[1][0] : t.name.slice(0, 2)).toUpperCase())}</span>`;
 }
 const toolUrl = (t: Entry) => siteUrl('tools/' + t.slug);
 export const external = (url: string, label: string) =>

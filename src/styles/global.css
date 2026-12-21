@@ -1,27 +1,6 @@
 @import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
 @import 'tailwindcss';
 @import './tokens.css';
-
-@theme {
-  --color-teal-950: #003b3a;
-  --color-teal-900: #005452;
-  --color-teal-700: #007f7c;
-  --color-teal-500: #18a09b;
-  --color-teal-300: #70d3cb;
-  --color-amber-400: #fbb03b;
-  --color-cyan-500: #1eaedb;
-  --color-ink: #0a0a0a;
-  --color-surface-950: #101313;
-  --color-surface-900: #171b1b;
-  --color-surface-800: #222828;
-  --color-surface-700: #303838;
-  --color-surface-500: #697676;
-  --color-surface-300: #aab5b4;
-  --color-surface-100: #e8eeee;
-  --font-sans: 'Geist Variable', sans-serif;
-  --font-mono: 'Geist Mono Variable', monospace;
-}
 
 :root {
   color-scheme: light;
@@ -33,346 +12,68 @@
 * {
   box-sizing: border-box;
 }
+
 [hidden] {
   display: none !important;
 }
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
+
   @view-transition {
     navigation: auto;
   }
+
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 180ms;
     animation-timing-function: ease;
   }
+
   .perf .site-header {
     view-transition-name: site-header;
   }
 }
+
 body {
   margin: 0;
-  min-width: 320px;
+  overflow-wrap: break-word;
 }
+
+img,
+video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
 button,
 input,
 select {
   font: inherit;
 }
+
 select {
   color-scheme: light;
 }
+
 select option {
   background-color: var(--perf-paper);
   color: var(--perf-ink);
 }
+
 button,
 a,
 input,
 select {
   outline-offset: 3px;
 }
+
 :focus-visible {
   outline: 2px solid var(--perf-focus);
-}
-
-/* Modern console checkboxes (native input, custom paint) */
-input[type='checkbox'].signal-check,
-.filter-group input[type='checkbox'],
-.sub-filter-options input[type='checkbox'] {
-  --check-size: 1.05rem;
-  appearance: none;
-  -webkit-appearance: none;
-  flex-shrink: 0;
-  width: var(--check-size);
-  height: var(--check-size);
-  margin: 0;
-  border: 1px solid color-mix(in srgb, var(--color-teal-300) 45%, transparent);
-  border-radius: 3px;
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--color-surface-800) 88%, transparent),
-    color-mix(in srgb, var(--color-surface-950) 92%, transparent)
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-surface-100) 6%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--color-teal-950) 40%, transparent);
-  color: var(--color-ink);
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.12s ease;
-}
-
-input[type='checkbox'].signal-check:hover,
-.filter-group input[type='checkbox']:hover,
-.sub-filter-options input[type='checkbox']:hover {
-  border-color: var(--color-teal-300);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-surface-100) 8%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--color-teal-500) 35%, transparent),
-    0 0 12px color-mix(in srgb, var(--color-teal-500) 18%, transparent);
-}
-
-input[type='checkbox'].signal-check:checked,
-.filter-group input[type='checkbox']:checked,
-.sub-filter-options input[type='checkbox']:checked {
-  border-color: var(--color-amber-400);
-  background-color: var(--color-amber-400);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2 6.4 11.1 12.5 4.5' stroke='%230A0A0A' stroke-width='2.1' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E");
-  background-size: 0.78rem 0.78rem;
-  background-position: center;
-  background-repeat: no-repeat;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--color-amber-400) 55%, transparent),
-    0 0 14px color-mix(in srgb, var(--color-amber-400) 28%, transparent);
-}
-
-input[type='checkbox'].signal-check:checked:hover,
-.filter-group input[type='checkbox']:checked:hover,
-.sub-filter-options input[type='checkbox']:checked:hover {
-  border-color: color-mix(in srgb, var(--color-amber-400) 85%, white);
-  background-color: color-mix(in srgb, var(--color-amber-400) 90%, white);
-}
-
-input[type='checkbox'].signal-check:focus-visible,
-.filter-group input[type='checkbox']:focus-visible,
-.sub-filter-options input[type='checkbox']:focus-visible {
-  outline: 2px solid var(--color-amber-400);
-  outline-offset: 2px;
-}
-
-input[type='checkbox'].signal-check:active,
-.filter-group input[type='checkbox']:active,
-.sub-filter-options input[type='checkbox']:active {
-  transform: scale(0.94);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  input[type='checkbox'].signal-check,
-  .filter-group input[type='checkbox'],
-  .sub-filter-options input[type='checkbox'] {
-    transition: none;
-  }
-
-  input[type='checkbox'].signal-check:active,
-  .filter-group input[type='checkbox']:active,
-  .sub-filter-options input[type='checkbox']:active {
-    transform: none;
-  }
-}
-
-/* Compare / Test Rig toggle */
-.compare-check {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-.compare-check input {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.compare-check span {
-  display: grid;
-  place-items: center;
-  width: 1.65rem;
-  height: 1.65rem;
-  border: 1px solid color-mix(in srgb, var(--color-teal-300) 45%, transparent);
-  border-radius: 3px;
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--color-surface-800) 88%, transparent),
-    color-mix(in srgb, var(--color-surface-950) 92%, transparent)
-  );
-  box-shadow: inset 0 1px 0
-    color-mix(in srgb, var(--color-surface-100) 6%, transparent);
-  color: var(--color-teal-300);
-  font: 600 0.95rem/1 var(--font-mono);
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.12s ease;
-}
-
-.compare-check:hover span {
-  border-color: var(--color-teal-300);
-  color: var(--color-surface-100);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-surface-100) 8%, transparent),
-    0 0 12px color-mix(in srgb, var(--color-teal-500) 18%, transparent);
-}
-
-.compare-check input:checked + span {
-  border-color: var(--color-amber-400);
-  background: var(--color-amber-400);
-  color: var(--color-ink);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--color-amber-400) 55%, transparent),
-    0 0 14px color-mix(in srgb, var(--color-amber-400) 28%, transparent);
-}
-
-.compare-check input:focus-visible + span {
-  outline: 2px solid var(--color-amber-400);
-  outline-offset: 2px;
-}
-
-.compare-check:active span {
-  transform: scale(0.94);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .compare-check span {
-    transition: none;
-  }
-
-  .compare-check:active span {
-    transform: none;
-  }
-}
-
-.rule {
-  border-color: color-mix(in srgb, var(--color-teal-300) 20%, transparent);
-}
-.panel {
-  background: color-mix(in srgb, var(--color-surface-900) 92%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-teal-300) 20%, transparent);
-}
-.mono {
-  font-family: var(--font-mono);
-}
-.muted {
-  color: var(--color-surface-300);
-}
-.focus-ring:focus-visible {
-  outline: 2px solid var(--color-amber-400);
-  outline-offset: 2px;
-}
-.eyebrow {
-  color: var(--color-teal-300);
-  font: 12px var(--font-mono);
-  letter-spacing: 0.14em;
-  margin: 0 0 12px;
-}
-.button {
-  border: 1px solid;
-  padding: 9px 12px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.button--amber {
-  border-color: var(--color-amber-400);
-  background: var(--color-amber-400);
-  color: var(--color-ink);
-}
-.button--ghost {
-  border-color: var(--color-teal-700);
-  color: var(--color-teal-300);
-  text-decoration: none;
-}
-.button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.breadcrumbs {
-  display: flex;
-  gap: 10px;
-  color: var(--color-surface-300);
-  font-size: 13px;
-}
-.breadcrumbs a {
-  color: var(--color-teal-300);
-}
-.compare-page {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 38px 24px 80px;
-}
-.compare-page h1 {
-  font-size: clamp(42px, 8vw, 90px);
-  letter-spacing: -0.08em;
-  margin: 0;
-}
-.compare-page .intro {
-  color: var(--color-surface-300);
-}
-.matrix {
-  margin-top: 38px;
-  overflow: auto;
-}
-.matrix-table {
-  border-collapse: collapse;
-  min-width: 680px;
-  width: 100%;
-}
-.matrix-table th,
-.matrix-table td {
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--color-teal-300) 13%, transparent);
-  border-right: 1px solid
-    color-mix(in srgb, var(--color-teal-300) 13%, transparent);
-  padding: 15px;
-  text-align: left;
-}
-.matrix-table thead th {
-  color: var(--color-teal-300);
-  font: 12px var(--font-mono);
-  vertical-align: top;
-}
-.matrix-table thead strong,
-.matrix-table thead small {
-  color: var(--color-surface-100);
-  display: block;
-  font: 600 14px var(--font-sans);
-}
-.matrix-table thead small {
-  color: var(--color-surface-300);
-  font: 12px var(--font-mono);
-  margin-top: 4px;
-}
-.matrix-table tbody th {
-  color: var(--color-teal-300);
-  font: 12px var(--font-mono);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.matrix-table tbody td {
-  color: var(--color-surface-300);
-  font-size: 14px;
-}
-.matrix-table .different {
-  color: var(--color-amber-400);
-}
-.matrix-profile {
-  display: block;
-  width: 180px;
-}
-.matrix-profile-baseline {
-  stroke: var(--color-teal-700);
-  stroke-width: 1;
-}
-.matrix-profile-line {
-  fill: none;
-  stroke: var(--color-cyan-500);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-/* EthicalAds clearance (see EthicalAd.astro) */
-body:has([data-ea-style='fixedfooter'].loaded) {
-  padding-bottom: var(--ea-float-h, 0px);
-}
-body:has([data-ea-style='fixedfooter'].loaded) .compare-tray {
-  bottom: calc(16px + var(--ea-float-h, 0px));
 }

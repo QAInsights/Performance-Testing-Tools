@@ -65,13 +65,13 @@ export function initSearch(
         style.textContent = [
           '.search-input{font:inherit;min-width:0;padding-right:34px;}',
           '.search-view:has(.search-input:placeholder-shown) .search-content{display:none;}',
-          '.search-view:has(.search-input:not(:placeholder-shown)) .search-content{position:absolute;inset-inline:0;max-height:min(60vh,480px);overscroll-behavior:contain;box-shadow:var(--search-snippet-shadow-lg);}',
-          '@media (max-width:620px){.search-view:has(.search-input:not(:placeholder-shown)) .search-content{position:static;box-shadow:none;max-height:min(55vh,420px);}}',
-          '.button{color:var(--ptt-search-button-text,#0a0a0a);font-family:var(--font-mono,monospace);font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;}',
+          '.search-view:has(.search-input:not(:placeholder-shown)) .search-content{position:absolute;inset-inline:0;max-height:min(60vh,480px);overscroll-behavior:contain;border:1px solid var(--perf-line);background:var(--perf-paper);}',
+          '@media (max-width:620px){.search-view:has(.search-input:not(:placeholder-shown)) .search-content{position:static;max-height:min(55vh,420px);}}',
+          '.button{color:var(--ptt-search-button-text,var(--perf-ink));font-family:var(--perf-sans,sans-serif);font-size:14px;font-weight:600;letter-spacing:normal;text-transform:none;}',
           'a.search-result-item{border-radius:2px;}',
           'a.search-result-item:hover{transform:none;}',
           '.search-result-title{font-weight:600;}',
-          '.search-result-url,.search-count{font-family:var(--font-mono,monospace);}',
+          '.search-result-url,.search-count{font-family:var(--perf-sans,sans-serif);}',
         ].join('');
         aiSearch.shadowRoot.appendChild(style);
       }
