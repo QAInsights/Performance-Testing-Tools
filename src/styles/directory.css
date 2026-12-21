@@ -367,11 +367,6 @@
     border-color 0.15s ease,
     background 0.15s ease;
 }
-.featured-slot--open {
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--color-amber-400) 55%, transparent);
-  background: color-mix(in srgb, var(--color-amber-400) 8%, transparent);
-}
 .featured-slot:hover {
   border-color: var(--color-amber-400);
   background: color-mix(in srgb, var(--color-amber-400) 12%, transparent);
