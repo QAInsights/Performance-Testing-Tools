@@ -262,6 +262,23 @@ test('empty state and desktop grid view are usable', async ({ page }) => {
   await expect(page.locator('[data-card-list]')).toBeVisible();
 });
 
+test('directory navigation fits a 320px window with a classic scrollbar', async ({
+  page,
+}) => {
+  // Reserve 15px for a non-overlay scrollbar in headless Chromium.
+  await page.setViewportSize({ width: 305, height: 720 });
+  await page.goto(sitePath());
+  await page.evaluate(() => document.fonts.ready);
+  const menu = page.getByRole('button', { name: 'Navigation' });
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await page.locator('[data-compare="apache-jmeter"]').check();
+  await expect(page.locator('#pickCount')).toHaveText('1');
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    305,
+  );
+});
+
 test('mobile users can open the shared filter controls', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(path());

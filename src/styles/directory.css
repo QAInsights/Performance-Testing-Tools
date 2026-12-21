@@ -428,6 +428,8 @@
   }
 }
 .perf {
+  /* A 320px viewport can have less usable space with a classic scrollbar. */
+  min-width: 0;
   font: 400 var(--perf-type-15) / 1.5 var(--perf-sans);
   color: var(--perf-ink);
   background: var(--perf-paper);
