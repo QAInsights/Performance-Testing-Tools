@@ -1,8 +1,9 @@
 ---
+import Logo from './Logo.astro';
 import { ecosystemFooterLinks, llmsTxtHref } from '../lib/organization';
 import { siteUrl } from '../lib/urls';
 
-import { icon, mark } from '../lib/catalogView';
+import { icon } from '../lib/catalogView';
 const { markdownHref, directory = false } = Astro.props;
 const sections = [
   {
@@ -41,7 +42,7 @@ const sections = [
       <div class="footerGrid">
         <div class="footerBrand">
           <a class="brand" href={siteUrl()}>
-            <Fragment set:html={mark} />
+            <Logo class="mark" size={30} />
             perf.jmeter.ai
           </a>
           <p>

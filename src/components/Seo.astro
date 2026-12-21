@@ -1,4 +1,5 @@
 ---
+import { graphite } from '../../scripts/brand-mark.mjs';
 import { absoluteUrl, baseUrl } from '../lib/urls';
 import { siteName } from '../lib/pageMeta';
 
@@ -46,7 +47,7 @@ const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
   )
 }
 {noIndex && <meta name="robots" content="noindex, nofollow" />}
-<meta name="theme-color" content="#0A0A0A" />
+<meta name="theme-color" content={graphite} />
 <meta property="og:site_name" content={siteName} />
 <meta property="og:locale" content="en_US" />
 <meta property="og:title" content={title} />

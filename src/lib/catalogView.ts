@@ -44,7 +44,6 @@ const icons: Record<string, string> = {
 };
 export const icon = (id: string, size = 19) =>
   `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[id]}</svg>`;
-export const mark = `<svg aria-hidden="true" class="mark" width="37" height="29" viewBox="0 0 37 29" fill="currentColor"><path d="M0 27 4 16h7L7 27zm10 0 7-19h7l-7 19zm10 0L30 1h7L27 27z"/></svg>`;
 function palette(slug: string) {
   let value = 0;
   for (const character of slug)

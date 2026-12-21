@@ -1,5 +1,5 @@
 /* global Buffer, URL */
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -10,9 +10,11 @@ const iconsDir = resolve(root, 'public/icons');
 
 await mkdir(iconsDir, { recursive: true });
 
+await writeFile(resolve(root, 'public/favicon.svg'), brandIcon(64));
+
 const icons = [
-  { name: 'icon-192.png', size: 192, padding: 0.06, tiled: true },
-  { name: 'icon-512.png', size: 512, padding: 0.06, tiled: true },
+  { name: 'icon-192.png', size: 192, tiled: true },
+  { name: 'icon-512.png', size: 512, tiled: true },
   {
     name: 'icon-192-maskable.png',
     size: 192,
