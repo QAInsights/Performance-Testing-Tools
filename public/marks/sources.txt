@@ -1,67 +1,70 @@
 Product and language marks identify their respective owners. SVG copies include Devicon (MIT) and Simple Icons (CC0). OpenText uses the square emblem from the 2025 wordmark.
+Simple Icons artwork is CC0; product and company names/logos remain their respective owners' trademarks. Raster outputs below are 128x128, trimmed and square-padded with Sharp from official sources at least 256px.
 Language SVG viewBoxes are adjusted for small sizes. The public-domain C artwork is from Wikimedia Commons.
 
 americanexpress.svg  https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/americanexpress.svg
-anteon.png  https://avatars.githubusercontent.com/getanteon?s=120
+anteon.svg  https://raw.githubusercontent.com/getanteon/anteon/master/assets/anteon-logo-wb.svg — Official Anteon light-background logo; Anteon trademark.
 apache.svg  https://www.apache.org/images/oakleaf.svg
-artillery.png  https://www.artillery.io/
-aws-distributed-load-testing.png  https://aws.amazon.com/
-azure-load-testing.png  https://azure.microsoft.com/
-benchbase.png  https://avatars.githubusercontent.com/cmu-db?s=120
-blazemeter.png  https://www.blazemeter.com/
-browserstack-load-testing.png  https://www.browserstack.com/
-criterion-rs.png  https://avatars.githubusercontent.com/criterion-rs?s=120
+artillery.svg  https://raw.githubusercontent.com/artilleryio/artillery/main/packages/artillery/artillery-logo.svg — Official Artillery project logo; Artillery trademark.
+aws-distributed-load-testing.svg  https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/amazonaws.svg — Simple Icons CC0 artwork, brand color #232F3E; AWS trademark.
+azure-load-testing.svg  https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip (Icons/other/02944-icon-service-Azure-Load-Testing.svg) — Official Microsoft Azure icon pack; Microsoft trademarks.
+benchbase-128.png  https://avatars.githubusercontent.com/cmu-db?s=512 — Official CMU Database Group avatar (460x460 source); CMU trademarks.
+blazemeter.svg  https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/blazemeter.svg — Simple Icons CC0 artwork, brand color #CA2133; BlazeMeter trademark.
+browserstack-load-testing.svg  https://static-assets.browserstack.com/largeStaticAssets/a11y/BrowserStack_Logo_and_Guidelines.zip — Official BrowserStack press-kit asset (SVG/Black_master.svg; linked from https://www.browserstack.com/press); BrowserStack trademark.
+criterion-128.png  https://avatars.githubusercontent.com/criterion-rs?s=512 — Official Criterion.rs project avatar (460x460 source); Criterion.rs trademark.
 dotnet.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/dot-net/dot-net-original.svg
-frugal.png  https://cdn.prod.website-files.com/64afb26dde3a7b4d2e104692/6a473117cae8a69f99743f2a_Frugal-Logo-1.png
-gatling.png  https://gatling.io/
-ghz.png  https://ghz.sh/img/favicon.ico
-goad.png  https://avatars.githubusercontent.com/goadapp?s=120
+frugal-128.png  https://cdn.prod.website-files.com/64afb26dde3a7b4d2e104692/6a473117cae8a69f99743f2a_Frugal-Logo-1.png — Official Frugal Testing logo (276x141 source); Frugal Testing trademark.
+gatling.svg  https://raw.githubusercontent.com/gatling/gatling.io-doc-theme/fdbdb62a13a7d814645b3d774c5eb5c66fbfb59f/static/images/logo-gatling-noir.svg — Official current Gatling vector logo; Gatling trademark. One identity is shared by Community and Enterprise.
+ghz.svg  https://ghz.sh/img/green_fwd2.svg — Official ghz project logo; ghz project trademark.
+goad-128.png  https://avatars.githubusercontent.com/goadapp?s=512 — Official GOAD project avatar (460x460 source); GOAD trademark.
 google.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/google/google-original.svg
-goose.png  https://avatars.githubusercontent.com/tag1consulting?s=120
-grafana-k6.png  https://grafana.com/oss/k6/
-hammerdb.png  https://www.hammerdb.com/favicon.ico
+goose.svg  https://www.goose.rs/favicon-adc31da3.svg — Official Goose product favicon; Goose and Tag1 trademarks.
+grafana-k6.svg  https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/k6.svg — Simple Icons CC0 artwork in k6 brand color #7D64FF; k6 trademark of Grafana Labs.
+hammerdb-128.png  https://www.hammerdb.com/images/hammerDB-H-logo-FINAL.png — Official HammerDB symbol (325x355 source); HammerDB trademark.
 hellofresh.svg  https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/hellofresh.svg
 hp.svg  https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/hp.svg
-iamspeed.png  https://iamspeed.dev/favicon.png
+iamspeed.svg  https://iamspeed.dev/logo.svg — Official IamSpeed logo; IamSpeed trademark.
 ibm.svg  https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/ibm.svg
 jmeter-java-dsl.svg  https://abstracta.github.io/jmeter-java-dsl/logo.svg
-jmeterplugins.png  https://jmeter-plugins.org/favicon.ico
-jmh.png  https://openjdk.org/images/duke-thinking.png
-keysight.png  https://www.keysight.com/favicon.ico
+keysight.svg  https://www.keysight.com/content/dam/keysight/en/img/gnav/keysight-logo.svg — Official Keysight owner mark used for Eggplant; no separate current product-mark SVG was located in the official Keysight product/press-kit search; Keysight and Eggplant trademarks.
 kubernetes.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/kubernetes/kubernetes-original.svg
+loadium.svg  https://loadium.io/brand-logo/logo-new.svg — Official Loadium logo; Loadium trademark.
 loaderio.svg  https://loader.io/assets/marketing/loader_logo-58972fc68f8982a3fb42869cbcbd18a647f45ecc213945d1d824f9095b6df5b3.svg
-loadero.png  https://loadero.com/favicons/128.png
-loadfocus.png  https://loadfocus.com/favicon-96x96.png
-loadium.png  https://loadium.com/favicon.ico
-loadster.png  https://loadster.app/favicon.ico
-loadview.png  https://www.loadview-testing.com/favicon-192x192.png
-locust.png  https://locust.io/
+loadero.svg  https://loadero.com/_next/static/media/logoGradient.16ec745e.svg — Official Loadero monogram cropped from its vector logo; Loadero trademark.
+loadview.svg  https://www.loadview-testing.com/_astro/loadview-logo-alt-new.svg — Official LoadView logo; LoadView trademark.
 naver.svg  https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/naver.svg
-nbomber.png  https://nbomber.com/favicon.ico
+nbomber-128.png  https://nbomber.com/assets/images/Logo.png — Official NBomber logo (2560x960 source); NBomber trademark.
 nvidia.svg  https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/nvidia.svg
-octoperf.png  https://doc.octoperf.com/img/favicon.ico
-openmessaging-benchmark.png  https://avatars.githubusercontent.com/openmessaging?s=120
+octoperf.svg  https://octoperf.com/img/octoperf-logo-short.svg — Official OctoPerf product symbol; OctoPerf trademark.
+openjdk.svg  https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/openjdk.svg — Simple Icons CC0 artwork, brand color #000000; OpenJDK trademark.
 opentext.svg  https://upload.wikimedia.org/wikipedia/commons/4/46/OpenText_logo_%282025%29.svg
 postgresql.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/postgresql/postgresql-original.svg
-quotium.png  https://www.quotium.com/favicon.ico
+quotium-128.png  https://www.quotium.com/wp-content/uploads/2021/06/Image2.png — Official Quotium Technologies owner logo (470x130 source) for AgileLoad and Quotium QTest; Quotium trademarks.
 ray.svg  https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/ray.svg
 redhat.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/redhat/redhat-original.svg
+redline13-128.png  https://d13vhgz95ul9hy.cloudfront.net/img/logo.png — Official RedLine13 logo (307x75 source); RedLine13 trademark.
 redis.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/redis/redis-original.svg
-redline13.png  https://www.redline13.com/favicon.ico
 salesforce.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/salesforce/salesforce-original.svg
-slow-cooker.png  https://avatars.githubusercontent.com/BuoyantIO?s=120
+slow-cooker-128.png  https://avatars.githubusercontent.com/BuoyantIO?s=512 — Official Buoyant owner icon (340x340 source); Buoyant and Slow Cooker trademarks.
 speedscale.svg  https://speedscale.com/favicon.svg
-stresstimulus.png  https://www.stresstimulus.com/image/favicon.ico
-taurus.png  https://gettaurus.org/img/favicon.png
-testable.png  https://www.testable.io/favicon.ico
-thunder-client.png  https://www.thunderclient.com/
-tricentis.png  https://www.tricentis.com/favicon.ico
-tsung.png  https://avatars.githubusercontent.com/processone?s=120
+testable-128.png  https://www.testable.io/img/logo.png — Official Testable logo (2904x543 source); Testable trademark.
+thunder-client.svg  https://www.thunderclient.com/ — Official Thunder Client homepage SVG logo; Thunder Client trademark.
+tricentis.svg  https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/tricentis.svg — Simple Icons CC0 artwork, brand color #12438C; Tricentis trademark.
+vllm.svg  https://raw.githubusercontent.com/vllm-project/media-kit/main/vLLM-Full-Logo.svg — Official vLLM media kit owner mark for GuideLLM; vLLM and GuideLLM trademarks.
 visualstudio.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/visualstudio/visualstudio-original.svg
-vllm.png  https://avatars.githubusercontent.com/vllm-project?s=120
-webtest.png  https://www.loadtestingtool.com/favicon.ico
-xlt.png  https://www.xceptance.com/favicon.ico
-yandexAlt.png  https://avatars.githubusercontent.com/yandex?s=120
+xlt.svg  https://www.xceptance.com/images/xlt/xlt-logo.svg — Official XLT product logo; Xceptance and XLT trademarks.
+yandex-tank.svg  https://raw.githubusercontent.com/yandex/yandex-tank/master/logos/yandex-tank.svg — Official Yandex Tank repository logo; Yandex trademark.
+
+# Initials fallbacks
+# locust — https://cdn.prod.website-files.com/66596d70fa45b7e4c8ec4997/66596f508591cfabd5026f65_Frame%2045.svg; official #B8EE4B mark lacks contrast on white; Locust trademark.
+# loadfocus — https://d2woeiihr4s5r6.cloudfront.net/logos/logo-loadfocus-white-no-shadow.svg; official logo is white-only, no dark variant found; LoadFocus trademark.
+# loadster — https://loadster.com/img/logo.svg; official vector logo is white-only, no dark variant or Simple Icons mark found; Loadster trademark.
+# stresstimulus — https://www.stresstimulus.com/image/stresstimulus_logo.png; official 228x40 logo is below the 256px raster threshold, no vector found; StressStimulus trademark.
+# wapt-pro — https://www.loadtestingtool.com/images/icon_wapt_pro.png (35x35), https://www.loadtestingtool.com/ (220x90 logo), http://www.softlogica.com/img/logo.png (104x86 owner logo); all below the raster threshold, no vector found; SoftLogica and WAPT trademarks.
+# taurus — https://gettaurus.org/img/codename-taurus.png; official 245x59 raster is below the threshold, no vector found; Taurus trademark.
+# tsung — https://www.process-one.net/content/images/size/w256h256/2024/09/logo-1.png; ProcessOne owner symbol is too light on white, no suitable dark vector found; Tsung and ProcessOne trademarks.
+# jmeter-plugins — https://jmeter-plugins.org/img/site/logo.png (53x45); too small, and https://jmeter-plugins.org/img/site/JMeter_logo_big.png is the Apache JMeter mark, not JMeter Plugins; JMeter Plugins trademark.
+# openmessaging-benchmark — https://openmessaging.cloud/ (177x32 official wordmark); too small, and https://avatars.githubusercontent.com/openmessaging?s=512 has insufficient contrast; OpenMessaging trademark.
 lang-java.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/java/java-original.svg
 lang-groovy.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/groovy/groovy-original.svg
 lang-javascript.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/javascript/javascript-original.svg
