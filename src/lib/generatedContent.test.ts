@@ -223,6 +223,16 @@ describe('generated public content', () => {
     expect(page).toContain('featured flag is exported to tools.json');
   });
 
+  it('hides homepage featured placements until a tool is featured', () => {
+    const page = readFileSync('src/components/Directory.astro', 'utf8');
+    expect(page).toContain(
+      'const hasFeaturedSlots = featuredTools.length > 0;',
+    );
+    expect(page).toContain('showSponsorSlot && hasFeaturedSlots');
+    expect(page).not.toContain('featured-slot--open');
+    expect(page).not.toContain('Featured slot {index + 1}');
+  });
+
   it('renders the state of performance tools report', () => {
     const page = readFileSync(
       'src/pages/reports/state-of-performance-tools.astro',

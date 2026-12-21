@@ -32,10 +32,7 @@ const featuredTools = showSponsorSlot
       .filter((tool) => tool.featured && tool.status === 'Active')
       .slice(0, FEATURED_SLOT_COUNT)
   : [];
-const featuredSlots = Array.from(
-  { length: FEATURED_SLOT_COUNT },
-  (_, index) => featuredTools[index],
-);
+const hasFeaturedSlots = featuredTools.length > 0;
 const categories = [...new Set(tools.map((tool) => tool.category))];
 const licenses = [...new Set(tools.map((tool) => tool.license))];
 const deployments = [...new Set(tools.map((tool) => tool.deployment))];
@@ -104,7 +101,7 @@ const optionGroups = [
       }
     </header>
     {
-      showSponsorSlot && (
+      showSponsorSlot && hasFeaturedSlots && (
         <section class="featured-slots" aria-labelledby="featured-slots-title">
           <div class="featured-slots-header">
             <p class="eyebrow">SPONSORED / FEATURED PARTNERS</p>
@@ -118,44 +115,25 @@ const optionGroups = [
             </p>
           </div>
           <div class="featured-slot-grid">
-            {featuredSlots.map((tool, index) =>
-              tool ? (
-                <a
-                  class="featured-slot panel focus-ring"
-                  href={siteUrl(`tools/${tool.slug}`)}
-                  rel="sponsored"
-                  data-sponsor-slot={index + 1}
-                  data-analytics-event="sponsor_click"
-                  data-analytics-cta="featured_tool"
-                  data-analytics-label={tool.slug}
-                  data-analytics-slot={index + 1}
-                  data-analytics-placement="homepage"
-                >
-                  <span class="featured-slot-label mono">Sponsored</span>
-                  <strong>{tool.name}</strong>
-                  <small>
-                    {tool.vendor} · {tool.status} · {tool.category}
-                  </small>
-                </a>
-              ) : (
-                <a
-                  class="featured-slot panel focus-ring featured-slot--open"
-                  href={siteUrl('sponsors')}
-                  data-sponsor-slot={index + 1}
-                  data-sponsor-cta="open-slot"
-                  data-analytics-event="sponsor_click"
-                  data-analytics-cta="open_slot"
-                  data-analytics-slot={index + 1}
-                  data-analytics-placement="homepage"
-                >
-                  <span class="featured-slot-label mono">
-                    Sponsored placement
-                  </span>
-                  <strong>Featured slot {index + 1}</strong>
-                  <small>Available · labeled · no ranking changes</small>
-                </a>
-              ),
-            )}
+            {featuredTools.map((tool, index) => (
+              <a
+                class="featured-slot panel focus-ring"
+                href={siteUrl(`tools/${tool.slug}`)}
+                rel="sponsored"
+                data-sponsor-slot={index + 1}
+                data-analytics-event="sponsor_click"
+                data-analytics-cta="featured_tool"
+                data-analytics-label={tool.slug}
+                data-analytics-slot={index + 1}
+                data-analytics-placement="homepage"
+              >
+                <span class="featured-slot-label mono">Sponsored</span>
+                <strong>{tool.name}</strong>
+                <small>
+                  {tool.vendor} · {tool.status} · {tool.category}
+                </small>
+              </a>
+            ))}
           </div>
         </section>
       )
