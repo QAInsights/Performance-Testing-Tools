@@ -35,8 +35,18 @@
 [hidden] {
   display: none !important;
 }
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+    animation-timing-function: ease;
+  }
 }
 body {
   margin: 0;
@@ -368,13 +378,4 @@ body:has([data-ea-style='fixedfooter'].loaded) {
 }
 body:has([data-ea-style='fixedfooter'].loaded) .compare-tray {
   bottom: calc(16px + var(--ea-float-h, 0px));
-}
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
 }

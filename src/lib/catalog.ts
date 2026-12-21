@@ -70,10 +70,8 @@ export function createState() {
     tab: 'All tools',
     sort: 'default',
     filter: [] as Filter[],
-    selected: '',
     picked: [] as string[],
     saved: [] as string[],
-    section: 'Overview',
   };
 }
 export type DirectoryState = ReturnType<typeof createState>;

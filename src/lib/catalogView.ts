@@ -1,4 +1,3 @@
-import { curatorPerson } from './methodology';
 import { siteUrl } from './urls';
 import { toolMarks, languageMarks } from '../data/marks';
 import {
@@ -11,8 +10,6 @@ import {
   type DirectoryState,
 } from './catalog';
 
-const base = siteUrl();
-const author = siteUrl('marks/author.jpg');
 export const esc = (value: string) =>
   String(value)
     .replaceAll('&', '&amp;')
@@ -71,7 +68,7 @@ export const facts = (t: Entry): Record<string, string> => ({
 });
 
 const toolLink = (t: Entry, content: string, cls = '') =>
-  `<a data-tool="${t.slug}" href="${toolUrl(t)}" class="${cls}">${content}</a>`;
+  `<a href="${toolUrl(t)}" class="${cls}">${content}</a>`;
 function bookmark(t: Entry, state: DirectoryState) {
   const on = state.saved.includes(t.slug);
   const name = esc(t.name);
@@ -129,8 +126,8 @@ function meta(t: Entry) {
     .join('');
   return `<span class="meta">${esc(t.status === 'Active' ? t.license : t.status)}<i></i><span class="languages">${marks || esc(t.deployment)}</span></span>`;
 }
-function card(t: Entry, state: DirectoryState) {
-  return `<article class="tile" data-tool-card="${esc(t.slug)}" data-released="${t.firstReleased ?? ''}">
+function card(t: Entry, state: DirectoryState, index: number) {
+  return `<article class="tile entering" style="--i:${index}" data-tool-card="${esc(t.slug)}" data-released="${t.firstReleased ?? ''}">
  <div class="headline">${logo(t)}<h2>${toolLink(t, esc(t.name))}</h2>${bookmark(t, state)}</div>
  <p>${esc(t.summary)}</p>${meta(t)}
  <div class="actions">${checkbox(t, state)}${toolLink(t, 'View tool ' + icon('next', 17))}</div>
@@ -139,73 +136,5 @@ function card(t: Entry, state: DirectoryState) {
 export function collection(rows: Entry[], state: DirectoryState) {
   if (!rows.length)
     return `<div class="empty" data-empty><h2>${state.tab === 'Saved' && !state.saved.length ? 'No saved tools yet' : 'No matching tools'}</h2><button data-act="clearAll">Show all tools ${icon('next')}</button></div>`;
-  return rows.map((t) => card(t, state)).join('');
-}
-export function reading(
-  t: Entry,
-  rows: Entry[],
-  state: DirectoryState,
-  loaded: number,
-) {
-  const index = rows.indexOf(t);
-  const review = t.profile!.review;
-  const parts = [
-    'Overview',
-    ...(review ? ['Review'] : []),
-    ...(t.profile!.faq.length ? ['Q&A'] : []),
-  ];
-  if (!parts.includes(state.section)) state.section = 'Overview';
-  const neighboring = (delta: number, word: string) =>
-    `<button aria-label="${word} tool" data-tool="${rows[index + delta]?.slug || ''}" ${rows[index + delta] ? '' : 'disabled'}>${icon(delta < 0 ? 'prev' : 'next')}</button>`;
-  return `<div class="readerNav"><div><button data-act="rail" aria-label="Toggle tool list" title="Toggle tool list" aria-controls="toolList" aria-expanded="true">${icon('panel', 20)}</button><button data-act="back">${icon('prev')} Back to tools</button></div>
- <div>${index + 1} of ${rows.length} ${neighboring(-1, 'Previous')}${neighboring(1, 'Next')}</div></div>
- <div class="split"><aside class="rail" id="toolList" aria-label="Matching tools">${railItems(t, rows, Math.max(loaded, index + 1))}</aside>
- <main class="profile"><div class="profileTop"><span>${esc(t.category)}</span>${checkbox(t, state)}${bookmark(t, state)}</div>
- <div class="identity">${logo(t)}<h1 tabindex="-1">${esc(t.name)}</h1></div>
- <p class="desc">${esc(t.profile!.description)}</p>
- <div class="byline">${external(t.profile!.url, 'Website')}${external(toolUrl(t), 'Full profile')}${review ? external(base + 'reviews/' + t.slug + '/', 'Full review') : ''}</div>
- <div class="parts">${parts.map((name) => `<button data-section="${name}" aria-pressed="${state.section === name}">${name}</button>`).join('')}</div>
- <div id="section">${section(t, state)}</div></main></div>`;
-}
-export function section(t: Entry, state: DirectoryState) {
-  const review = t.profile!.review;
-  const date =
-    review &&
-    new Intl.DateTimeFormat('en-US', {
-      month: 'short',
-      year: 'numeric',
-      day: 'numeric',
-      timeZone: 'UTC',
-    }).format(new Date(review.reviewedAt));
-  const by = review
-    ? `<h2>${review.handsOn ? 'Hands-on review' : 'Desk review'}</h2><div class="author"><img src="${author}" width="36" height="36" alt=""><div><a href="${esc(curatorPerson.url)}" target="_blank" rel="noopener">${esc(curatorPerson.name)}</a><small>${date}</small></div></div><p>${esc(review.verdict)}</p>`
-    : '';
-  if (state.section === 'Q&A')
-    return `<h2>Questions about ${esc(t.name)}</h2>${t.profile!.faq.map((f, i) => `<details ${i === 0 ? 'open' : ''}><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`).join('')}`;
-  if (review && state.section === 'Review')
-    return `${by}<div class="tradeoffs">${(['pickWhen', 'skipWhen'] as const).map((key, i) => `<section><h3>${i ? 'Skip it when' : 'Choose it when'}</h3><ul>${review[key].map((r) => `<li>${esc(r)}</li>`).join('')}</ul></section>`).join('')}</div><h2>Assessment</h2>${review.ratings.map((r) => `<details><summary>${esc(r.dimension)} · ${r.level}</summary><p>${esc(r.note)}</p></details>`).join('')}`;
-  const factsGrid = (start: number, end?: number) =>
-    Object.entries(facts(t))
-      .slice(start, end)
-      .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
-      .join('');
-  return `<dl>${factsGrid(0, 3)}</dl>${by || `<h2>How it works</h2><p>${esc(t.profile!.longDescription)}</p>`}
- ${review ? `<button class="deep" data-section="Review">See tradeoffs and ratings ${icon('next')}</button>` : ''}
- <h2>Technical details</h2><dl class="specs">${factsGrid(3)}</dl>`;
-}
-
-export function railItems(t: Entry, rows: Entry[], count: number) {
-  const items = rows
-    .slice(0, count)
-    .map((x) =>
-      toolLink(
-        x,
-        logo(x) +
-          `<span>${esc(x.name)}<small>${x.reviewKind || esc(x.category)}</small></span>`,
-        x === t ? 'selected' : '',
-      ),
-    );
-  if (count < rows.length)
-    items.push('<button data-act="railMore">Load more</button>');
-  return items.join('');
+  return rows.map((t, index) => card(t, state, index)).join('');
 }

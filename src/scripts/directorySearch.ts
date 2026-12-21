@@ -144,7 +144,7 @@ export function initSearch(
     )
       (local.hidden ? getAiSearchInput() : query)?.focus();
   });
-  const palette = root.querySelector<HTMLElement>('[data-palette]');
+  const palette = root.querySelector<HTMLDialogElement>('[data-palette]');
   const paletteInput = root.querySelector<HTMLInputElement>(
     '[data-palette-search]',
   );
@@ -152,6 +152,8 @@ export function initSearch(
     '[data-palette-results]',
   );
   let paletteOpener: HTMLElement | null = null;
+  let paletteScrollY = 0;
+  let restorePaletteScroll = true;
   const paletteCategories = [...new Set(tools.map((tool) => tool.category))];
   const paletteFilters = (['license', 'deployment', 'status'] as const).flatMap(
     (key) =>
@@ -162,21 +164,21 @@ export function initSearch(
       })),
   );
   const openPalette = () => {
-    if (!palette || !palette.hidden || root.querySelector('dialog[open]'))
-      return;
+    if (!palette || palette.open || root.querySelector('dialog[open]')) return;
     paletteOpener =
       document.activeElement === aiSearch
         ? getAiSearchInput()
         : (document.activeElement as HTMLElement);
+    paletteScrollY = window.scrollY;
+    restorePaletteScroll = true;
     if (paletteInput) paletteInput.value = '';
-    palette.hidden = false;
+    palette.showModal();
     paletteInput?.focus();
     renderPalette('');
   };
-  const closePalette = () => {
-    if (palette) palette.hidden = true;
-    if (paletteOpener) paletteOpener.focus({ preventScroll: true });
-    else getAiSearchInput()?.focus({ preventScroll: true });
+  const closePalette = (restoreScroll = true) => {
+    restorePaletteScroll = restoreScroll;
+    if (palette?.open) palette.close();
   };
   let paletteIndex = 0;
   const renderPalette = (query: string) => {
@@ -211,10 +213,10 @@ export function initSearch(
             `#facets [data-key="${entry.key}"][value="${CSS.escape(entry.filter)}"]`,
           );
           if (input) {
+            closePalette(false);
             input.checked = true;
             updateFilters();
-          }
-          closePalette();
+          } else closePalette();
         });
       paletteResults.append(item);
     });
@@ -236,7 +238,7 @@ export function initSearch(
   );
   root
     .querySelector('[data-palette-close]')
-    ?.addEventListener('click', closePalette);
+    ?.addEventListener('click', () => closePalette());
   palette?.addEventListener('click', (event) => {
     if (event.target === palette) closePalette();
   });
@@ -262,27 +264,44 @@ export function initSearch(
       movePalette(event.key === 'ArrowDown' ? 1 : -1);
     }
   });
-  palette?.addEventListener('keydown', (event) => {
-    if (event.key !== 'Tab') return;
-    const focusable = [
-      ...palette.querySelectorAll<HTMLElement>('button, input, a[href]'),
-    ];
-    const first = focusable[0];
-    const last = focusable.at(-1);
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last?.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first?.focus();
-    }
+  palette?.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closePalette();
+  });
+  palette?.addEventListener('close', () => {
+    if (paletteOpener) paletteOpener.focus({ preventScroll: true });
+    else getAiSearchInput()?.focus({ preventScroll: true });
+    if (!restorePaletteScroll) return;
+    const scrollY = paletteScrollY;
+    const restore = () =>
+      window.setTimeout(
+        () =>
+          requestAnimationFrame(() =>
+            window.scrollTo({ top: scrollY, behavior: 'instant' }),
+          ),
+        0,
+      );
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      let timeout = 0;
+      const onTransitionEnd = (event: TransitionEvent) => {
+        if (event.target !== palette || event.propertyName !== 'opacity')
+          return;
+        window.clearTimeout(timeout);
+        palette.removeEventListener('transitionend', onTransitionEnd);
+        restore();
+      };
+      palette?.addEventListener('transitionend', onTransitionEnd);
+      timeout = window.setTimeout(() => {
+        palette?.removeEventListener('transitionend', onTransitionEnd);
+        restore();
+      }, 260);
+    } else restore();
   });
   document.addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       openPalette();
     }
-    if (event.key === 'Escape' && palette && !palette.hidden) closePalette();
   });
   return toggleSearch;
 }

@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import { ecosystemFooterLinks, llmsTxtHref } from '../lib/organization';
+import { curatorPerson } from '../lib/methodology';
 import { siteUrl } from '../lib/urls';
 
 import { icon } from '../lib/catalogView';
@@ -67,7 +68,13 @@ const sections = [
         ))}
       </div>
       <div class="footerBase">
-        <span>© {new Date().getFullYear()} QAInsights</span>
+        <span>
+          © <span data-year>{new Date().getFullYear()}</span> QAInsights ·
+          Built by{' '}
+          <a href={curatorPerson.url} target="_blank" rel="noopener">
+            {curatorPerson.name}
+          </a>
+        </span>
         <a
           href={siteUrl('sponsors')}
           data-analytics-event="sponsor_click"
@@ -132,9 +139,24 @@ const sections = [
           </a>
         )}
       </nav>
+      <div class="footerBase">
+        <span>
+          © <span data-year>{new Date().getFullYear()}</span> QAInsights ·
+          Built by{' '}
+          <a href={curatorPerson.url} target="_blank" rel="noopener">
+            {curatorPerson.name}
+          </a>
+        </span>
+      </div>
     </footer>
   )
 }
+
+<script is:inline>
+  document.querySelectorAll('[data-year]').forEach((element) => {
+    element.textContent = String(new Date().getFullYear());
+  });
+</script>
 
 <style>
   .site-footer {
@@ -163,5 +185,17 @@ const sections = [
   }
   .footer-links a:hover {
     color: var(--color-amber-400);
+  }
+  .site-footer .footerBase {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid
+      color-mix(in srgb, var(--color-teal-300) 18%, transparent);
+    color: var(--color-surface-300);
+    font-size: 13px;
+    text-align: center;
+  }
+  .site-footer .footerBase a {
+    color: var(--color-teal-300);
   }
 </style>
