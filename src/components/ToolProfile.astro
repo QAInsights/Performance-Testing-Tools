@@ -1,0 +1,676 @@
+---
+import type { Tool } from '../data/tools';
+import { datasetLastVerified, tools } from '../data/tools';
+import { getReview } from '../data/reviews';
+import { getEnrichment } from '../lib/enrichmentData';
+import { getGithubHealth } from '../lib/githubHealth';
+import { buildToolFaq } from '../lib/toolFaq';
+import { icon } from '../lib/catalogView';
+import { siteUrl } from '../lib/urls';
+import { toolMarks, languageMarks } from '../data/marks';
+import { curatorPerson } from '../lib/methodology';
+import {
+  alternativesForHub,
+  alternativesHubForTool,
+  comparisonsForTool,
+} from '../lib/comparisonContent';
+import { hubPeers } from '../lib/derivedComparisons';
+import {
+  architectureLine,
+  bestFor,
+  notBestFor,
+  toolAnswerBox,
+} from '../lib/toolEntity';
+import ToolRelatedLinks from './ToolRelatedLinks.astro';
+import ToolReview from './ToolReview.astro';
+
+interface Props {
+  tool: Tool;
+  initialTab: 'overview' | 'review';
+}
+
+const { tool, initialTab } = Astro.props as Props;
+const review = getReview(tool.slug);
+const activeTab = initialTab === 'review' && review ? 'review' : 'overview';
+const enrichment = getEnrichment(tool.slug, tool);
+const faqItems = buildToolFaq(tool, tools);
+const reviewSummary =
+  review?.verdict.match(/^.*?[.!?](?:\s|$)/)?.[0].trim() || review?.verdict;
+const normalized = (value: string) =>
+  value.trim().toLowerCase().replace(/\s+/g, ' ');
+const about = enrichment?.about || tool.longDescription;
+const detailAbout =
+  enrichment?.about &&
+  normalized(enrichment.about) !== normalized(tool.longDescription)
+    ? tool.longDescription
+    : '';
+const answerText =
+  about.trim().split(/\s+/).length <= 120
+    ? about
+    : toolAnswerBox(tool, enrichment);
+const maintainedBy =
+  enrichment?.authorOrCompany &&
+  normalized(enrichment.authorOrCompany) !== normalized(tool.vendor)
+    ? enrichment.authorOrCompany
+    : undefined;
+const latestRelease = enrichment?.latestRelease;
+const repoHealth = getGithubHealth(tool.slug);
+const comparisons = comparisonsForTool(tool.slug, tools);
+const alternativesHub = alternativesHubForTool(tool.slug, tools);
+const alternativesCount = alternativesHub
+  ? alternativesHub.tier === 'B'
+    ? hubPeers(tool, tools).length
+    : alternativesForHub(alternativesHub, tools).length
+  : 0;
+const categorySlug = tool.category.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
+const enrichmentDate = enrichment
+  ? new Date(enrichment.fetchedAt).toISOString().slice(0, 10)
+  : datasetLastVerified;
+const sourceHost = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+};
+const sourceList = [
+  ...(enrichment?.sources ?? []),
+  { url: tool.url, title: `${tool.vendor} official website` },
+  ...(tool.repoUrl ? [{ url: tool.repoUrl, title: 'Source repository' }] : []),
+];
+const sources = [
+  ...new Map(sourceList.map((source) => [source.url, source])).values(),
+];
+const mark = toolMarks[tool.slug];
+const nameParts = tool.name.split(/[\s.-]+/).filter(Boolean);
+const markFallback = (
+  nameParts.length > 1
+    ? `${nameParts[0][0]}${nameParts[1][0]}`
+    : tool.name.slice(0, 2)
+).toUpperCase();
+const profileTabs = [
+  { id: 'overview', label: 'Overview' },
+  ...(review ? [{ id: 'review', label: 'Review' }] : []),
+  { id: 'specs', label: 'Specs' },
+  { id: 'faq', label: 'Q&A' },
+  ...(comparisons.length || alternativesHub
+    ? [{ id: 'alternatives', label: 'Alternatives' }]
+    : []),
+];
+const availableTabs = profileTabs.map((tab) => tab.id);
+---
+
+<main
+  class="profile-shell"
+  data-tool-profile
+  data-profile-slug={tool.slug}
+  data-profile-name={tool.name}
+  data-profile-compare-url={siteUrl('compare')}
+  data-profile-initial-tab={activeTab}
+>
+  <nav class="profile-breadcrumbs" aria-label="Breadcrumb">
+    <a href={siteUrl()}>Tools</a>
+    <span aria-hidden="true">/</span>
+    <a href={siteUrl(`categories/${categorySlug}`)}>{tool.category}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{tool.name}</span>
+  </nav>
+
+  <header class="profile-identity">
+    <div class="profile-mark" aria-hidden="true">
+      {
+        mark ? (
+          <img src={siteUrl(`marks/${mark}`)} alt="" width="56" height="56" />
+        ) : (
+          <span>{markFallback}</span>
+        )
+      }
+    </div>
+    <div class="profile-heading">
+      <h1>{tool.name}</h1>
+      <p class="profile-vendor">{tool.vendor} · {tool.category}</p>
+      <ul class="profile-tags" aria-label="Tool details">
+        <li>{tool.status}</li>
+        <li>{tool.license}</li>
+        <li>{tool.pricingModel}</li>
+        <li>{tool.deployment}</li>
+        {
+          review && (
+            <li>Reviewed · {review.handsOn ? 'Hands-on' : 'Desk review'}</li>
+          )
+        }
+      </ul>
+      {
+        maintainedBy && (
+          <p class="profile-maintained">Maintained by {maintainedBy}</p>
+        )
+      }
+    </div>
+    <div class="profile-actions" role="group" aria-label="Tool actions">
+      <a
+        class="profile-action profile-action--primary"
+        href={tool.url}
+        target="_blank"
+        rel="noopener"
+        title={`Visit ${tool.name} website`}
+      >
+        Visit website <span aria-hidden="true">↗</span>
+      </a>
+      {
+        tool.repoUrl && (
+          <a
+            class="profile-action profile-action--repository"
+            href={tool.repoUrl}
+            target="_blank"
+            rel="noopener"
+            aria-label="Repository"
+            title="Repository"
+          >
+            <span class="profile-action-label">Repository</span>
+            <span
+              class="profile-action-icon profile-action-icon--external"
+              aria-hidden="true"
+            >
+              ↗
+            </span>
+            <span
+              class="profile-action-icon profile-action-icon--repository"
+              aria-hidden="true"
+            >
+              <Fragment set:html={icon('code', 17)} />
+            </span>
+          </a>
+        )
+      }
+      <button
+        class="profile-action profile-action--icon"
+        type="button"
+        hidden
+        data-profile-save
+        aria-label={`Save ${tool.name}`}
+        title={`Save ${tool.name}`}
+        aria-pressed="false"
+      >
+        <span
+          class="profile-save-icon profile-save-icon--default"
+          aria-hidden="true"><Fragment set:html={icon('save', 19)} /></span
+        >
+        <span
+          class="profile-save-icon profile-save-icon--saved"
+          aria-hidden="true"><Fragment set:html={icon('saved', 19)} /></span
+        >
+      </button>
+      <button
+        class="profile-action profile-action--icon"
+        type="button"
+        hidden
+        data-profile-compare
+        aria-label={`Add ${tool.name} to compare`}
+        title={`Add ${tool.name} to compare`}
+        aria-pressed="false"
+      >
+        <Fragment set:html={icon('compare', 17)} />
+      </button>
+    </div>
+    <a
+      class="profile-compare-link"
+      href={siteUrl('compare')}
+      hidden
+      data-profile-compare-link
+      title="Compare selected tools">Compare 2</a
+    >
+  </header>
+
+  {
+    tool.status !== 'Active' && (
+      <aside class="profile-status" aria-label="Product status">
+        <strong>{tool.status}</strong>
+        <span>
+          {tool.successor
+            ? `Successor: ${tool.successor}`
+            : 'Current product status requires verification.'}
+        </span>
+      </aside>
+    )
+  }
+
+  <div class="profile-layout">
+    <div class="profile-main">
+      <section class="answer-box profile-answer" id="verdict">
+        <h2>Answer</h2>
+        <p>{answerText}</p>
+      </section>
+
+      <div
+        class="profile-tabs"
+        data-profile-tablist
+        role="tablist"
+        aria-label={`${tool.name} information`}
+      >
+        {
+          profileTabs.map((tab) => (
+            <button
+              class="profile-tab"
+              type="button"
+              role="tab"
+              id={`tab-${tab.id}`}
+              data-profile-tab={tab.id}
+              aria-selected={activeTab === tab.id ? 'true' : 'false'}
+              tabindex={activeTab === tab.id ? 0 : -1}
+            >
+              {tab.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="profile-panels">
+        <section
+          class="profile-panel"
+          id="panel-overview"
+          role="tabpanel"
+          aria-labelledby="tab-overview"
+          data-profile-panel="overview"
+        >
+          <div class="profile-panel-content">
+            <section class="profile-section detail-copy">
+              <h2>What it is</h2>
+              <p class="lead">{detailAbout || tool.longDescription}</p>
+              {
+                enrichment?.features && enrichment.features.length > 0 && (
+                  <div class="profile-feature-block">
+                    <h3>Features</h3>
+                    <ul>
+                      {enrichment.features.map((feature) => (
+                        <li>{feature}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )
+              }
+              {
+                enrichment?.aiFeatures && enrichment.aiFeatures.length > 0 && (
+                  <div class="profile-feature-block">
+                    <h3>AI features</h3>
+                    <ul>
+                      {enrichment.aiFeatures.map((feature) => (
+                        <li>{feature}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )
+              }
+            </section>
+
+            <section
+              class="profile-fit-grid"
+              id={initialTab === 'overview' ? 'pros-cons' : 'best-for'}
+            >
+              <div class="profile-section">
+                <h2>Best for</h2>
+                <ul>
+                  {bestFor(tool).map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+              <div class="profile-section">
+                <h2>Not the best fit when</h2>
+                <ul>
+                  {notBestFor(tool).map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+            </section>
+
+            <section class="profile-section" id="architecture">
+              <h2>Architecture and concurrency</h2>
+              <p>{architectureLine(tool)}</p>
+            </section>
+
+            {
+              review && (
+                <section class="profile-review-teaser">
+                  <div>
+                    <h2>{tool.name} review</h2>
+                    <p>{reviewSummary}</p>
+                    <p class="profile-review-date">
+                      {review.reviewedAt} ·{' '}
+                      {review.handsOn ? 'Hands-on' : 'Desk review'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="profile-action profile-action--primary"
+                    data-profile-open-tab="review"
+                  >
+                    Read the review
+                  </button>
+                </section>
+              )
+            }
+          </div>
+        </section>
+
+        {
+          review && (
+            <section
+              class="profile-panel"
+              id="panel-review"
+              role="tabpanel"
+              aria-labelledby="tab-review"
+              data-profile-panel="review"
+            >
+              <div class="profile-panel-content">
+                <ToolReview
+                  tool={tool}
+                  review={review}
+                  prosConsId={
+                    initialTab === 'review' ? 'pros-cons' : 'review-pros-cons'
+                  }
+                />
+              </div>
+            </section>
+          )
+        }
+
+        <section
+          class="profile-panel"
+          id="panel-specs"
+          role="tabpanel"
+          aria-labelledby="tab-specs"
+          data-profile-panel="specs"
+        >
+          <div class="profile-panel-content">
+            <section class="profile-section">
+              <h2>Specifications</h2>
+              <dl class="profile-spec-facts">
+                <div><dt>License</dt><dd>{tool.license}</dd></div>
+                <div>
+                  <dt>Pricing model</dt><dd>{tool.pricingModel}</dd>
+                </div>
+                <div><dt>Deployment</dt><dd>{tool.deployment}</dd></div>
+                <div>
+                  <dt>First release</dt>
+                  <dd>{tool.firstReleased ?? 'Not verified'}</dd>
+                </div>
+                <div><dt>Status</dt><dd>{tool.status}</dd></div>
+              </dl>
+            </section>
+
+            <section class="profile-section">
+              <h2>Languages, protocols and platforms</h2>
+              <dl class="profile-spec-facts profile-spec-facts--list">
+                <div>
+                  <dt>Languages</dt>
+                  <dd class="profile-language-list">
+                    {
+                      tool.scriptingLanguages.length > 0 ? (
+                        tool.scriptingLanguages.map((language) => (
+                          <span class="profile-language">
+                            {languageMarks[language] && (
+                              <img
+                                src={siteUrl(
+                                  `marks/${languageMarks[language]}`,
+                                )}
+                                alt=""
+                                width="24"
+                                height="24"
+                              />
+                            )}
+                            {language}
+                          </span>
+                        ))
+                      ) : (
+                        <span>Not recorded</span>
+                      )
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>Protocols</dt>
+                  <dd class="profile-chip-list">
+                    {
+                      tool.protocols.length
+                        ? tool.protocols.map((item) => (
+                            <span class="profile-chip">{item}</span>
+                          ))
+                        : 'Not recorded'
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>Operating systems</dt>
+                  <dd class="profile-chip-list">
+                    {
+                      tool.osSupport.length
+                        ? tool.osSupport.map((item) => (
+                            <span class="profile-chip">{item}</span>
+                          ))
+                        : 'Not recorded'
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>Tags</dt>
+                  <dd class="profile-chip-list">
+                    {
+                      tool.tags.length
+                        ? tool.tags.map((item) => (
+                            <span class="profile-chip">{item}</span>
+                          ))
+                        : 'Not recorded'
+                    }
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
+            {
+              repoHealth && (
+                <section class="profile-section">
+                  <h2>Repository health</h2>
+                  <p>
+                    {repoHealth.stars.toLocaleString()} stars · last push{' '}
+                    {repoHealth.lastPushedAt.slice(0, 10)}
+                    {repoHealth.archived ? ' · Archived repository' : ''}
+                  </p>
+                </section>
+              )
+            }
+
+            {
+              latestRelease &&
+                (latestRelease.version ||
+                  latestRelease.date ||
+                  latestRelease.notes) && (
+                  <section class="profile-section">
+                    <h2>Latest release</h2>
+                    <p>
+                      {[latestRelease.version, latestRelease.date]
+                        .filter(Boolean)
+                        .join(' · ') || 'Not recorded'}
+                    </p>
+                    {latestRelease.notes && <p>{latestRelease.notes}</p>}
+                  </section>
+                )
+            }
+
+            {
+              enrichment?.pricing && (
+                <section class="profile-section">
+                  <h2>Pricing detail</h2>
+                  <p>{enrichment.pricing}</p>
+                </section>
+              )
+            }
+
+            <section class="profile-section profile-sources">
+              <div class="profile-section-heading">
+                <h2>Sources</h2>
+                <p>Last verified {enrichmentDate}</p>
+              </div>
+              <ul>
+                {
+                  sources.map((source) => (
+                    <li>
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="nofollow noopener"
+                      >
+                        <strong>{sourceHost(source.url)}</strong>
+                        <span>{source.title}</span>
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+              <p class="profile-curator">
+                Curated by{' '}
+                <a href={siteUrl('about#methodology')}>{curatorPerson.name}</a>
+              </p>
+            </section>
+          </div>
+        </section>
+
+        <section
+          class="profile-panel"
+          id="panel-faq"
+          role="tabpanel"
+          aria-labelledby="tab-faq"
+          data-profile-panel="faq"
+        >
+          <div class="profile-panel-content">
+            <section class="profile-section profile-faq">
+              <h2>Frequently asked questions</h2>
+              <div class="profile-faq-list">
+                {
+                  faqItems.map((item, index) => (
+                    <details open={index < 2}>
+                      <summary>{item.question}</summary>
+                      <p>{item.answer}</p>
+                    </details>
+                  ))
+                }
+              </div>
+            </section>
+          </div>
+        </section>
+
+        {
+          (comparisons.length > 0 || alternativesHub) && (
+            <section
+              class="profile-panel"
+              id="panel-alternatives"
+              role="tabpanel"
+              aria-labelledby="tab-alternatives"
+              data-profile-panel="alternatives"
+            >
+              <div class="profile-panel-content">
+                <section class="profile-section">
+                  <h2>Alternatives and comparisons</h2>
+                  {alternativesHub && (
+                    <a
+                      class="profile-related-tile profile-hub-tile"
+                      href={siteUrl(`alternatives/${tool.slug}`)}
+                    >
+                      <span>{alternativesHub.headline}</span>
+                      <small>{alternativesCount} alternatives compared</small>
+                    </a>
+                  )}
+                  {comparisons.length > 0 && (
+                    <div class="profile-related-section">
+                      <h3>Head-to-head comparisons</h3>
+                      <div class="profile-related-grid">
+                        {comparisons.map((comparison) => (
+                          <a
+                            class="profile-related-tile"
+                            href={siteUrl(`vs/${comparison.pairPath}`)}
+                          >
+                            <span>
+                              {comparison.leftLabel} vs {comparison.rightLabel}
+                            </span>
+                            <small>Head-to-head comparison</small>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <ToolRelatedLinks tool={tool} catalog={tools} />
+                </section>
+              </div>
+            </section>
+          )
+        }
+      </div>
+    </div>
+
+    <aside class="profile-sidebar" aria-labelledby="profile-glance-heading">
+      <section class="profile-glance">
+        <h2 id="profile-glance-heading">At a glance</h2>
+        <dl>
+          <div><dt>License</dt><dd>{tool.license}</dd></div>
+          <div><dt>Pricing</dt><dd>{tool.pricingModel}</dd></div>
+          <div><dt>Deployment</dt><dd>{tool.deployment}</dd></div>
+          <div><dt>Status</dt><dd>{tool.status}</dd></div>
+          <div>
+            <dt>First release</dt>
+            <dd>{tool.firstReleased ?? 'Not verified'}</dd>
+          </div>
+        </dl>
+        <div class="profile-glance-links">
+          {
+            tool.resources?.map((resource) => (
+              <a href={resource.url} target="_blank" rel="noopener">
+                {resource.label} <span aria-hidden="true">↗</span>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <p class="profile-status-message sr" data-profile-status aria-live="polite">
+  </p>
+</main>
+
+<script define:vars={{ initialTab: activeTab, availableTabs }}>
+  const requestedProfileTab = location.hash.slice(1);
+  const legacyProfileTabs = {
+    verdict: 'overview',
+    'pros-cons': initialTab === 'review' ? 'review' : 'overview',
+    'full-verdict': 'review',
+    scorecard: 'review',
+    'who-its-for': 'review',
+    'getting-started': 'review',
+    'review-faq': 'review',
+  };
+  const requestedOrLegacyTab =
+    legacyProfileTabs[requestedProfileTab] ?? requestedProfileTab;
+  const activeProfileTab = availableTabs.includes(requestedOrLegacyTab)
+    ? requestedOrLegacyTab
+    : initialTab;
+  const profileRoot = document.querySelector('[data-tool-profile]');
+  if (profileRoot) {
+    document.documentElement.dataset.profileActive = activeProfileTab;
+    profileRoot.querySelectorAll('[data-profile-tab]').forEach((tab) => {
+      const selected = tab.dataset.profileTab === activeProfileTab;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.setAttribute('tabindex', selected ? '0' : '-1');
+    });
+    profileRoot.querySelectorAll('[data-profile-panel]').forEach((panel) => {
+      const selected = panel.dataset.profilePanel === activeProfileTab;
+      panel.toggleAttribute('hidden', !selected);
+      if (selected) panel.setAttribute('tabindex', '0');
+      else panel.removeAttribute('tabindex');
+    });
+    if (location.hash !== `#${activeProfileTab}`) {
+      history.replaceState(
+        history.state,
+        '',
+        `${location.pathname}${location.search}#${activeProfileTab}`,
+      );
+    }
+  }
+</script>
+
+<script src="../scripts/toolProfile.ts"></script>

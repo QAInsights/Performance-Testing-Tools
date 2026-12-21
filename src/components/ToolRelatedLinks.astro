@@ -31,21 +31,21 @@ const protocols = protocolChips(tool);
 const ecosystem = ecosystemLinksForTool(tool);
 ---
 
-<div class="related-sidebar">
+<div class="profile-related-links">
   {
     (compares.length > 0 || alternativesHref) && (
-      <section class="related-block">
-        <p class="eyebrow">COMPARE WITH</p>
-        <div class="similar-list">
+      <section class="profile-related-block">
+        <h3>Compare with</h3>
+        <div class="profile-related-grid">
           {alternativesHref && (
-            <a class="similar-item panel focus-ring" href={alternativesHref}>
+            <a class="profile-related-tile" href={alternativesHref}>
               <span>{alternativesLabel || 'Alternatives hub'}</span>
               <small>{alternativesCount ?? 0} alternatives compared</small>
             </a>
           )}
           {compares.map((item) => (
             <a
-              class="similar-item panel focus-ring"
+              class="profile-related-tile"
               href={item.href}
               rel={item.staticPage ? undefined : 'nofollow'}
             >
@@ -61,11 +61,11 @@ const ecosystem = ecosystemLinksForTool(tool);
   }
   {
     similar.length > 0 && (
-      <section class="related-block">
-        <p class="eyebrow">SIMILAR TOOLS</p>
-        <div class="similar-list">
+      <section class="profile-related-block">
+        <h3>Similar tools</h3>
+        <div class="profile-related-grid">
           {similar.map((item) => (
-            <a class="similar-item panel focus-ring" href={item.href}>
+            <a class="profile-related-tile" href={item.href}>
               <span>{item.name}</span>
               <small>{item.vendor}</small>
               <small class="similar-reasons">{item.reasons.join(' · ')}</small>
@@ -77,12 +77,12 @@ const ecosystem = ecosystemLinksForTool(tool);
   }
   {
     (languages.length > 0 || protocols.length > 0) && (
-      <section class="related-block">
-        <p class="eyebrow">FILTER DIRECTORY</p>
-        <div class="chip-row">
+      <section class="profile-related-block">
+        <h3>Browse by language or protocol</h3>
+        <div class="profile-related-chip-list">
           {languages.map((chip) => (
             <a
-              class="filter-chip focus-ring"
+              class="profile-chip-link"
               href={chip.href}
               rel={chip.href.includes('?') ? 'nofollow' : undefined}
             >
@@ -91,7 +91,7 @@ const ecosystem = ecosystemLinksForTool(tool);
           ))}
           {protocols.map((chip) => (
             <a
-              class="filter-chip focus-ring"
+              class="profile-chip-link"
               href={chip.href}
               rel={chip.href.includes('?') ? 'nofollow' : undefined}
             >
@@ -104,12 +104,12 @@ const ecosystem = ecosystemLinksForTool(tool);
   }
   {
     ecosystem.length > 0 && (
-      <section class="related-block">
-        <p class="eyebrow">ECOSYSTEM</p>
-        <div class="similar-list">
+      <section class="profile-related-block">
+        <h3>Ecosystem</h3>
+        <div class="profile-related-grid">
           {ecosystem.map((link) => (
             <a
-              class="similar-item panel focus-ring"
+              class="profile-related-tile"
               href={link.href}
               target="_blank"
               rel="noreferrer"
@@ -123,56 +123,3 @@ const ecosystem = ecosystemLinksForTool(tool);
     )
   }
 </div>
-
-<style>
-  .related-sidebar {
-    position: sticky;
-    top: 24px;
-    display: grid;
-    gap: 28px;
-  }
-  .related-block .eyebrow {
-    margin-bottom: 14px;
-  }
-  .similar-list {
-    display: grid;
-    gap: 10px;
-  }
-  .similar-item {
-    display: block;
-    padding: 12px;
-    color: var(--color-surface-100);
-    text-decoration: none;
-  }
-  .similar-item small {
-    display: block;
-    color: var(--color-surface-300);
-    font: 12px var(--font-mono);
-    margin-top: 4px;
-  }
-  .similar-item:hover {
-    border-color: var(--color-amber-400);
-  }
-  .chip-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .filter-chip {
-    border: 1px solid var(--color-teal-700);
-    border-radius: 2px;
-    color: var(--color-teal-300);
-    font: 12px var(--font-mono);
-    padding: 6px 8px;
-    text-decoration: none;
-  }
-  .filter-chip:hover {
-    border-color: var(--color-amber-400);
-    color: var(--color-amber-400);
-  }
-  @media (max-width: 700px) {
-    .related-sidebar {
-      position: static;
-    }
-  }
-</style>
