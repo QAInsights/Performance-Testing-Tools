@@ -382,7 +382,7 @@ function modal(title: string, html: string, cls = '') {
 function showChoices(limit = batchSize) {
   const query = $<HTMLInputElement>('#lookup').value.trim().toLowerCase();
   const selected = state.picked.map(find);
-  const choices = [...new Set([...selected, ...results(), ...tools])].filter(
+  const choices = [...new Set([...selected, ...results(), ...catalog])].filter(
     (t) => t.name.toLowerCase().includes(query),
   );
   $('.choices').innerHTML =

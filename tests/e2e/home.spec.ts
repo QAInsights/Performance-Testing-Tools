@@ -115,6 +115,10 @@ test('keeps comparison picks across categories', async ({ page }) => {
   await page.locator('[data-compare]').first().check();
   await page.locator('[data-open-compare]').click();
   await expect(page.locator('#sheet thead')).toContainText('Apache JMeter');
+  await page.locator('#sheet [data-add="apache-jmeter"]').click();
+  await page.locator('#lookup').fill('Apache JMeter');
+  await page.locator('#sheet [data-add="apache-jmeter"]').click();
+  await expect(page.locator('#sheet thead')).toContainText('Apache JMeter');
   await page.goto(sitePath());
   await expect(page.locator('[data-compare-chips] button')).toHaveCount(2);
 });
