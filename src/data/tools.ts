@@ -1609,6 +1609,33 @@ export const tools: Tool[] = [
     tags: ['jmeter', 'reporting', 'analysis', 'beta'],
   }),
   makeTool({
+    slug: 'perfstation',
+    name: 'PerfStation',
+    vendor: 'nullgrain',
+    url: 'https://perfstation.com/',
+    resources: [
+      { label: 'Documentation', url: 'https://perfstation.com/docs' },
+      {
+        label: 'Integrations for JMeter and Locust',
+        url: 'https://github.com/nullgrain/perfstation-scripts',
+      },
+    ],
+    description:
+      'Self-hosted analysis of JMeter, k6 and Locust results, built to catch performance regressions even when tests pass.',
+    longDescription:
+      'PerfStation analyses load test results rather than generating load, and it is built to catch performance regressions even when tests pass. It imports CSV JTL files from JMeter and Locust, k6 JSON output through its CLI, or samples streamed to it during a run. Detectors look for latency spikes, synchronized slowdowns, gradual degradation and more, and runs can be compared with each other or checked against a baseline. The history of runs stays in one place. Further views show how performance changes with load and whether recent runs meet SLA targets, and the CLI returns JSON for CI pipelines and AI assistants. It runs in Docker on your own infrastructure. The product is proprietary and in public beta. The Free edition includes reporting and run comparison for all scenarios and the full analysis for one scenario; the Pro edition covers every scenario.',
+    category: 'Results Analysis',
+    license: 'Freemium',
+    pricingModel: 'Free edition; Pro prices are not published yet.',
+    deployment: 'Self-hosted',
+    scriptingLanguages: ['None'],
+    protocols: ['None'],
+    osSupport: ['Windows', 'macOS', 'Linux'],
+    firstReleased: 2026,
+    status: 'Active',
+    tags: ['jmeter', 'k6', 'locust', 'reporting', 'analysis', 'beta'],
+  }),
+  makeTool({
     slug: 'perfgenie',
     name: 'perfGenie',
     vendor: 'Salesforce',
