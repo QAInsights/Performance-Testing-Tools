@@ -1678,14 +1678,8 @@
 }
 :where(.perf) .languages img {
   display: block;
-  width: 20px;
-  height: 20px;
+  height: 22px;
   object-fit: contain;
-}
-:where(.perf) .languages img[alt='Go'],
-:where(.perf) .languages img[alt='Groovy'],
-:where(.perf) .languages img[alt='PHP'] {
-  width: 28px;
 }
 :where(.perf) .languages span {
   display: inline-flex;

@@ -1,4 +1,5 @@
 Product and language marks identify their respective owners. SVG copies include Devicon (MIT) and Simple Icons (CC0). OpenText uses the square emblem from the 2025 wordmark.
+Language SVG viewBoxes are adjusted for small sizes. The public-domain C artwork is from Wikimedia Commons.
 
 americanexpress.svg  https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/americanexpress.svg
 anteon.png  https://avatars.githubusercontent.com/getanteon?s=120
@@ -65,7 +66,7 @@ lang-java.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/j
 lang-groovy.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/groovy/groovy-original.svg
 lang-javascript.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/javascript/javascript-original.svg
 lang-typescript.svg  https://raw.githubusercontent.com/microsoft/TypeScript-Website/v2/packages/typescriptlang-org/static/branding/ts-logo-128.svg
-lang-c.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/c/c-original.svg
+lang-c.svg  https://upload.wikimedia.org/wikipedia/commons/1/18/C_Programming_Language.svg
 lang-csharp.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/csharp/csharp-original.svg
 lang-cplusplus.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/cplusplus/cplusplus-original.svg
 lang-go.svg  https://go.dev/images/go-logo-blue.svg
