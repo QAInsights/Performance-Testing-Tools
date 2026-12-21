@@ -1,6 +1,5 @@
 ---
 import ConsoleLayout from '../layouts/ConsoleLayout.astro';
-import Footer from '../components/Footer.astro';
 import { tools } from '../data/tools';
 import { getGithubHealth, githubHealthGeneratedAt } from '../lib/githubHealth';
 import { absoluteUrl, siteUrl } from '../lib/urls';
@@ -117,7 +116,6 @@ const healthRows = tools
       DATASET GENERATED · {githubHealthGeneratedAt} ·
       <span>run npm run health to refresh</span>
     </p>
-    <Footer />
   </main>
 </ConsoleLayout>
 

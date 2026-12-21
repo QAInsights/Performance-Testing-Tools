@@ -1,6 +1,5 @@
 ---
 import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
-import Footer from '../../components/Footer.astro';
 import { datasetLastVerified, tools } from '../../data/tools';
 import { curatorPerson } from '../../lib/methodology';
 import { breadcrumbs, datasetSchema } from '../../lib/seo';
@@ -240,7 +239,6 @@ const findings = [
       </p>
       <a class="button button--amber" href={siteUrl()}>Open directory</a>
     </section>
-    <Footer />
   </main>
 </ConsoleLayout>
 

@@ -1,6 +1,5 @@
 ---
 import ConsoleLayout from '../layouts/ConsoleLayout.astro';
-import Footer from '../components/Footer.astro';
 import { datasetLastVerified, tools } from '../data/tools';
 import { siteOrigin } from '../config/site';
 import { absoluteUrl, siteUrl } from '../lib/urls';
@@ -221,7 +220,6 @@ with urllib.request.urlopen(req) as r:
         data-sandbox-output><code>{`// Response JSON will appear here\n// Canonical API root: ${absoluteUrl('api/v1/tools')}`}</code></pre>
     </section>
   </main>
-  <Footer />
 </ConsoleLayout>
 
 <script>

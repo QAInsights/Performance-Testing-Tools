@@ -3,7 +3,6 @@ import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
 import LoadProfile from '../../components/LoadProfile.astro';
 import ToolBadges from '../../components/ToolBadges.astro';
 import VerifiedBadge from '../../components/VerifiedBadge.astro';
-import Footer from '../../components/Footer.astro';
 import ToolRelatedLinks from '../../components/ToolRelatedLinks.astro';
 import { datasetLastVerified, tools } from '../../data/tools';
 import { getReview } from '../../data/reviews';
@@ -466,7 +465,6 @@ const reviewSummary =
         }
       </div>
     </section>
-    <Footer markdownHref={siteUrl(`tools/${tool.slug}.md`)} />
   </main>
 </ConsoleLayout>
 

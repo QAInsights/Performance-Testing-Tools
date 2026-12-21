@@ -1,6 +1,7 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 @import 'tailwindcss';
+@import './tokens.css';
 
 @theme {
   --color-teal-950: #003b3a;
@@ -23,10 +24,10 @@
 }
 
 :root {
-  color-scheme: dark;
-  font-family: var(--font-sans);
-  background: var(--color-surface-950);
-  color: var(--color-surface-100);
+  color-scheme: light;
+  font-family: var(--perf-sans);
+  background: var(--perf-paper);
+  color: var(--perf-ink);
 }
 
 * {
@@ -47,6 +48,9 @@
     animation-duration: 180ms;
     animation-timing-function: ease;
   }
+  .perf .site-header {
+    view-transition-name: site-header;
+  }
 }
 body {
   margin: 0;
@@ -58,11 +62,11 @@ select {
   font: inherit;
 }
 select {
-  color-scheme: dark;
+  color-scheme: light;
 }
 select option {
-  background-color: var(--color-surface-900);
-  color: var(--color-surface-100);
+  background-color: var(--perf-paper);
+  color: var(--perf-ink);
 }
 button,
 a,
@@ -71,7 +75,7 @@ select {
   outline-offset: 3px;
 }
 :focus-visible {
-  outline: 2px solid var(--color-amber-400);
+  outline: 2px solid var(--perf-focus);
 }
 
 /* Modern console checkboxes (native input, custom paint) */
@@ -239,13 +243,6 @@ input[type='checkbox'].signal-check:active,
   }
 }
 
-.console-grid {
-  background-color: var(--color-surface-950);
-  background-image:
-    linear-gradient(rgba(112, 211, 203, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(112, 211, 203, 0.055) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
 .rule {
   border-color: color-mix(in srgb, var(--color-teal-300) 20%, transparent);
 }

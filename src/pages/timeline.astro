@@ -1,7 +1,6 @@
 ---
 import ConsoleLayout from '../layouts/ConsoleLayout.astro';
 import CatalogAdditions from '../components/CatalogAdditions.astro';
-import Footer from '../components/Footer.astro';
 import { tools, type Tool } from '../data/tools';
 import { absoluteUrl, siteUrl } from '../lib/urls';
 import { timelineDescription, timelineTitle } from '../lib/pageMeta';
@@ -108,7 +107,6 @@ const decades = [...new Set(timelineEntries.map((entry) => entry.decade))];
         ))
       }
     </div>
-    <Footer />
   </main>
 </ConsoleLayout>
 

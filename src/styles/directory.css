@@ -358,7 +358,7 @@
   cursor: default;
 }
 /* Global navigation */
-:where(.perf) header {
+:where(.perf) .site-header {
   height: var(--perf-header);
   display: flex;
   align-items: center;
@@ -369,47 +369,44 @@
   top: 0;
   z-index: 8;
 }
-:where(.perf) header button,
-:where(.perf) header a {
+:where(.perf) .site-header button,
+:where(.perf) .site-header a {
   font-size: var(--perf-type-15);
   height: 100%;
   padding: 0 var(--perf-space-16);
   gap: var(--perf-space-8);
 }
-:where(.perf) header nav {
+:where(.perf) .site-header > nav {
   gap: var(--perf-space-8);
   height: 100%;
   color: var(--perf-shell-text);
 }
-:where(.perf) header [aria-current],
-:where(.perf) header [aria-pressed='true'] {
+:where(.perf) .site-header [aria-current],
+:where(.perf) .site-header [aria-pressed='true'] {
   box-shadow: inset 0 -3px var(--perf-action);
   color: var(--perf-paper);
 }
-:where(.perf) header :focus-visible {
+:where(.perf) .site-header :focus-visible {
   outline-color: var(--perf-action);
 }
-:where(.perf) header button:hover,
-:where(.perf) header a:hover {
+:where(.perf) .site-header button:hover,
+:where(.perf) .site-header a:hover {
   background: var(--perf-shell-hover);
   color: var(--perf-paper);
   text-decoration: none;
 }
-:where(.perf) header .brand {
+:where(.perf) .site-header .brand {
   letter-spacing: -1.15px;
   font-size: var(--perf-type-22);
   font-weight: 650;
   padding: 0 var(--perf-space-32) 0 0;
   height: 32px;
-  border-right: 1px solid #52565c;
+  border-right: 1px solid var(--perf-shell-hover);
   margin-right: var(--perf-space-16);
 }
 :where(.perf) .mark {
   width: 30px;
   height: auto;
-}
-.site-header {
-  view-transition-name: site-header;
 }
 :where(.perf) .utilities,
 :where(.perf) .controls,
@@ -443,7 +440,7 @@
 :where(.perf) .utilities :empty:is(b, span) {
   display: none;
 }
-:where(.perf) header .compare,
+:where(.perf) .site-header .compare,
 :where(.perf) .primary {
   height: var(--perf-target);
   background: var(--perf-action);
@@ -1308,16 +1305,16 @@
   }
 }
 @media (max-width: 1100px) {
-  :where(.perf) header {
+  :where(.perf) .site-header {
     padding: 0 var(--perf-space-20);
   }
-  :where(.perf) header nav {
+  :where(.perf) .site-header > nav {
     gap: 0;
   }
-  :where(.perf) header nav > * {
+  :where(.perf) .site-header > nav > * {
     padding: 0 10px;
   }
-  :where(.perf) header .brand {
+  :where(.perf) .site-header .brand {
     padding-right: 16px;
     margin-right: var(--perf-space-8);
   }
@@ -1327,15 +1324,15 @@
     --perf-header: 56px;
     --perf-gutter: 20px;
   }
-  :where(.perf) header nav,
+  :where(.perf) .site-header > nav,
   :where(.perf) #filters {
     display: none;
   }
-  :where(.perf) .menu,
+  :where(.perf) .site-header .menu,
   :where(.perf) .reveal {
     display: flex;
   }
-  :where(.perf) header .brand {
+  :where(.perf) .site-header .brand {
     border: 0;
   }
   :where(.perf) #catalog {
@@ -1349,16 +1346,16 @@
   .perf {
     --perf-gutter: 16px;
   }
-  :where(.perf) header {
+  :where(.perf) .site-header {
     padding: 0 var(--perf-gutter);
   }
-  :where(.perf) header .brand {
+  :where(.perf) .site-header .brand {
     font-size: 1.1875rem;
     gap: 6px;
     margin: 0;
     padding: 0;
   }
-  :where(.perf) .brand .mark {
+  :where(.perf) .site-header .brand .mark {
     width: 26px;
   }
   :where(.perf) .utilities {
@@ -1371,7 +1368,7 @@
   }
   :where(.perf) .saves span,
   :where(.perf) .saves b,
-  :where(.perf) header .compare svg {
+  :where(.perf) .site-header .compare svg {
     display: none;
   }
   :where(.perf) .utilities .compare {
@@ -1380,7 +1377,7 @@
     height: 38px;
     gap: 6px;
   }
-  :where(.perf) .menu {
+  :where(.perf) .site-header .menu {
     margin-right: -10px;
   }
   :where(.perf) #tray {
@@ -1394,10 +1391,10 @@
   }
 }
 @media (max-width: 370px) {
-  :where(.perf) header .brand {
+  :where(.perf) .site-header .brand {
     font-size: var(--perf-type-17);
   }
-  :where(.perf) .brand .mark {
+  :where(.perf) .site-header .brand .mark {
     width: 20px;
   }
   :where(.perf) .utilities button {
@@ -1627,7 +1624,7 @@
 :where(.perf) .footerGrid p {
   max-width: 30ch;
   margin: var(--perf-space-12) 0 var(--perf-space-16);
-  color: #b5bdc8;
+  color: var(--perf-shell-text);
   line-height: 1.6;
 }
 :where(.perf) .footerGrid nav {
@@ -1656,12 +1653,12 @@
   opacity: 1;
 }
 :where(.perf) .footerBase {
-  border-top: 1px solid #454a51;
+  border-top: 1px solid var(--perf-shell-hover);
   padding-top: var(--perf-space-16);
   display: flex;
   gap: var(--perf-space-32);
   align-items: center;
-  color: #c4cad0;
+  color: var(--perf-shell-text);
   flex-wrap: wrap;
 }
 :where(.perf) .footerBase button {
@@ -1674,13 +1671,13 @@
 .perf:has(#tray.visible) #footer {
   padding-bottom: 96px;
 }
-:where(.perf) header :focus-visible,
+:where(.perf) .site-header :focus-visible,
 :where(.perf) #footer :focus-visible,
 :where(.perf) #tray :focus-visible {
   outline-color: var(--perf-action);
 }
 :where(.perf) .primary:focus-visible,
-:where(.perf) header .compare:focus-visible {
+:where(.perf) .site-header .compare:focus-visible {
   outline-color: var(--perf-focus);
 }
 :where(.perf) .skip:focus {

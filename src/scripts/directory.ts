@@ -42,6 +42,7 @@ const mobile = matchMedia('(max-width:960px)');
 let filterDraft: Filter[] = [],
   delay: ReturnType<typeof setTimeout>;
 const params = new URLSearchParams(location.search);
+state.tab = params.get('tab') === 'Saved' ? 'Saved' : 'All tools';
 const directoryReturnKey = 'ptt-directory-return';
 type DirectoryReturn = {
   href: string;
@@ -107,6 +108,7 @@ function syncUrl() {
   update('search', state.query);
   update('sort', state.sort === 'default' ? '' : state.sort);
   update('rig', state.picked.join(','));
+  update('tab', state.tab === 'All tools' ? '' : state.tab);
   const query = params.toString();
   history.replaceState(
     history.state,

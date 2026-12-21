@@ -3,7 +3,6 @@ import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
 import ToolBadges from '../../components/ToolBadges.astro';
 import VerifiedBadge from '../../components/VerifiedBadge.astro';
 import ReviewSealLockup from '../../components/ReviewSealLockup.astro';
-import Footer from '../../components/Footer.astro';
 import { reviews } from '../../data/reviews';
 import { tools } from '../../data/tools';
 import { absoluteUrl, siteUrl } from '../../lib/urls';
@@ -545,8 +544,6 @@ const moreReviews = reviews
         </section>
       </aside>
     </div>
-
-    <Footer markdownHref={siteUrl(`reviews/${tool.slug}.md`)} />
   </main>
 </ConsoleLayout>
 

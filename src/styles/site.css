@@ -1,0 +1,91 @@
+.perf .site-header .resource-menu,
+.perf .site-header .mobile-menu {
+  position: relative;
+}
+
+.perf .site-header summary {
+  list-style: none;
+}
+
+.perf .site-header summary::-webkit-details-marker {
+  display: none;
+}
+
+.perf .site-header .resource-menu > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--perf-space-8);
+  height: 100%;
+  padding: 0 var(--perf-space-16);
+  color: inherit;
+  cursor: pointer;
+  font-size: var(--perf-type-15);
+}
+
+.perf .site-header .resource-links,
+.perf .site-header .mobile-menu-panel {
+  position: absolute;
+  z-index: 12;
+  top: 100%;
+  right: 0;
+  display: grid;
+  min-width: 15rem;
+  max-width: calc(100vw - 2 * var(--perf-gutter));
+  padding: var(--perf-space-8);
+  border: var(--perf-rule);
+  background: var(--perf-paper);
+  color: var(--perf-ink);
+}
+
+.perf .site-header .resource-links a,
+.perf .site-header .mobile-menu-panel > a,
+.perf .site-header .mobile-resources > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--perf-target);
+  padding: var(--perf-space-8) var(--perf-space-12);
+  color: var(--perf-ink);
+  font-size: var(--perf-type-14);
+  text-decoration: none;
+}
+
+.perf .site-header .resource-links a:hover,
+.perf .site-header .mobile-menu-panel > a:hover,
+.perf .site-header .mobile-resources > summary:hover {
+  background: var(--perf-tile-hover);
+}
+
+.perf .site-header .mobile-menu {
+  display: none;
+  height: 100%;
+}
+
+.perf .site-header .mobile-menu > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--perf-target);
+  height: 100%;
+  color: var(--perf-paper);
+  cursor: pointer;
+}
+
+.perf .site-header .mobile-menu-panel {
+  right: 0;
+  max-height: calc(100vh - var(--perf-header));
+  overflow: auto;
+}
+
+.perf .site-header .mobile-resources > summary {
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .perf .site-header .mobile-menu {
+    display: block;
+  }
+
+  .perf .site-header .mobile-menu > summary {
+    min-width: var(--perf-target);
+  }
+}

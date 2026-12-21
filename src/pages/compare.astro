@@ -1,6 +1,5 @@
 ---
 import ConsoleLayout from '../layouts/ConsoleLayout.astro';
-import Footer from '../components/Footer.astro';
 import { tools } from '../data/tools';
 import { siteUrl } from '../lib/urls';
 import { loadProfilePath } from '../lib/loadProfile';
@@ -90,7 +89,6 @@ const noIndexCompare = true;
         }
       </ul>
     </div>
-    <Footer />
   </main>
 </ConsoleLayout>
 <script define:vars={{ serializedTools }}>
@@ -98,11 +96,18 @@ const noIndexCompare = true;
   const actions = document.querySelector('[data-compare-actions]');
   const copyShare = document.querySelector('[data-copy-share]');
   const empty = document.querySelector('[data-compare-empty]');
-  const selected =
-    new URLSearchParams(location.search)
-      .get('tools')
-      ?.split(',')
-      .filter(Boolean) || [];
+  const params = new URLSearchParams(location.search);
+  const stored = (() => {
+    try {
+      const value = JSON.parse(sessionStorage.getItem('ptt-compare') || '[]');
+      return Array.isArray(value)
+        ? value.filter((slug) => typeof slug === 'string')
+        : [];
+    } catch {
+      return [];
+    }
+  })();
+  const selected = params.get('tools')?.split(',').filter(Boolean) ?? stored;
   const data = serializedTools
     .filter((tool) => selected.includes(tool.slug))
     .slice(0, 3);

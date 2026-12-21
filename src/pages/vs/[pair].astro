@@ -1,6 +1,5 @@
 ---
 import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
-import Footer from '../../components/Footer.astro';
 import { tools } from '../../data/tools';
 import {
   allComparisonSpecs,
@@ -145,6 +144,5 @@ const compareQuery = [left.slug, right.slug].sort().join(',');
         >{curatorPerson.name.toUpperCase()}</a
       >
     </p>
-    <Footer markdownHref={siteUrl(`vs/${spec.pairPath}.md`)} />
   </main>
 </ConsoleLayout>
