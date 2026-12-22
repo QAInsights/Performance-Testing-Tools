@@ -604,30 +604,6 @@ const actions: Record<string, () => void> = {
     window.scrollTo(0, 0);
     $('#content').focus({ preventScroll: true });
   },
-  menu() {
-    modal(
-      'Navigation',
-      '<div class="links">' +
-        $('header nav').innerHTML +
-        '<button data-act="toFooter">Skip to footer</button></div>',
-    );
-  },
-  resources() {
-    modal(
-      'Resources',
-      '<div class="links">' +
-        [
-          ['reviews/', 'Tool reviews'],
-          ['health/', 'Repository health'],
-          ['reports/state-of-performance-tools/', 'State of performance tools'],
-          ['about/', 'About'],
-          ['sponsors/', 'Sponsors'],
-        ]
-          .map(([url, name]) => external(base + url, name))
-          .join('') +
-        '<button data-act="toFooter">Skip to footer</button></div>',
-    );
-  },
   home() {
     navigate('All tools');
   },

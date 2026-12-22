@@ -26,7 +26,7 @@ const resourceLinks = [
   <a class="brand" href={siteUrl()}
     ><Logo class="mark" size={30} />perf.jmeter.ai</a
   >
-  <nav aria-label="Directory">
+  <nav aria-label="Primary">
     <a
       href={siteUrl()}
       aria-current={directory && !category ? 'page' : undefined}>Tools</a
@@ -40,24 +40,23 @@ const resourceLinks = [
     <a href={siteUrl('timeline')}
       >Timeline <Fragment set:html={icon('open', 15)} /></a
     >
-    {
-      directory ? (
-        <button data-act="resources">
-          Resources <Fragment set:html={icon('down', 15)} />
-        </button>
-      ) : (
-        <details class="resource-menu">
-          <summary>
-            Resources <Fragment set:html={icon('down', 15)} />
-          </summary>
-          <div class="resource-links">
-            {resourceLinks.map(({ label, href }) => (
-              <a href={href}>{label}</a>
-            ))}
-          </div>
-        </details>
-      )
-    }
+    <div class="resources">
+      <button
+        class="resources-trigger"
+        type="button"
+        aria-expanded="false"
+        aria-controls="resources-menu"
+        popovertarget="resources-menu"
+      >
+        Resources <Fragment set:html={icon('down', 15)} />
+      </button>
+      <div id="resources-menu" class="resources-menu" popover="auto">
+        {resourceLinks.map(({ label, href }) => <a href={href}>{label}</a>)}
+        <a class="nav-skip-footer" href="#footer" data-act="toFooter"
+          >Skip to footer</a
+        >
+      </div>
+    </div>
   </nav>
   <div class="utilities">
     {
@@ -95,35 +94,71 @@ const resourceLinks = [
         </a>
       )
     }
-    {
-      directory ? (
-        <button
-          class="menu"
-          data-act="menu"
-          aria-label="Navigation"
-          set:html={icon('menu', 21)}
-        />
-      ) : (
-        <details class="mobile-menu">
-          <summary class="menu" aria-label="Navigation">
-            <Fragment set:html={icon('menu', 21)} />
-          </summary>
-          <div class="mobile-menu-panel">
-            <a href={siteUrl()}>Tools</a>
-            <a href={siteUrl('wizard')}>Tool finder</a>
-            <a href={siteUrl('timeline')}>Timeline</a>
-            <details class="mobile-resources">
-              <summary>Resources</summary>
-              <div class="resource-links">
-                {resourceLinks.map(({ label, href }) => (
-                  <a href={href}>{label}</a>
-                ))}
-              </div>
-            </details>
-            <a href="#footer">Skip to footer</a>
-          </div>
-        </details>
-      )
-    }
+    <button
+      class="menu-toggle"
+      type="button"
+      {...{ commandfor: 'nav-drawer', command: 'show-modal' } as any}
+      aria-label="Navigation"
+      aria-expanded="false"
+      aria-controls="nav-drawer"
+    >
+      <Fragment set:html={icon('menu', 21)} />
+    </button>
   </div>
+  <dialog
+    id="nav-drawer"
+    class="nav-drawer"
+    aria-label="Navigation"
+    closedby="any"
+  >
+    <div class="nav-drawer-panel">
+      <div class="nav-drawer-header">
+        <h2>Navigation</h2>
+        <button
+          class="nav-drawer-close"
+          type="button"
+          {...{ commandfor: 'nav-drawer', command: 'close' } as any}
+          autofocus
+        >
+          <Fragment set:html={icon('close', 19)} /> Close
+        </button>
+      </div>
+      <nav aria-label="Mobile">
+        <a href={siteUrl()}>Tools</a>
+        <a href={siteUrl('wizard')}>Tool finder</a>
+        <a href={siteUrl('timeline')}>Timeline</a>
+        <div class="mobile-resources">
+          <button
+            class="mobile-resources-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="resources-menu"
+          >
+            Resources <Fragment set:html={icon('down', 15)} />
+          </button>
+          <noscript>
+            <style is:inline>
+              .perf .site-header .nav-drawer .mobile-resources-toggle {
+                display: none;
+              }
+            </style>
+            <div class="mobile-resources-static">
+              {
+                resourceLinks.map(({ label, href }) => (
+                  <a href={href}>{label}</a>
+                ))
+              }
+            </div>
+          </noscript>
+        </div>
+        <a class="nav-skip-footer" href="#footer" data-act="toFooter"
+          >Skip to footer</a
+        >
+      </nav>
+    </div>
+  </dialog>
 </header>
+
+<script>
+  import '../scripts/siteHeader';
+</script>
