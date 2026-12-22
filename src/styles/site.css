@@ -1704,6 +1704,8 @@
 }
 
 .perf .sponsor-answer {
+  inline-size: fit-content;
+  max-inline-size: 100%;
   padding: var(--perf-space-20);
   border: var(--perf-rule);
   background: var(--perf-panel);
@@ -1941,6 +1943,8 @@
 }
 
 .perf .guide-answer {
+  inline-size: fit-content;
+  max-inline-size: 100%;
   padding: var(--perf-space-20);
   border: var(--perf-rule);
   background: var(--perf-panel);

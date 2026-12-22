@@ -277,6 +277,54 @@ test('answer panels and the profile sidebar size to their content', async ({
   }
 });
 
+test('alternatives Answer box fits its paragraph width', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath('alternatives/grafana-k6/'));
+
+  const dimensions = await page
+    .locator('.guide-answer.alternatives-answer')
+    .evaluate((element) => {
+      const paragraph = element.querySelector('p:last-child')!;
+      const main = element.closest('main')!;
+      const boxRect = element.getBoundingClientRect();
+      const paragraphRect = paragraph.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      const padding =
+        Number.parseFloat(style.paddingInlineStart) +
+        Number.parseFloat(style.paddingInlineEnd);
+
+      return {
+        rightEdgeGap: Math.abs(boxRect.right - paragraphRect.right),
+        allowedGap: padding + 2,
+        width: boxRect.width,
+        mainWidth: main.getBoundingClientRect().width,
+      };
+    });
+
+  expect(dimensions.rightEdgeGap).toBeLessThanOrEqual(dimensions.allowedGap);
+  expect(dimensions.width).toBeLessThan(dimensions.mainWidth);
+});
+
+test('Review commands have no whitespace outside the code text', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath('tools/grafana-k6/'));
+  await page.getByRole('tab', { name: 'Review' }).click();
+
+  const pre = page.locator('[data-profile-panel="review"] .profile-commands');
+  const code = pre.locator('code');
+  await expect(pre).toBeVisible();
+
+  const [preText, codeText] = await Promise.all([
+    pre.textContent(),
+    code.textContent(),
+  ]);
+  expect(codeText?.startsWith('$ ')).toBe(true);
+  expect(codeText).toBe(codeText?.trimEnd());
+  expect(preText).toBe(codeText);
+});
+
 test('capture required 1440px content screenshots', async ({ page }) => {
   test.skip(process.env.SAVE_NAV_SCREENSHOTS !== '1');
   await page.setViewportSize({ width: 1440, height: 900 });

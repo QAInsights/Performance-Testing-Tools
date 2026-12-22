@@ -206,11 +206,9 @@ const moreReviews = reviews
           <h2>Getting started</h2>
           <span class="profile-tag">Minutes to first script</span>
         </div>
-        {gettingStartedCommands && (
-          <pre class="profile-commands">
-            <code>{gettingStartedCommands}</code>
-          </pre>
-        )}
+        {gettingStartedCommands &&
+          // prettier-ignore
+          <pre class="profile-commands"><code>{gettingStartedCommands}</code></pre>}
         <p>{review.gettingStarted.learningCurve}</p>
       </section>
     )
