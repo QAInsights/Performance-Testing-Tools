@@ -167,21 +167,26 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
     ),
   ).toBe(true);
 
-  await desktop.widget.locator('.search-submit-button').focus();
+  const submitButton = desktop.widget.locator('.search-submit-button');
+  await desktop.widget.locator('input').press('Tab');
+  await expect(submitButton).toBeFocused();
+  await expect(submitButton).toHaveCSS('outline-width', '2px');
   const buttonFocus = await desktop.widget.evaluate((element) => {
-    const style = getComputedStyle(
-      element.shadowRoot!.querySelector<HTMLElement>('.search-view')!,
-    );
+    const shadow = element.shadowRoot!;
+    const button = shadow.querySelector<HTMLElement>('.search-submit-button')!;
+    const view = shadow.querySelector<HTMLElement>('.search-view')!;
     return {
-      outlineWidth: style.outlineWidth,
-      outlineStyle: style.outlineStyle,
-      boxShadow: style.boxShadow,
+      buttonOutlineWidth: getComputedStyle(button).outlineWidth,
+      buttonOutlineOffset: getComputedStyle(button).outlineOffset,
+      viewOutlineWidth: getComputedStyle(view).outlineWidth,
+      viewBoxShadow: getComputedStyle(view).boxShadow,
     };
   });
   expect(buttonFocus).toEqual({
-    outlineWidth: '2px',
-    outlineStyle: 'solid',
-    boxShadow: 'none',
+    buttonOutlineWidth: '2px',
+    buttonOutlineOffset: '-4px',
+    viewOutlineWidth: '2px',
+    viewBoxShadow: 'none',
   });
 
   await page.getByRole('button', { name: 'Local search' }).focus();
