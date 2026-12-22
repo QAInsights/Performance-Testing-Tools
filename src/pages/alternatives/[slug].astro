@@ -39,6 +39,9 @@ const title = fitTitle(
   `${hub.headline} (${seoYear})`,
 );
 const description = clampMetaDescription(hub.intro);
+const faqAnswer = `Active ${tool.name} alternatives to compare: ${alternatives
+  .map((item) => item.name)
+  .join(', ')}. ${hub.intro}`;
 ---
 
 <ConsoleLayout
@@ -62,7 +65,7 @@ const description = clampMetaDescription(hub.intro);
         {
           '@type': 'Question',
           name: `What are the best ${tool.name} alternatives?`,
-          acceptedAnswer: { '@type': 'Answer', text: hub.intro },
+          acceptedAnswer: { '@type': 'Answer', text: faqAnswer },
         },
       ],
     },
