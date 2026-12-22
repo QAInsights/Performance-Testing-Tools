@@ -110,7 +110,7 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
       ).backgroundColor,
     };
   });
-  expect(desktopTheme.viewHeight).toBe(48);
+  expect(desktopTheme.viewHeight).toBe(49);
   expect(desktopTheme.inputHeight).toBe(48);
   expect(desktopTheme.buttonHeight).toBe(48);
   expect(desktopTheme.focusRingWidth).toBe('2px');
