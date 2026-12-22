@@ -1878,11 +1878,7 @@ html:has(.perf) {
   --search-snippet-text-description: var(--perf-muted);
   --search-snippet-border-color: var(--perf-line);
   --search-snippet-hover-background: var(--perf-tile-hover);
-  --search-snippet-focus-ring: color-mix(
-    in srgb,
-    var(--perf-action) 48%,
-    transparent
-  );
+  --search-snippet-focus-ring: var(--perf-focus);
   --search-snippet-font-family: var(--perf-sans);
   --search-snippet-font-family-mono: var(--perf-sans);
   --search-snippet-font-size-base: var(--perf-type-14);
