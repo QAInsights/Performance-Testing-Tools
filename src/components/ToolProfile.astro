@@ -8,6 +8,7 @@ import { ecosystemLinksForTool } from '../lib/ecosystemLinks';
 import { buildToolFaq } from '../lib/toolFaq';
 import { icon } from '../lib/catalogView';
 import { lucide, type LucideName } from '../lib/lucide';
+import { renderInlineCode } from '../lib/inlineCode';
 import { siteUrl } from '../lib/urls';
 import { toolMarks, languageMarks } from '../data/marks';
 import { curatorPerson } from '../lib/methodology';
@@ -309,7 +310,7 @@ const availableTabs = profileTabs.map((tab) => tab.id);
         <h2 class="profile-heading-icon">
           <Fragment set:html={lucide('sparkles', 14)} />Answer
         </h2>
-        <p>{answerText}</p>
+        <p set:html={renderInlineCode(answerText)} />
       </section>
 
       <div
@@ -353,7 +354,10 @@ const availableTabs = profileTabs.map((tab) => tab.id);
                     What it is
                   </h2>
                   {overviewAbout.map((paragraph, index) => (
-                    <p class={index === 0 ? 'lead' : undefined}>{paragraph}</p>
+                    <p
+                      class={index === 0 ? 'lead' : undefined}
+                      set:html={renderInlineCode(paragraph)}
+                    />
                   ))}
                   {enrichment?.features && enrichment.features.length > 0 && (
                     <div class="profile-feature-block">
