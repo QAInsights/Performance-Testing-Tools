@@ -6,28 +6,35 @@ const joinOr = (values: readonly string[]) =>
     ? `${values.slice(0, -1).join(', ')} or ${values.at(-1)}`
     : values[0];
 
-/** Catalog-backed reasons to pick `tool` over `other`. */
+const hasFreeOffer = (tool: Tool) =>
+  /\bfree\b(?! trial)/i.test(tool.pricingModel);
+
+/** Catalog-backed reasons to pick `tool` over `other`, omitting shared traits. */
 export function chooseReasons(tool: Tool, other: Tool): string[] {
   const reasons: string[] = [];
 
   if (tool.license !== other.license) {
-    reasons.push(
-      tool.license === 'Open Source'
-        ? 'You need a free, self-supported stack.'
-        : tool.license === 'Freemium'
-          ? 'You want a free tier before paying for capacity.'
-          : 'You can fund a commercial license for vendor support.',
-    );
+    if (tool.license === 'Open Source') {
+      reasons.push('You need a free, self-supported stack.');
+    } else if (other.license === 'Open Source') {
+      reasons.push('You can fund a commercial plan for vendor support.');
+    } else if (hasFreeOffer(tool) && !hasFreeOffer(other)) {
+      reasons.push('You want a free tier before paying for capacity.');
+    }
   }
 
-  if (tool.deployment !== other.deployment) {
-    reasons.push(
-      tool.deployment === 'Cloud'
-        ? 'You want the vendor to run the load generators.'
-        : tool.deployment === 'Hybrid'
-          ? 'You want the option of self-hosted or vendor-hosted runs.'
-          : 'You need to run load generators on your own infrastructure.',
-    );
+  if (tool.deployment === 'Hybrid' && other.deployment !== 'Hybrid') {
+    reasons.push('You want the option of self-hosted or vendor-hosted runs.');
+  } else if (
+    tool.deployment === 'Cloud' &&
+    other.deployment === 'Self-hosted'
+  ) {
+    reasons.push('You want the vendor to run the load generators.');
+  } else if (
+    tool.deployment === 'Self-hosted' &&
+    other.deployment === 'Cloud'
+  ) {
+    reasons.push('You need to run load generators on your own infrastructure.');
   }
 
   const otherProtocols = new Set(realValues(other.protocols));
@@ -40,11 +47,11 @@ export function chooseReasons(tool: Tool, other: Tool): string[] {
     );
   }
 
-  const languages = realValues(tool.scriptingLanguages);
-  if (
-    languages.length &&
-    languages.join() !== realValues(other.scriptingLanguages).join()
-  ) {
+  const otherLanguages = new Set(realValues(other.scriptingLanguages));
+  const languages = realValues(tool.scriptingLanguages).filter(
+    (language) => !otherLanguages.has(language),
+  );
+  if (languages.length) {
     reasons.push(`Your team writes ${joinOr(languages.slice(0, 4))}.`);
   }
 

@@ -12,10 +12,27 @@ describe('chooseReasons', () => {
     expect(chooseReasons(k6, loadrunner)).toEqual([
       'You need a free, self-supported stack.',
       'You test gRPC. Only Grafana k6 records support for it.',
-      'Your team writes JavaScript or TypeScript.',
+      'Your team writes TypeScript.',
     ]);
     expect(chooseReasons(loadrunner, k6)).toContain(
       'You test SAP, Citrix or Oracle. Only LoadRunner Professional records support for them.',
+    );
+  });
+
+  it('omits languages, hosting and free tiers the other tool also offers', () => {
+    const reasons = (tool: string, other: string) =>
+      chooseReasons(bySlug(tool), bySlug(other)).join(' ');
+    expect(reasons('apache-jmeter', 'azure-load-testing')).not.toMatch(
+      /Java|Groovy/,
+    );
+    expect(reasons('apache-jmeter', 'neoload')).not.toContain(
+      'your own infrastructure',
+    );
+    expect(reasons('grafana-cloud-k6', 'blazemeter')).not.toContain(
+      'free tier',
+    );
+    expect(reasons('apache-jmeter', 'blazemeter')).toContain(
+      'your own infrastructure',
     );
   });
 
