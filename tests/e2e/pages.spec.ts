@@ -297,3 +297,115 @@ test('capture required 1440px content screenshots', async ({ page }) => {
     await page.screenshot({ path: filename });
   }
 });
+
+test('text meets readable type sizes on representative routes', async ({
+  page,
+}) => {
+  test.setTimeout(0);
+  const routes: Array<{ path: string; tab?: string }> = [
+    { path: '' },
+    { path: 'tools/apache-jmeter/' },
+    { path: 'tools/apache-jmeter/', tab: 'Review' },
+    { path: 'reviews/' },
+    { path: 'alternatives/gatling-enterprise/' },
+    { path: 'vs/apache-jmeter-vs-grafana-k6/' },
+    { path: 'compare/?tools=apache-jmeter,grafana-k6' },
+    { path: 'guides/best-open-source-load-testing-tools/' },
+    { path: 'protocols/http/' },
+    { path: 'languages/javascript/' },
+    { path: 'deployment/cloud/' },
+    { path: 'wizard/' },
+    { path: 'timeline/' },
+    { path: 'health/' },
+    { path: 'reports/state-of-performance-tools/' },
+    { path: 'about/' },
+    { path: 'sponsors/' },
+    { path: '__readability-check-not-found__/' },
+  ];
+
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+
+    for (const route of routes) {
+      await page.goto(sitePath(route.path));
+      if (route.tab) {
+        await page.getByRole('tab', { name: route.tab }).click();
+      }
+
+      const fontIssues = await page.evaluate(() => {
+        const isVisible = (element: Element, rangeForText?: Range) => {
+          if (
+            element.closest(
+              'svg, script, style, noscript, .sr, .sr-only, .skip:not(:focus), [hidden]',
+            )
+          ) {
+            return false;
+          }
+
+          let current: Element | null = element;
+          while (current) {
+            const style = getComputedStyle(current);
+            if (
+              style.display === 'none' ||
+              style.visibility === 'hidden' ||
+              style.visibility === 'collapse' ||
+              style.contentVisibility === 'hidden' ||
+              Number(style.opacity) === 0
+            ) {
+              return false;
+            }
+            current = current.parentElement;
+          }
+
+          const range = rangeForText ?? document.createRange();
+          if (!rangeForText) range.selectNodeContents(element);
+          return Array.from(range.getClientRects()).some(
+            (rect) => rect.width > 0 && rect.height > 0,
+          );
+        };
+        const undersized: Array<{ text: string; size: number }> = [];
+        const walker = document.createTreeWalker(
+          document.body,
+          NodeFilter.SHOW_TEXT,
+        );
+
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          const text = node.nodeValue?.trim();
+          const element = node.parentElement;
+          if (!text || !element) continue;
+
+          const range = document.createRange();
+          range.selectNode(node);
+          if (!isVisible(element, range)) continue;
+
+          const size = Number.parseFloat(getComputedStyle(element).fontSize);
+          if (size < 13) undersized.push({ text: text.slice(0, 60), size });
+        }
+
+        const smallContent = Array.from(
+          document.querySelectorAll(
+            'main p, main li, [role="main"] p, [role="main"] li, #content p, #content li',
+          ),
+        )
+          .filter((element) => isVisible(element))
+          .map((element) => ({
+            text: element.textContent?.trim().slice(0, 60) ?? '',
+            size: Number.parseFloat(getComputedStyle(element).fontSize),
+          }))
+          .filter((element) => element.size < 15);
+
+        return { undersized, smallContent };
+      });
+
+      expect(
+        fontIssues.undersized,
+        `${route.path} has visible text below 13px at ${width}px`,
+      ).toEqual([]);
+      expect(
+        fontIssues.smallContent,
+        `${route.path} has main p/li below 15px at ${width}px`,
+      ).toEqual([]);
+    }
+  }
+});

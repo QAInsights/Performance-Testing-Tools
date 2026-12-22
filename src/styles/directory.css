@@ -871,14 +871,14 @@
 }
 :where(.perf) #tiles .tile p {
   color: var(--perf-muted);
-  line-height: 1.55;
-  font-size: var(--perf-type-15);
+  line-height: 1.6;
+  font-size: var(--perf-type-16);
   margin-bottom: var(--perf-space-20);
 }
 :where(.perf) #tiles .meta {
   margin-top: auto;
   color: #383f49;
-  font-size: 0.84375rem;
+  font-size: var(--perf-type-14);
   font-weight: 500;
   letter-spacing: -0.01em;
   display: flex;
@@ -1022,7 +1022,7 @@
 }
 :where(.perf) small {
   display: block;
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
   color: var(--perf-muted);
   margin-top: var(--perf-space-4);
   font-weight: 420;
@@ -1251,7 +1251,7 @@
     font-size: var(--perf-type-14);
   }
   :where(.perf) .tabs button span {
-    font-size: var(--perf-type-12);
+    font-size: var(--perf-type-13);
   }
   :where(.perf) #tiles.list .tile {
     padding: 10px var(--perf-space-12);
@@ -1262,7 +1262,7 @@
   }
   :where(.perf) #tiles.list .tile .meta {
     margin-left: 0;
-    font-size: var(--perf-type-12);
+    font-size: var(--perf-type-14);
   }
   :where(.perf) .list .choose span {
     display: none;
@@ -1709,14 +1709,14 @@
   }
   :where(.perf) .footerBase {
     gap: var(--perf-space-4) var(--perf-space-16);
-    font-size: var(--perf-type-13);
+    font-size: var(--perf-type-14);
   }
   :where(.perf) .footerBase button {
     margin: 0;
   }
   :where(.perf) .pager {
     gap: var(--perf-space-8) var(--perf-space-16);
-    font-size: var(--perf-type-13);
+    font-size: var(--perf-type-14);
   }
   :where(.perf) .pager button {
     padding: 0 9px;
@@ -1859,7 +1859,7 @@ html:has(.perf) {
   flex: 1;
 }
 .perf .controlbar > button {
-  font-size: 14px;
+  font-size: var(--perf-type-14);
   white-space: nowrap;
 }
 .perf .controlbar > button:hover {
@@ -1886,7 +1886,7 @@ html:has(.perf) {
   --search-snippet-font-family: var(--perf-sans);
   --search-snippet-font-family-mono: var(--perf-sans);
   --search-snippet-font-size-base: var(--perf-type-14);
-  --search-snippet-font-size-sm: var(--perf-type-12);
+  --search-snippet-font-size-sm: var(--perf-type-13);
   --search-snippet-font-size-lg: var(--perf-type-16);
   --search-snippet-font-size-xl: var(--perf-type-18);
   --search-snippet-font-weight-normal: 400;
@@ -2042,6 +2042,6 @@ html:has(.perf) {
     gap: 6px;
   }
   .perf .controlbar input::placeholder {
-    font-size: 13px;
+    font-size: var(--perf-type-13);
   }
 }

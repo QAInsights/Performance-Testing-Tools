@@ -54,7 +54,7 @@
 .perf .page-meta {
   margin-block: var(--perf-space-16) 0;
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-15);
   line-height: 1.5;
 }
 
@@ -276,7 +276,7 @@
   border: var(--perf-rule);
   background: var(--perf-panel);
   color: var(--perf-muted);
-  font-size: var(--perf-type-12);
+  font-size: var(--perf-type-13);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -284,7 +284,7 @@
 .perf .wizard-vendor {
   margin-block: var(--perf-space-8) 0;
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
 }
 
 .perf .wizard-description {
@@ -307,7 +307,7 @@
   border: var(--perf-rule);
   background: var(--perf-panel);
   color: var(--perf-ink);
-  font-size: var(--perf-type-12);
+  font-size: var(--perf-type-13);
 }
 
 .perf .wizard-badge.is-active {
@@ -411,7 +411,7 @@
   border: var(--perf-rule);
   background: var(--perf-panel);
   color: var(--perf-ink);
-  font-size: var(--perf-type-12);
+  font-size: var(--perf-type-13);
   font-weight: 600;
 }
 
@@ -434,7 +434,7 @@
 
 .perf .review-card-kicker time {
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
 }
 
 .perf .review-card h2 {
@@ -549,7 +549,7 @@
 
 .perf .catalog-addition time {
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
   white-space: nowrap;
 }
 
@@ -567,7 +567,7 @@
 
 .perf .catalog-addition-vendor {
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
 }
 
 .perf .catalog-addition-category {
@@ -576,7 +576,7 @@
   border: var(--perf-rule);
   background: var(--perf-panel);
   color: var(--perf-ink);
-  font-size: var(--perf-type-12);
+  font-size: var(--perf-type-13);
 }
 
 .perf .timeline {
@@ -645,7 +645,7 @@
 .perf .timeline-year {
   margin: 0 0 var(--perf-space-8);
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
   font-weight: 600;
 }
 
@@ -681,7 +681,7 @@
 .perf .timeline-vendor {
   margin: var(--perf-space-4) 0 0;
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
 }
 
 .perf .category-chip,
@@ -691,7 +691,7 @@
   border: var(--perf-rule);
   background: var(--perf-panel);
   color: var(--perf-ink);
-  font-size: var(--perf-type-12);
+  font-size: var(--perf-type-13);
   line-height: 1.4;
 }
 
@@ -740,7 +740,7 @@
 .perf .health-page .table-count {
   flex: none;
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
 }
 
 .perf .health-page .table-scroll {
@@ -766,7 +766,7 @@
 .perf .matrix-table caption {
   padding: var(--perf-space-12);
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
   text-align: left;
 }
 
@@ -784,7 +784,7 @@
 .perf .health-table thead th {
   background: var(--perf-panel);
   color: var(--perf-ink);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -840,7 +840,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--perf-space-8);
-  font-size: var(--perf-type-12);
+  font-size: var(--perf-type-13);
 }
 
 .perf .health-stale,
@@ -938,7 +938,7 @@
 .perf .report-metric small,
 .perf .report-row-head small {
   color: var(--perf-muted);
-  font-size: var(--perf-type-12);
+  font-size: var(--perf-type-14);
   line-height: 1.4;
 }
 
@@ -1020,7 +1020,7 @@
   justify-content: space-between;
   gap: var(--perf-space-8);
   margin-block-end: var(--perf-space-4);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
   line-height: 1.4;
 }
 
@@ -1168,7 +1168,7 @@
 .perf .about-meta {
   margin-block-start: var(--perf-space-20);
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
 }
 
 .perf .methodology {
@@ -1343,7 +1343,7 @@
 .perf .matrix-table thead th small {
   margin-block-start: var(--perf-space-4);
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
   font-weight: 400;
 }
 
@@ -1695,7 +1695,7 @@
 .perf .sandbox-meta {
   margin-block-start: var(--perf-space-12);
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
   line-height: 1.5;
 }
 
@@ -2014,7 +2014,7 @@
 
 .perf .guide-tool small {
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
   line-height: 1.5;
 }
 
@@ -2319,7 +2319,7 @@
 .perf .spec-table caption {
   padding: var(--perf-space-12);
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
   text-align: left;
 }
 
@@ -3080,7 +3080,7 @@
   border: var(--perf-rule);
   background: var(--perf-panel);
   color: var(--perf-ink);
-  font-size: var(--perf-type-12);
+  font-size: var(--perf-type-13);
   line-height: 1.35;
   white-space: nowrap;
 }
@@ -3089,7 +3089,7 @@
 .perf .profile-review-date {
   margin-block-start: var(--perf-space-12);
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
 }
 
 .perf .profile-actions {
@@ -3392,7 +3392,7 @@
 .perf .profile-spec-facts dt,
 .perf .profile-glance dt {
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
 }
 
 .perf .profile-spec-facts dd,
@@ -3439,7 +3439,7 @@
   border: var(--perf-rule);
   background: var(--perf-panel);
   color: var(--perf-ink);
-  font-size: var(--perf-type-12);
+  font-size: var(--perf-type-13);
 }
 
 .perf .profile-section-heading {
@@ -3490,7 +3490,7 @@
 
 .perf .profile-sources li span {
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
 }
 
 .perf .profile-curator {
@@ -3574,7 +3574,7 @@
 
 .perf .profile-related-tile small {
   color: var(--perf-muted);
-  font-size: var(--perf-type-12);
+  font-size: var(--perf-type-14);
   line-height: 1.4;
 }
 
@@ -3624,7 +3624,7 @@
 }
 
 .perf .profile-review-byline p {
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-15);
 }
 
 .perf .profile-review-byline p + p {
@@ -3661,7 +3661,7 @@
 
 .perf .profile-review-levels dt {
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
 }
 
 .perf .profile-review-levels dd {
@@ -3711,7 +3711,7 @@
 
 .perf .profile-score-row dd > span:last-child {
   color: var(--perf-muted);
-  font-size: var(--perf-type-13);
+  font-size: var(--perf-type-14);
   line-height: 1.5;
 }
 
@@ -3721,7 +3721,7 @@
   border: var(--perf-rule);
   background: var(--perf-panel);
   color: var(--perf-ink);
-  font-size: var(--perf-type-12);
+  font-size: var(--perf-type-13);
   font-weight: 600;
 }
 
@@ -4044,4 +4044,31 @@ html[data-profile-active='alternatives']
   .perf
   [data-profile-panel]:not([data-profile-panel='alternatives']) {
   display: none;
+}
+
+:where(.perf) :is(main, #tiles, #footer) :is(p, li, blockquote) {
+  font-size: var(--perf-type-16);
+  line-height: 1.6;
+}
+
+:where(.perf)
+  :is(main, #tiles, #footer)
+  :is(
+    small,
+    td,
+    th,
+    caption,
+    time,
+    dt,
+    dd,
+    .page-breadcrumbs,
+    .profile-breadcrumbs,
+    .meta
+  ) {
+  font-size: var(--perf-type-14);
+  line-height: 1.5;
+}
+
+:where(.perf) :is(main, #tiles, #footer) .page-meta {
+  font-size: var(--perf-type-15);
 }
