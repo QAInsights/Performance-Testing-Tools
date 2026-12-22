@@ -1,0 +1,129 @@
+---
+import Logo from './Logo.astro';
+import type { Category } from '../data/tools';
+import { icon } from '../lib/catalogView';
+import { siteUrl } from '../lib/urls';
+
+interface Props {
+  directory?: boolean;
+  category?: Category;
+}
+
+const { directory = false, category } = Astro.props;
+const resourceLinks = [
+  { label: 'Tool reviews', href: siteUrl('reviews') },
+  { label: 'Repository health', href: siteUrl('health') },
+  {
+    label: 'State of performance tools',
+    href: siteUrl('reports/state-of-performance-tools'),
+  },
+  { label: 'About', href: siteUrl('about') },
+  { label: 'Sponsors', href: siteUrl('sponsors') },
+];
+---
+
+<header class="site-header" id="top" tabindex="-1">
+  <a class="brand" href={siteUrl()}
+    ><Logo class="mark" size={30} />perf.jmeter.ai</a
+  >
+  <nav aria-label="Directory">
+    <a
+      href={siteUrl()}
+      aria-current={directory && !category ? 'page' : undefined}>Tools</a
+    >
+    <a
+      href={siteUrl('wizard')}
+      data-analytics-event="wizard_click"
+      data-analytics-placement="homepage"
+      >Tool finder <Fragment set:html={icon('open', 15)} /></a
+    >
+    <a href={siteUrl('timeline')}
+      >Timeline <Fragment set:html={icon('open', 15)} /></a
+    >
+    {
+      directory ? (
+        <button data-act="resources">
+          Resources <Fragment set:html={icon('down', 15)} />
+        </button>
+      ) : (
+        <details class="resource-menu">
+          <summary>
+            Resources <Fragment set:html={icon('down', 15)} />
+          </summary>
+          <div class="resource-links">
+            {resourceLinks.map(({ label, href }) => (
+              <a href={href}>{label}</a>
+            ))}
+          </div>
+        </details>
+      )
+    }
+  </nav>
+  <div class="utilities">
+    {
+      directory ? (
+        <button
+          class="saves"
+          data-act="saved"
+          aria-label="Saved tools"
+          aria-pressed="false"
+        >
+          <>
+            <Fragment set:html={icon('save')} />
+            <span>Saved</span>
+            <b id="savedCount" />
+          </>
+        </button>
+      ) : (
+        <a class="saves" href={siteUrl('?tab=Saved')} aria-label="Saved tools">
+          <>
+            <Fragment set:html={icon('save')} />
+            <span>Saved</span>
+          </>
+        </a>
+      )
+    }
+    {
+      directory ? (
+        <button class="compare" data-act="compare">
+          <Fragment set:html={icon('compare', 17)} /> Compare{' '}
+          <span id="pickCount" />
+        </button>
+      ) : (
+        <a class="compare" href={siteUrl('compare')}>
+          <Fragment set:html={icon('compare', 17)} /> Compare
+        </a>
+      )
+    }
+    {
+      directory ? (
+        <button
+          class="menu"
+          data-act="menu"
+          aria-label="Navigation"
+          set:html={icon('menu', 21)}
+        />
+      ) : (
+        <details class="mobile-menu">
+          <summary class="menu" aria-label="Navigation">
+            <Fragment set:html={icon('menu', 21)} />
+          </summary>
+          <div class="mobile-menu-panel">
+            <a href={siteUrl()}>Tools</a>
+            <a href={siteUrl('wizard')}>Tool finder</a>
+            <a href={siteUrl('timeline')}>Timeline</a>
+            <details class="mobile-resources">
+              <summary>Resources</summary>
+              <div class="resource-links">
+                {resourceLinks.map(({ label, href }) => (
+                  <a href={href}>{label}</a>
+                ))}
+              </div>
+            </details>
+            <a href="#footer">Skip to footer</a>
+          </div>
+        </details>
+      )
+    }
+  </div>
+</header>

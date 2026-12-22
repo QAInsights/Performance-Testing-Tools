@@ -1,0 +1,269 @@
+---
+import type { Tool } from '../data/tools';
+import type { ToolReview as ReviewEntry } from '../data/reviews';
+import { reviews } from '../data/reviews';
+import { tools } from '../data/tools';
+import { buildReviewFaq } from '../lib/reviewFaq';
+import { correctionsUrl, curatorPerson } from '../lib/methodology';
+import { siteUrl } from '../lib/urls';
+
+interface Props {
+  tool: Tool;
+  review: ReviewEntry;
+  prosConsId: string;
+}
+
+const { tool, review, prosConsId } = Astro.props as Props;
+const faqItems = buildReviewFaq(tool, review);
+const firstSentence = (value: string) =>
+  value.match(/^.*?[.!?](?:\s|$)/)?.[0].trim() || value.trim();
+const shortVersion = firstSentence(review.verdict);
+const shortVersionDetails = review.verdict.slice(shortVersion.length).trim();
+const dimensionsByLevel = {
+  Strong: review.ratings
+    .filter((rating) => rating.level === 'Strong')
+    .map((rating) => rating.dimension),
+  Adequate: review.ratings
+    .filter((rating) => rating.level === 'Adequate')
+    .map((rating) => rating.dimension),
+  Limited: review.ratings
+    .filter((rating) => rating.level === 'Limited')
+    .map((rating) => rating.dimension),
+};
+const initials = curatorPerson.name
+  .split(/\s+/)
+  .filter(Boolean)
+  .map((part) => part[0])
+  .slice(0, 2)
+  .join('')
+  .toUpperCase();
+const monthNames = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+const reviewedDateValue = new Date(`${review.reviewedAt}T00:00:00Z`);
+const reviewedDate = `${reviewedDateValue.getUTCDate()} ${
+  monthNames[reviewedDateValue.getUTCMonth()]
+} ${reviewedDateValue.getUTCFullYear()}`;
+const gettingStartedCommands = review.gettingStarted
+  ? [
+      review.gettingStarted.install ? `$ ${review.gettingStarted.install}` : '',
+      review.gettingStarted.firstRun
+        ? `$ ${review.gettingStarted.firstRun}`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('\n')
+  : '';
+const moreReviews = reviews
+  .filter((item) => item.slug !== review.slug)
+  .flatMap((item) => {
+    const reviewedTool = tools.find(
+      (candidate) => candidate.slug === item.slug,
+    );
+    return reviewedTool ? [{ review: item, tool: reviewedTool }] : [];
+  })
+  .slice(0, 3);
+---
+
+<div class="profile-review-content">
+  <section class="profile-section profile-review-summary">
+    <div class="profile-section-heading">
+      <h2>The short version</h2>
+      <span class="profile-tag">
+        {review.handsOn ? 'Hands-on review' : 'Desk review'}
+      </span>
+    </div>
+    <p class="profile-review-verdict">{shortVersion}</p>
+    {shortVersionDetails && <p>{shortVersionDetails}</p>}
+    <div class="profile-review-byline">
+      <span class="profile-review-avatar" aria-hidden="true">{initials}</span>
+      <div>
+        <p>Reviewed by <a href={curatorPerson.url}>{curatorPerson.name}</a></p>
+        <p>
+          QAInsights · Updated <time datetime={review.reviewedAt}
+            >{reviewedDate}</time
+          > · {review.handsOn ? 'Hands-on' : 'Desk review'}
+        </p>
+      </div>
+    </div>
+    <dl class="profile-review-levels">
+      {
+        (['Strong', 'Adequate', 'Limited'] as const).map((level) => {
+          const dimensions = dimensionsByLevel[level];
+          return dimensions.length > 0 ? (
+            <div>
+              <dt>{level}</dt>
+              <dd>{dimensions.join(', ')}</dd>
+            </div>
+          ) : null;
+        })
+      }
+      <div>
+        <dt>Best for</dt>
+        <dd>{review.pickWhen[0]}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="profile-section" id="full-verdict">
+    <div class="profile-section-heading">
+      <h2>{tool.name} review: the full verdict</h2>
+      <span class="profile-tag">
+        {review.handsOn ? 'Hands-on' : 'Desk review'}
+      </span>
+    </div>
+    <div class="profile-review-prose">
+      {
+        review.analysis.map((section) => (
+          <>
+            <h3>{section.heading}</h3>
+            {section.paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </>
+        ))
+      }
+      <p class="profile-review-bottom-line">{review.bottomLine}</p>
+    </div>
+  </section>
+
+  <section class="profile-section" id="scorecard">
+    <div class="profile-section-heading">
+      <h2>Scorecard</h2>
+      <span class="profile-tag">
+        Qualitative · {review.ratings.length} dimensions
+      </span>
+    </div>
+    <p>
+      Strong, Adequate, or Limited on each dimension. No numeric scores and no
+      averaging, because a Limited rating on the one dimension you depend on
+      outweighs any total.
+    </p>
+    <dl class="profile-score-list">
+      {
+        review.ratings.map((rating) => (
+          <div class="profile-score-row">
+            <dt>{rating.dimension}</dt>
+            <dd>
+              <span class="profile-rating">{rating.level}</span>
+              <span>{rating.note}</span>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="profile-review-method">
+      How we rate: <a href={siteUrl('about#methodology')}>methodology</a>.
+      Ratings are refreshed with each hands-on pass, not on a fixed schedule.
+    </p>
+  </section>
+
+  <section class="profile-section" id={prosConsId}>
+    <h2>Pros and cons</h2>
+    <p>What stood out during testing, and what got in the way.</p>
+    <div class="profile-pros-cons">
+      <div>
+        <h3>Pros</h3>
+        <ul>{review.pros.map((item) => <li>{item}</li>)}</ul>
+      </div>
+      <div>
+        <h3>Cons</h3>
+        <ul>{review.cons.map((item) => <li>{item}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="profile-section" id="who-its-for">
+    <h2>Who it’s for</h2>
+    <p>A ten-second answer for teams shortlisting tools.</p>
+    <div class="profile-fit-grid">
+      <div>
+        <h3>Pick {tool.name} when</h3>
+        <ul>{review.pickWhen.map((item) => <li>{item}</li>)}</ul>
+      </div>
+      <div>
+        <h3>Skip {tool.name} when</h3>
+        <ul>{review.skipWhen.map((item) => <li>{item}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  {
+    review.gettingStarted && (
+      <section class="profile-section" id="getting-started">
+        <div class="profile-section-heading">
+          <h2>Getting started</h2>
+          <span class="profile-tag">Minutes to first script</span>
+        </div>
+        {gettingStartedCommands && (
+          <pre class="profile-commands">
+            <code>{gettingStartedCommands}</code>
+          </pre>
+        )}
+        <p>{review.gettingStarted.learningCurve}</p>
+      </section>
+    )
+  }
+
+  <section class="profile-section" id="review-faq">
+    <h2>Review FAQ</h2>
+    <div class="profile-faq-list">
+      {
+        faqItems.map((item, index) => (
+          <details open={index < 2}>
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="profile-section profile-review-about">
+    <h2>About this review</h2>
+    <div class="profile-review-byline">
+      <span class="profile-review-avatar" aria-hidden="true">{initials}</span>
+      <div>
+        <p><strong>{curatorPerson.name}</strong></p>
+        <p>Curator, QAInsights · {reviewedDate}</p>
+      </div>
+    </div>
+    <p>{review.evidence}</p>
+    <div class="profile-review-links">
+      <a href={siteUrl('about#methodology')}>Methodology</a>
+      <a href={correctionsUrl} target="_blank" rel="noopener">
+        Suggest a correction
+      </a>
+    </div>
+  </section>
+
+  {
+    moreReviews.length > 0 && (
+      <section class="profile-section">
+        <h2>More reviews</h2>
+        <div class="profile-related-grid">
+          {moreReviews.map(({ review: otherReview, tool: otherTool }) => (
+            <a
+              class="profile-related-tile"
+              href={siteUrl(`reviews/${otherTool.slug}`)}
+            >
+              <span>{otherTool.name} review</span>
+              <small>{otherReview.handsOn ? 'Hands-on' : 'Desk review'}</small>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+</div>

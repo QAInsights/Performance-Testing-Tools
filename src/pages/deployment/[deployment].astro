@@ -1,13 +1,11 @@
 ---
 import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
-import Footer from '../../components/Footer.astro';
 import { tools } from '../../data/tools';
 import { DEPLOYMENT_LANDINGS } from '../../data/landings';
 import { filterToolsForLanding, landingPath } from '../../lib/landingContent';
 import { breadcrumbs, toolItemList } from '../../lib/seo';
 import { absoluteUrl, siteUrl } from '../../lib/urls';
 import { clampMetaDescription, seoYear } from '../../lib/pageMeta';
-import '../../styles/editorial.css';
 
 export function getStaticPaths() {
   return DEPLOYMENT_LANDINGS.map((landing) => ({
@@ -31,32 +29,34 @@ const paragraphs = landing.intro.split('\n\n');
   structuredData={[
     toolItemList(matched),
     breadcrumbs([
-      { name: 'Directory', path: '' },
+      { name: 'Tools', path: '' },
       { name: landing.title, path },
     ]),
   ]}
 >
-  <main class="editorial-page">
-    <nav class="breadcrumbs mono">
-      <a href={siteUrl()}>Directory</a><span>/</span>
-      <strong>Deployment</strong><span>/</span>
-      <strong>{landing.slug}</strong>
+  <main class="page-shell landing-page">
+    <nav class="page-breadcrumbs" aria-label="Breadcrumb">
+      <a href={siteUrl()}>Tools</a><span>/</span>
+      <strong>Deployment</strong><span>/</span><strong>{landing.slug}</strong>
     </nav>
-    <p class="eyebrow">DEPLOYMENT LANDING</p>
-    <h1>{landing.title}</h1>
-    <div class="answer-box">
-      <span class="answer-box-label">Answer</span>
-      {paragraphs[0]}
-    </div>
-    <div class="editorial-prose editorial-section">
+    <header class="page-heading">
+      <h1>{landing.title}</h1>
+      <p class="page-lead">{paragraphs[0]}</p>
+      <p class="page-meta">Deployment · {landing.slug}</p>
+    </header>
+    <aside class="guide-answer" aria-label="Answer">
+      <p class="guide-answer-label">Answer</p>
+      <p>{paragraphs[0]}</p>
+    </aside>
+    <div class="guide-prose">
       {paragraphs.map((p) => <p>{p}</p>)}
     </div>
-    <section class="editorial-section">
+    <section class="guide-section">
       <h2>Matching tools ({matched.length})</h2>
       <div class="tool-list">
         {
           matched.map((tool) => (
-            <a class="panel focus-ring" href={siteUrl(`tools/${tool.slug}`)}>
+            <a class="tile guide-tool" href={siteUrl(`tools/${tool.slug}`)}>
               <strong>{tool.name}</strong>
               <small>
                 {tool.deployment} · {tool.license} · {tool.category}
@@ -66,6 +66,5 @@ const paragraphs = landing.intro.split('\n\n');
         }
       </div>
     </section>
-    <Footer />
   </main>
 </ConsoleLayout>

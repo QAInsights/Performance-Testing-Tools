@@ -42,6 +42,12 @@ const mobile = matchMedia('(max-width:960px)');
 let filterDraft: Filter[] = [],
   delay: ReturnType<typeof setTimeout>;
 const params = new URLSearchParams(location.search);
+const requestedTab = params.get('tab');
+state.tab = Array.from(
+  document.querySelectorAll<HTMLElement>('[data-tab]'),
+).some((tab) => tab.dataset.tab === requestedTab)
+  ? (requestedTab ?? 'All tools')
+  : 'All tools';
 const directoryReturnKey = 'ptt-directory-return';
 type DirectoryReturn = {
   href: string;
@@ -96,7 +102,9 @@ function storedIds(key: string, session = false): string[] {
   }
 }
 state.saved = storedIds('perf-tools-saved');
-const rig = params.get('rig')?.split(',') ?? storedIds('ptt-compare', true);
+const rig = isBackForward()
+  ? storedIds('ptt-compare', true)
+  : (params.get('rig')?.split(',') ?? storedIds('ptt-compare', true));
 state.picked = [...new Set(rig)].filter((id) => find(id)).slice(0, 3);
 function syncUrl() {
   const params = new URLSearchParams(location.search);
@@ -107,6 +115,7 @@ function syncUrl() {
   update('search', state.query);
   update('sort', state.sort === 'default' ? '' : state.sort);
   update('rig', state.picked.join(','));
+  update('tab', state.tab === 'All tools' ? '' : state.tab);
   const query = params.toString();
   history.replaceState(
     history.state,
@@ -375,6 +384,13 @@ function syncComparison() {
     (n > 1 ? 'Compare' : 'Add tool') + icon('next', 16);
   syncUrl();
 }
+window.addEventListener('pageshow', (event) => {
+  if (!event.persisted && !isBackForward()) return;
+  state.picked = [...new Set(storedIds('ptt-compare', true))]
+    .filter((id) => find(id))
+    .slice(0, 3);
+  syncComparison();
+});
 function render() {
   revision++;
   observer?.disconnect();

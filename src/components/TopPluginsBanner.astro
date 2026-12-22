@@ -27,7 +27,7 @@
       <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
       <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path>
     </svg>
-    <span class="jb-pill">NEW</span>
+    <span class="jb-pill">New</span>
     <span class="jb-text"
       ><strong>Top 10 JMeter Plugins of 2026</strong><span class="jb-sub">
         · ranked by adoption and growth</span
@@ -70,13 +70,13 @@
 
 <style>
   #jmai-banner {
-    --b-bg: #0f1a19;
-    --b-ink: #e6f2ef;
-    --b-muted: #8fb3ab;
-    --b-accent: #f5c542;
-    --b-border: #1f3b37;
-    --b-pill: transparent;
-    --b-pill-ink: #5eead4;
+    --b-bg: var(--perf-shell);
+    --b-ink: var(--perf-paper);
+    --b-muted: var(--perf-shell-text);
+    --b-accent: var(--perf-action);
+    --b-border: var(--perf-shell-hover);
+    --b-pill: var(--perf-action);
+    --b-pill-ink: var(--perf-on-action);
     position: relative;
     display: flex;
     align-items: center;
@@ -86,7 +86,7 @@
     border-bottom: 1px solid var(--b-border);
     background: var(--b-bg);
     color: var(--b-ink);
-    font-family: var(--font-mono);
+    font-family: var(--perf-sans);
     font-size: 14px;
     line-height: 1.35;
   }
@@ -108,19 +108,19 @@
   }
 
   #jmai-banner .jb-pill {
+    display: inline-flex;
     flex: none;
     padding: 2px 8px;
-    border: 1px solid var(--b-pill-ink);
-    border-radius: 999px;
+    border: 0;
+    border-radius: var(--perf-radius);
     background: var(--b-pill);
     color: var(--b-pill-ink);
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
 
   #jmai-banner .jb-text {
+    flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -137,7 +137,10 @@
   }
 
   #jmai-banner .jb-cta {
+    display: inline-flex;
     flex: none;
+    align-items: center;
+    gap: 4px;
     color: var(--b-accent);
     font-weight: 650;
     text-decoration: underline;
@@ -182,20 +185,24 @@
 
     #jmai-banner .jb-link {
       width: 100%;
+      gap: 8px;
     }
 
-    #jmai-banner .jb-sub,
-    #jmai-banner .jb-pill {
+    #jmai-banner .jb-icon {
+      display: none;
+    }
+
+    #jmai-banner .jb-sub {
       display: none;
     }
 
     #jmai-banner .jb-cta {
-      font-size: 0;
-      text-decoration: none;
+      font-size: 12px;
+      white-space: nowrap;
     }
 
     #jmai-banner .jb-arrow {
-      font-size: 14px;
+      font-size: 12px;
     }
   }
 
@@ -206,7 +213,7 @@
     }
 
     #jmai-banner .jb-link {
-      gap: 8px;
+      gap: 6px;
     }
   }
 </style>

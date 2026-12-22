@@ -143,6 +143,33 @@ test('browser Back restores the directory tab and layout', async ({ page }) => {
   await expect(page.locator(`[data-tool-card="${slug}"]`)).toBeVisible();
 });
 
+test('browser Back restores comparison picks edited on a profile', async ({
+  page,
+}) => {
+  await page.goto(`${sitePath()}?rig=apache-jmeter`);
+  await page.locator('[data-tool-card="apache-jmeter"] h2 a').click();
+  const compare = page.locator('[data-profile-compare]');
+  await expect(compare).toHaveAttribute('aria-pressed', 'true');
+  await compare.click();
+  await page.goBack();
+
+  await expect(
+    page.locator('[data-compare="apache-jmeter"]'),
+  ).not.toBeChecked();
+  await expect(page.locator('#tray')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page).not.toHaveURL(/rig=/);
+});
+
+test('directory accepts a tab selected from the URL', async ({ page }) => {
+  await page.goto(`${sitePath()}?tab=Reviewed`);
+
+  await expect(page.locator('[data-tab="Reviewed"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page).toHaveURL(/tab=Reviewed/);
+});
+
 test('a fresh visit to the directory starts at the top', async ({ page }) => {
   await page.goto(sitePath());
   await page.locator('[data-act=more]').click();

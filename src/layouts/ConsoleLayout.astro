@@ -1,8 +1,12 @@
 ---
 import '../styles/global.css';
+import '../styles/directory.css';
+import '../styles/site.css';
 import Seo from '../components/Seo.astro';
 import TopPluginsBanner from '../components/TopPluginsBanner.astro';
 import EthicalAd from '../components/EthicalAd.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Footer from '../components/Footer.astro';
 import { resolveEthicalAdsPublisher } from '../lib/ethicalAds';
 import { baseUrl } from '../lib/urls';
 import { homeDescription, homeTitle } from '../lib/pageMeta';
@@ -59,9 +63,11 @@ const adPublisher = showAd
       noIndex={noIndex}
     />
   </head>
-  <body class={directory ? 'perf' : 'console-grid'}>
+  <body class="perf">
     <TopPluginsBanner />
+    {!directory && <SiteHeader />}
     <slot />
+    {!directory && <Footer markdownHref={markdownHref} />}
     {adPublisher && <EthicalAd publisher={adPublisher} keywords={adKeywords} />}
     <script src="../scripts/analytics.ts"></script>
   </body>

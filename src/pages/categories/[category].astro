@@ -32,7 +32,7 @@ const categoryTools = orderedTools.filter((tool) => tool.category === category);
   structuredData={[
     toolItemList(categoryTools),
     breadcrumbs([
-      { name: 'Directory', path: '' },
+      { name: 'Tools', path: '' },
       {
         name: category,
         path: `categories/${category.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}`,
