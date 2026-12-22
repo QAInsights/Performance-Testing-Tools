@@ -156,14 +156,18 @@ test('Resources returns after resizing wide with the drawer open', async ({
   await page.setViewportSize({ width: 800, height: 900 });
   await page.goto(sitePath());
 
-  const menuToggle = page.getByRole('button', { name: 'Navigation' });
-  const drawer = page.getByRole('dialog', { name: 'Navigation' });
+  const menuToggle = page.locator('.menu-toggle');
+  const drawer = page.locator('#nav-drawer');
   await menuToggle.click();
   await expect(drawer).toBeVisible();
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(drawer).toBeHidden();
-  await expect(drawer).not.toHaveAttribute('open');
+  await expect
+    .poll(() =>
+      drawer.evaluate((element) => (element as HTMLDialogElement).open),
+    )
+    .toBe(false);
   await expect(menuToggle).toHaveAttribute('aria-expanded', 'false');
 
   const resources = page.getByRole('button', { name: 'Resources' });
