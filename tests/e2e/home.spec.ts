@@ -153,7 +153,9 @@ test('browser Back restores comparison picks edited on a profile', async ({
   await compare.click();
   await page.goBack();
 
-  await expect(page.locator('[data-compare="apache-jmeter"]')).not.toBeChecked();
+  await expect(
+    page.locator('[data-compare="apache-jmeter"]'),
+  ).not.toBeChecked();
   await expect(page.locator('#tray')).toHaveAttribute('aria-hidden', 'true');
   await expect(page).not.toHaveURL(/rig=/);
 });

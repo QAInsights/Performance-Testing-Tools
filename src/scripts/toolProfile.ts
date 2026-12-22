@@ -121,14 +121,11 @@ for (const profile of profiles) {
   const activateHashTarget = (fallbackToInitialTab = false) => {
     const id = hashId();
     const target = hashTarget(id);
-    const targetTab = target
-      ?.closest<HTMLElement>('[data-profile-panel]')
+    const targetTab = target?.closest<HTMLElement>('[data-profile-panel]')
       ?.dataset.profilePanel;
     if (target && targetTab && availableTabs.has(targetTab)) {
       activate(targetTab, false);
-      requestAnimationFrame(() =>
-        target.scrollIntoView({ block: 'center' }),
-      );
+      requestAnimationFrame(() => target.scrollIntoView({ block: 'center' }));
       return;
     }
     if (availableTabs.has(id)) activate(id, false);

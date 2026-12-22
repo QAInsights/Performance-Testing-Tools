@@ -111,9 +111,7 @@ const profileTabs = [
   ...(review ? [{ id: 'review', label: 'Review' }] : []),
   { id: 'specs', label: 'Specs' },
   { id: 'faq', label: 'Q&A' },
-  ...(hasAlternatives
-    ? [{ id: 'alternatives', label: 'Alternatives' }]
-    : []),
+  ...(hasAlternatives ? [{ id: 'alternatives', label: 'Alternatives' }] : []),
 ];
 const availableTabs = profileTabs.map((tab) => tab.id);
 ---
@@ -661,9 +659,8 @@ const availableTabs = profileTabs.map((tab) => tab.id);
   const anchor = document.getElementById(
     reviewFaqAlias ? 'review-faq' : requestedProfileTab,
   );
-  const panelTab = anchor
-    ?.closest('[data-profile-panel]')
-    ?.dataset.profilePanel;
+  const panelTab = anchor?.closest('[data-profile-panel]')?.dataset
+    .profilePanel;
   const legacyProfileTabs = {
     verdict: 'overview',
     'pros-cons': initialTab === 'review' ? 'review' : 'overview',
@@ -674,9 +671,7 @@ const availableTabs = profileTabs.map((tab) => tab.id);
     'review-faq': 'review',
   };
   const requestedOrLegacyTab =
-    panelTab ??
-    legacyProfileTabs[requestedProfileTab] ??
-    requestedProfileTab;
+    panelTab ?? legacyProfileTabs[requestedProfileTab] ?? requestedProfileTab;
   const activeProfileTab = availableTabs.includes(requestedOrLegacyTab)
     ? requestedOrLegacyTab
     : initialTab;

@@ -202,9 +202,7 @@ test('comparison share links include the session-stored tool selection', async (
   expect(copied).toBeDefined();
   const shareUrl = new URL(copied!);
   expect(shareUrl.pathname).toBe(sitePath('compare/'));
-  expect(shareUrl.searchParams.get('tools')).toBe(
-    'apache-jmeter,grafana-k6',
-  );
+  expect(shareUrl.searchParams.get('tools')).toBe('apache-jmeter,grafana-k6');
 });
 
 test('About footer Back to top scrolls to the page start', async ({ page }) => {
