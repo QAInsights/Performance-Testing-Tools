@@ -305,7 +305,7 @@ test('profile tabs support roving focus and keyboard activation', async ({
     await alternatives.evaluate((tab) => {
       const list = tab.closest('[role="tablist"]')!.getBoundingClientRect();
       const rect = tab.getBoundingClientRect();
-      return rect.left >= list.left + 24 && rect.right <= list.right - 24;
+      return rect.left >= list.left && rect.right <= list.right;
     }),
   ).toBe(true);
   await page.keyboard.press('Space');

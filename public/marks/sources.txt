@@ -121,3 +121,8 @@ stormforger-128.png  https://avatars.githubusercontent.com/stormforger — Offic
 stresstimulus-128.png  https://www.stresstimulus.com/image/stresstimulus_logo.png — Symbol cropped from the official logo; trademarks belong to their owner.
 vegaload.svg  https://github.com/vegaload/vegaload (website/static/img/favicon.svg) — Official project icon; trademarks belong to their owner.
 ycsb-128.png  https://github.com/brianfrankcooper/YCSB (doc/images/ycsblogo-small.png) — Official project logo, square-padded; trademarks belong to their owner.
+os-windows.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/windows11/windows11-original.svg — Windows logo; Microsoft trademark.
+os-macos.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/apple/apple-original.svg — Apple logo; Apple trademark.
+os-linux.png  https://upload.wikimedia.org/wikipedia/commons/3/35/Tux.svg — Tux by Larry Ewing (lewing@isc.tamu.edu) and The GIMP.
+os-freebsd.svg  https://cdn.jsdelivr.net/npm/simple-icons@13/icons/freebsd.svg — Simple Icons CC0 artwork; FreeBSD Foundation trademark.
+feather-wand.svg  https://jmeter.ai/favicon.svg — Feather Wand mark by JMeter.ai (QAInsights).

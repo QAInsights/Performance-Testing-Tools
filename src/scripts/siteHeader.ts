@@ -6,10 +6,6 @@ const resourcesMenu = resources?.querySelector<HTMLElement>('#resources-menu');
 const menuToggle = header?.querySelector<HTMLButtonElement>('.menu-toggle');
 const drawer = header?.querySelector<HTMLDialogElement>('#nav-drawer');
 const drawerPanel = drawer?.querySelector<HTMLElement>('.nav-drawer-panel');
-const mobileResources = drawer?.querySelector<HTMLElement>('.mobile-resources');
-const mobileResourcesToggle = drawer?.querySelector<HTMLButtonElement>(
-  '.mobile-resources-toggle',
-);
 const wideLayout = matchMedia('(min-width: 961px)');
 const anchorPositioning =
   CSS.supports('position-anchor', '--resources-trigger') &&
@@ -21,9 +17,7 @@ if (
   resourcesMenu &&
   menuToggle &&
   drawer &&
-  drawerPanel &&
-  mobileResources &&
-  mobileResourcesToggle
+  drawerPanel
 ) {
   let previewOpen = false;
   let pinned = false;
@@ -50,26 +44,6 @@ if (
     );
     resourcesMenu.style.left = `${left}px`;
     resourcesMenu.style.top = `${Math.max(margin, top)}px`;
-  };
-
-  const syncResourcesLayout = () => {
-    if (wideLayout.matches) {
-      if (drawer.open) drawer.close();
-      resources.append(resourcesMenu);
-      resourcesMenu.removeAttribute('hidden');
-      resourcesMenu.setAttribute('popover', 'auto');
-      mobileResourcesToggle.setAttribute('aria-expanded', 'false');
-      return;
-    }
-
-    if (resourcesMenu.matches(':popover-open')) resourcesMenu.hidePopover();
-    resourcesMenu.removeAttribute('popover');
-    resourcesMenu.hidden = true;
-    resourcesMenu.style.removeProperty('left');
-    resourcesMenu.style.removeProperty('top');
-    mobileResources.append(resourcesMenu);
-    resourcesTrigger.setAttribute('aria-expanded', 'false');
-    mobileResourcesToggle.setAttribute('aria-expanded', 'false');
   };
 
   resourcesMenu.addEventListener('toggle', () => {
@@ -158,10 +132,6 @@ if (
 
   drawer.addEventListener('close', () => {
     syncDrawerExpandedState();
-    if (!wideLayout.matches) {
-      mobileResourcesToggle.setAttribute('aria-expanded', 'false');
-      resourcesMenu.hidden = true;
-    }
   });
 
   if (!('command' in HTMLButtonElement.prototype)) {
@@ -179,13 +149,6 @@ if (
     link.addEventListener('click', () => {
       if (drawer.open) drawer.close();
     });
-  });
-
-  mobileResourcesToggle.addEventListener('click', () => {
-    const expanded =
-      mobileResourcesToggle.getAttribute('aria-expanded') !== 'true';
-    mobileResourcesToggle.setAttribute('aria-expanded', String(expanded));
-    resourcesMenu.hidden = !expanded;
   });
 
   if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -214,10 +177,8 @@ if (
 
   wideLayout.addEventListener('change', () => {
     if (resourcesMenu.matches(':popover-open')) resourcesMenu.hidePopover();
-    syncResourcesLayout();
+    if (wideLayout.matches && drawer.open) drawer.close();
   });
-
-  syncResourcesLayout();
 
   window.addEventListener('resize', () => {
     if (!anchorPositioning && resourcesMenu.matches(':popover-open'))

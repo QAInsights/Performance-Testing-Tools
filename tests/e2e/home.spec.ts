@@ -80,11 +80,7 @@ test('loads more profiles on scroll and retries a failed batch', async ({
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(24);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Navigation' }).click();
-  await page
-    .getByRole('dialog', { name: 'Navigation' })
-    .getByRole('link', { name: 'Skip to footer' })
-    .click();
+  await page.locator('a.skip[href="#footer"]').press('Enter');
   await expect(page.locator('#footer')).toBeFocused();
   await expect(page.locator('#footer')).toBeInViewport();
   expect(requests).toBeGreaterThanOrEqual(2);
@@ -349,14 +345,20 @@ test('a pending scroll batch cannot move the footer out of view', async ({
   await page.locator('.pager').scrollIntoViewIfNeeded();
   await request;
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Navigation' }).click();
-  await page
-    .getByRole('dialog', { name: 'Navigation' })
-    .getByRole('link', { name: 'Skip to footer' })
-    .click();
+  await page.locator('a.skip[href="#footer"]').press('Enter');
   await expect(page.locator('#footer')).toBeFocused();
   release();
   await expect(page.locator('#tiles')).not.toHaveAttribute('aria-busy', 'true');
   await expect(page.locator('#footer')).toBeInViewport();
   await expect(page.locator('[data-tool-card]')).toHaveCount(12);
+});
+
+test('comparison pages open the directory with the pair selected', async ({
+  page,
+}) => {
+  await page.goto(sitePath('vs/grafana-k6-vs-loadrunner-professional/'));
+  await page.getByRole('link', { name: 'Choose a third tool' }).click();
+  await expect(page.locator('#pickCount')).toHaveText('2');
+  await page.locator('[data-compare="apache-jmeter"]').first().check();
+  await expect(page.locator('#pickCount')).toHaveText('3');
 });
