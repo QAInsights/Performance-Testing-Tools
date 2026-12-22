@@ -42,6 +42,10 @@ body {
   overflow-wrap: break-word;
 }
 
+body:has([data-ea-style='fixedfooter'].loaded) {
+  padding-bottom: var(--ea-float-h, 0px);
+}
+
 img,
 video {
   max-inline-size: 100%;
