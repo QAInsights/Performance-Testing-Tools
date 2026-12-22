@@ -54,6 +54,7 @@ if (
 
   const syncResourcesLayout = () => {
     if (wideLayout.matches) {
+      if (drawer.open) drawer.close();
       resources.append(resourcesMenu);
       resourcesMenu.removeAttribute('hidden');
       resourcesMenu.setAttribute('popover', 'auto');
@@ -161,8 +162,10 @@ if (
 
   drawer.addEventListener('close', () => {
     menuToggle.setAttribute('aria-expanded', 'false');
-    mobileResourcesToggle.setAttribute('aria-expanded', 'false');
-    resourcesMenu.hidden = true;
+    if (!wideLayout.matches) {
+      mobileResourcesToggle.setAttribute('aria-expanded', 'false');
+      resourcesMenu.hidden = true;
+    }
   });
 
   drawer.querySelectorAll('nav a').forEach((link) => {
@@ -203,7 +206,6 @@ if (
   }
 
   wideLayout.addEventListener('change', () => {
-    if (drawer.open) drawer.close();
     if (resourcesMenu.matches(':popover-open')) resourcesMenu.hidePopover();
     syncResourcesLayout();
   });

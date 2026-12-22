@@ -150,6 +150,29 @@ test('mobile drawer dimensions, dismissal, resources, and footer link', async ({
   await expect(page.locator('#footer')).toBeInViewport();
 });
 
+test('Resources returns after resizing wide with the drawer open', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await page.goto(sitePath());
+
+  const menuToggle = page.getByRole('button', { name: 'Navigation' });
+  const drawer = page.getByRole('dialog', { name: 'Navigation' });
+  await menuToggle.click();
+  await expect(drawer).toBeVisible();
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(drawer).toBeHidden();
+  await expect(drawer).not.toHaveAttribute('open');
+  await expect(menuToggle).toHaveAttribute('aria-expanded', 'false');
+
+  const resources = page.getByRole('button', { name: 'Resources' });
+  const menu = page.locator('#resources-menu');
+  await resources.hover();
+  await expect(menu).toBeVisible();
+  await expect(drawer).toBeHidden();
+});
+
 test('reduced motion still opens and closes navigation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 900 });
