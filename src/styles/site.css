@@ -2,12 +2,12 @@
   box-sizing: border-box;
   border: var(--perf-rule);
   border-radius: 8px;
-  background: var(--perf-paper);
   object-fit: contain;
 }
 
 .perf img.logo {
   padding: 4px;
+  background: var(--perf-paper);
 }
 
 .perf .page-shell {
