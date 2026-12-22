@@ -42,7 +42,12 @@ const mobile = matchMedia('(max-width:960px)');
 let filterDraft: Filter[] = [],
   delay: ReturnType<typeof setTimeout>;
 const params = new URLSearchParams(location.search);
-state.tab = params.get('tab') === 'Saved' ? 'Saved' : 'All tools';
+const requestedTab = params.get('tab');
+state.tab = Array.from(document.querySelectorAll<HTMLElement>('[data-tab]')).some(
+  (tab) => tab.dataset.tab === requestedTab,
+)
+  ? (requestedTab ?? 'All tools')
+  : 'All tools';
 const directoryReturnKey = 'ptt-directory-return';
 type DirectoryReturn = {
   href: string;

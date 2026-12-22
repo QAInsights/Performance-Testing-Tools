@@ -158,6 +158,16 @@ test('browser Back restores comparison picks edited on a profile', async ({
   await expect(page).not.toHaveURL(/rig=/);
 });
 
+test('directory accepts a tab selected from the URL', async ({ page }) => {
+  await page.goto(`${sitePath()}?tab=Reviewed`);
+
+  await expect(page.locator('[data-tab="Reviewed"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page).toHaveURL(/tab=Reviewed/);
+});
+
 test('a fresh visit to the directory starts at the top', async ({ page }) => {
   await page.goto(sitePath());
   await page.locator('[data-act=more]').click();
