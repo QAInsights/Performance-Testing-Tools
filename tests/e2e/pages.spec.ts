@@ -427,6 +427,108 @@ test('the profile glance stays below the header while scrolling', async ({
   );
 });
 
+test('mobile profile headers align details and actions at 320px and 390px', async ({
+  page,
+}) => {
+  for (const slug of ['apache-jmeter', 'rational-performance-tester']) {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(sitePath(`tools/${slug}/`));
+
+      const layout = await page.evaluate(() => {
+        const mark = document.querySelector<HTMLElement>('.profile-mark')!;
+        const heading = document.querySelector<HTMLElement>(
+          '.profile-heading h1',
+        )!;
+        const vendor = document.querySelector<HTMLElement>('.profile-vendor')!;
+        const firstTag =
+          document.querySelector<HTMLElement>('.profile-tags li')!;
+        const actions =
+          document.querySelector<HTMLElement>('.profile-actions')!;
+        const primary = actions.querySelector<HTMLElement>(
+          '.profile-action--primary',
+        )!;
+        const visibleActions = Array.from(
+          actions.querySelectorAll<HTMLElement>('.profile-action'),
+        ).filter(
+          (action) =>
+            !action.hidden && getComputedStyle(action).display !== 'none',
+        );
+        const lastAction = visibleActions.at(-1)!;
+        const iconButtons = Array.from(
+          actions.querySelectorAll<HTMLElement>(
+            '.profile-action--icon, .profile-action--repository',
+          ),
+        ).filter(
+          (action) =>
+            !action.hidden && getComputedStyle(action).display !== 'none',
+        );
+        const rect = (element: HTMLElement) => {
+          const { left, right, top, bottom, width, height } =
+            element.getBoundingClientRect();
+          return { left, right, top, bottom, width, height };
+        };
+        const compareLink = document.querySelector<HTMLElement>(
+          '.profile-compare-link',
+        )!;
+        const primaryIcon = primary.querySelector('svg');
+
+        return {
+          mark: rect(mark),
+          heading: rect(heading),
+          vendor: rect(vendor),
+          firstTag: rect(firstTag),
+          actions: rect(actions),
+          primary: rect(primary),
+          lastAction: rect(lastAction),
+          iconButtons: iconButtons.map(rect),
+          actionScrollWidth: actions.scrollWidth,
+          actionClientWidth: actions.clientWidth,
+          pageScrollWidth: document.documentElement.scrollWidth,
+          viewportWidth: window.innerWidth,
+          compareGridColumn: getComputedStyle(compareLink).gridColumn,
+          compareJustifySelf: getComputedStyle(compareLink).justifySelf,
+          primaryIconIsAccessible:
+            primaryIcon?.getAttribute('aria-hidden') === 'true',
+        };
+      });
+
+      expect(
+        Math.abs(layout.vendor.left - layout.mark.left),
+      ).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(layout.firstTag.left - layout.mark.left),
+      ).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(layout.primary.left - layout.mark.left),
+      ).toBeLessThanOrEqual(1);
+      expect(layout.heading.left).toBeGreaterThanOrEqual(layout.mark.right - 1);
+      expect(
+        Math.abs(layout.actions.right - layout.lastAction.right),
+      ).toBeLessThanOrEqual(1);
+      expect(layout.primary.right).toBeLessThan(layout.lastAction.right);
+      expect(layout.iconButtons.length).toBeGreaterThanOrEqual(2);
+      expect(
+        layout.iconButtons.every(
+          ({ width: iconWidth, height: iconHeight }) =>
+            Math.abs(iconWidth - 44) <= 1 && Math.abs(iconHeight - 44) <= 1,
+        ),
+      ).toBe(true);
+      expect(layout.actionScrollWidth).toBeLessThanOrEqual(
+        layout.actionClientWidth,
+      );
+      expect(layout.pageScrollWidth).toBeLessThanOrEqual(layout.viewportWidth);
+      expect(layout.compareGridColumn).toBe('1 / -1');
+      expect(layout.compareJustifySelf).toBe('start');
+      expect(layout.primaryIconIsAccessible).toBe(true);
+
+      if (slug === 'apache-jmeter') {
+        expect(layout.iconButtons).toHaveLength(3);
+      }
+    }
+  }
+});
+
 test('capture required 1440px content screenshots', async ({ page }) => {
   test.skip(process.env.SAVE_NAV_SCREENSHOTS !== '1');
   await page.setViewportSize({ width: 1440, height: 900 });
