@@ -75,11 +75,7 @@ function checkbox(t: Entry, state: DirectoryState) {
   return `<label class="choose"><input type="checkbox" data-compare="${t.slug}" aria-label="Compare ${esc(t.name)}" ${on ? 'checked' : ''}><span>Compare</span></label>`;
 }
 export function facetOptions(tools: Entry[], key: Facet) {
-  const values = tools.flatMap((tool) => {
-    const field = tool[key];
-    return Array.isArray(field) ? realValues(field) : [field];
-  });
-  return [...new Set(values)].sort((a, b) =>
+  return [...new Set(tools.flatMap((tool) => tool[key]))].sort((a, b) =>
     key === 'category' ? 0 : a.localeCompare(b),
   );
 }
