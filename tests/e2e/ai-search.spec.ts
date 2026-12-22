@@ -122,6 +122,73 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
   expect(desktopTheme.titleWeight).toBe('600');
   expect(desktopTheme.urlColor).toBe('rgb(82, 91, 104)');
   expect(desktopTheme.resultBackground).toBe('rgb(255, 255, 255)');
+  await desktop.widget.locator('input').focus();
+  const inputFocus = await desktop.widget.evaluate((element) => {
+    const shadow = element.shadowRoot!;
+    const view = shadow.querySelector<HTMLElement>('.search-view')!;
+    const viewStyle = getComputedStyle(view);
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--perf-focus)';
+    document.body.append(probe);
+    const expectedFocusColor = getComputedStyle(probe).color;
+    probe.remove();
+    const ancestors = [];
+    for (let node: Element | null = element; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      ancestors.push({
+        selector: node.id
+          ? `#${node.id}`
+          : `.${node.classList.value.replace(/\s+/g, '.')}`,
+        boxShadow: style.boxShadow,
+        outlineWidth: style.outlineWidth,
+      });
+      if (node.classList.contains('controlbar')) break;
+    }
+    return {
+      outlineWidth: viewStyle.outlineWidth,
+      outlineStyle: viewStyle.outlineStyle,
+      outlineColor: viewStyle.outlineColor,
+      outlineOffset: viewStyle.outlineOffset,
+      boxShadow: viewStyle.boxShadow,
+      expectedFocusColor,
+      ancestors,
+    };
+  });
+  expect(inputFocus.outlineWidth).toBe('2px');
+  expect(inputFocus.outlineStyle).toBe('solid');
+  expect(inputFocus.outlineColor).toBe(inputFocus.expectedFocusColor);
+  expect(inputFocus.outlineOffset).toBe('-2px');
+  expect(inputFocus.boxShadow).toBe('none');
+  expect(
+    inputFocus.ancestors.every(
+      (ancestor) =>
+        ancestor.boxShadow === 'none' &&
+        Number.parseFloat(ancestor.outlineWidth) === 0,
+    ),
+  ).toBe(true);
+
+  const submitButton = desktop.widget.locator('.search-submit-button');
+  await desktop.widget.locator('input').press('Tab');
+  await expect(submitButton).toBeFocused();
+  await expect(submitButton).toHaveCSS('outline-width', '2px');
+  const buttonFocus = await desktop.widget.evaluate((element) => {
+    const shadow = element.shadowRoot!;
+    const button = shadow.querySelector<HTMLElement>('.search-submit-button')!;
+    const view = shadow.querySelector<HTMLElement>('.search-view')!;
+    return {
+      buttonOutlineWidth: getComputedStyle(button).outlineWidth,
+      buttonOutlineOffset: getComputedStyle(button).outlineOffset,
+      viewOutlineWidth: getComputedStyle(view).outlineWidth,
+      viewBoxShadow: getComputedStyle(view).boxShadow,
+    };
+  });
+  expect(buttonFocus).toEqual({
+    buttonOutlineWidth: '2px',
+    buttonOutlineOffset: '-4px',
+    viewOutlineWidth: '2px',
+    viewBoxShadow: 'none',
+  });
+
   await page.getByRole('button', { name: 'Local search' }).focus();
   const borderBottomColor = await desktop.widget.evaluate(
     (element) =>

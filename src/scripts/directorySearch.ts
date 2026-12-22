@@ -63,8 +63,11 @@ export function initSearch(
         const style = document.createElement('style');
         style.dataset.pttSearchOverrides = 'true';
         style.textContent = [
-          '.search-view{box-sizing:border-box;min-height:48px;border:0;border-bottom:1px solid var(--perf-line)!important;border-radius:0;background:var(--perf-field);box-shadow:none;}',
-          '.search-view:focus-within{outline:2px solid var(--search-snippet-focus-ring);outline-offset:-2px;}',
+          '.search-view{box-sizing:border-box;min-height:48px;border:0;border-bottom:1px solid var(--perf-line)!important;border-radius:0;background:var(--perf-field);box-shadow:none!important;}',
+          '.search-view:focus-within{outline:2px solid var(--perf-focus)!important;outline-offset:-2px!important;box-shadow:none!important;}',
+          '.search-input:focus{outline:none!important;box-shadow:none!important;}',
+          '.button:focus{box-shadow:none!important;}',
+          '.button:focus-visible{outline:2px solid var(--perf-focus)!important;outline-offset:-4px!important;box-shadow:none!important;}',
           '.search-input-wrapper{min-width:0;height:48px;}',
           '.search-input{font:inherit;height:100%;min-width:0;padding-right:34px;}',
           '.search-view:has(.search-input:placeholder-shown) .search-content{display:none;}',

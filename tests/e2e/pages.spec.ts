@@ -277,6 +277,318 @@ test('answer panels and the profile sidebar size to their content', async ({
   }
 });
 
+test('alternatives Answer box fits its paragraph width', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath('alternatives/grafana-k6/'));
+
+  const dimensions = await page
+    .locator('.guide-answer.alternatives-answer')
+    .evaluate((element) => {
+      const paragraph = element.querySelector('p:last-child')!;
+      const main = element.closest('main')!;
+      const boxRect = element.getBoundingClientRect();
+      const paragraphRect = paragraph.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      const padding =
+        Number.parseFloat(style.paddingInlineStart) +
+        Number.parseFloat(style.paddingInlineEnd);
+
+      return {
+        rightEdgeGap: Math.abs(boxRect.right - paragraphRect.right),
+        allowedGap: padding + 2,
+        width: boxRect.width,
+        mainWidth: main.getBoundingClientRect().width,
+      };
+    });
+
+  expect(dimensions.rightEdgeGap).toBeLessThanOrEqual(dimensions.allowedGap);
+  expect(dimensions.width).toBeLessThan(dimensions.mainWidth);
+});
+
+test('Review commands have no whitespace outside the code text', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath('tools/grafana-k6/'));
+  await page.getByRole('tab', { name: 'Review' }).click();
+
+  const pre = page.locator('[data-profile-panel="review"] .profile-commands');
+  const code = pre.locator('code');
+  await expect(pre).toBeVisible();
+
+  const [preText, codeText] = await Promise.all([
+    pre.textContent(),
+    code.textContent(),
+  ]);
+  expect(codeText?.startsWith('$ ')).toBe(true);
+  expect(codeText).toBe(codeText?.trimEnd());
+  expect(preText).toBe(codeText);
+});
+
+test('Azure profile Answer summary continues in Overview', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath('tools/azure-load-testing/'));
+
+  const dimensions = await page.locator('.profile-answer').evaluate((box) => {
+    const paragraph = box.querySelector('p')!;
+    const paragraphRect = paragraph.getBoundingClientRect();
+    const boxRect = box.getBoundingClientRect();
+    const style = getComputedStyle(box);
+    const answerText = paragraph.textContent?.trim() ?? '';
+
+    return {
+      answerText,
+      overviewText:
+        document.querySelector('#panel-overview')?.textContent?.trim() ?? '',
+      wordCount: answerText.split(/\s+/).filter(Boolean).length,
+      rightEdgeGap: boxRect.right - paragraphRect.right,
+      allowedGap: Number.parseFloat(style.paddingInlineEnd) + 2,
+    };
+  });
+
+  expect(dimensions.wordCount).toBeLessThanOrEqual(55);
+  expect(dimensions.rightEdgeGap).toBeLessThanOrEqual(dimensions.allowedGap);
+  expect(dimensions.overviewText).toContain(
+    'It abstracts infrastructure management',
+  );
+  expect(dimensions.answerText).not.toContain(
+    'It abstracts infrastructure management',
+  );
+});
+
+test('Azure profile chips wrap and keep tabs above the fold on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(sitePath('tools/azure-load-testing/'));
+
+  const azure = tools.find((tool) => tool.slug === 'azure-load-testing')!;
+  const metrics = await page.evaluate(() => {
+    const tags = document.querySelector('.profile-tags')!;
+    const answer = document.querySelector('.profile-answer p')!;
+    const tab = document.querySelector('.profile-tab')!;
+    return {
+      tagTexts: Array.from(tags.querySelectorAll('li')).map(
+        (tag) => tag.textContent?.trim() ?? '',
+      ),
+      scrollWidth: tags.scrollWidth,
+      clientWidth: tags.clientWidth,
+      firstTabTop: tab.getBoundingClientRect().top,
+      answerWords:
+        answer.textContent?.trim().split(/\s+/).filter(Boolean).length ?? 0,
+    };
+  });
+
+  expect(
+    metrics.tagTexts.some((text) => text.includes(azure.pricingModel)),
+  ).toBe(false);
+  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
+  expect(metrics.firstTabTop).toBeLessThan(844);
+  expect(metrics.answerWords).toBeLessThanOrEqual(55);
+});
+
+test('an un-enriched profile does not repeat its Answer in Overview', async ({
+  page,
+}) => {
+  await page.goto(sitePath('tools/jmeterhub/'));
+
+  const answerText = (
+    await page.locator('.profile-answer p').textContent()
+  )?.trim();
+  const overviewText = (
+    await page.locator('#panel-overview').textContent()
+  )?.trim();
+
+  expect(answerText).toBeTruthy();
+  expect(overviewText).not.toContain(answerText);
+});
+
+test('the profile glance stays below the header while scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath('tools/azure-load-testing/'));
+
+  const dimensions = await page.evaluate(() => {
+    window.scrollTo(0, 1200);
+    const glance = document.querySelector('.profile-glance')!;
+    const header = document.querySelector('.site-header')!;
+    return {
+      glanceTop: glance.getBoundingClientRect().top,
+      headerHeight: header.getBoundingClientRect().height,
+      scrollY: window.scrollY,
+    };
+  });
+
+  expect(dimensions.scrollY).toBeGreaterThanOrEqual(1200);
+  expect(dimensions.glanceTop).toBeGreaterThan(0);
+  expect(dimensions.glanceTop).toBeLessThanOrEqual(
+    dimensions.headerHeight + 40,
+  );
+});
+
+test('mobile profile headers align details and actions at 320px and 390px', async ({
+  page,
+}) => {
+  for (const slug of ['apache-jmeter', 'rational-performance-tester']) {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(sitePath(`tools/${slug}/`));
+
+      const layout = await page.evaluate(() => {
+        const mark = document.querySelector<HTMLElement>('.profile-mark')!;
+        const heading = document.querySelector<HTMLElement>(
+          '.profile-heading h1',
+        )!;
+        const vendor = document.querySelector<HTMLElement>('.profile-vendor')!;
+        const firstTag =
+          document.querySelector<HTMLElement>('.profile-tags li')!;
+        const actions =
+          document.querySelector<HTMLElement>('.profile-actions')!;
+        const primary = actions.querySelector<HTMLElement>(
+          '.profile-action--primary',
+        )!;
+        const visibleActions = Array.from(
+          actions.querySelectorAll<HTMLElement>('.profile-action'),
+        ).filter(
+          (action) =>
+            !action.hidden && getComputedStyle(action).display !== 'none',
+        );
+        const lastAction = visibleActions.at(-1)!;
+        const iconButtons = Array.from(
+          actions.querySelectorAll<HTMLElement>(
+            '.profile-action--icon, .profile-action--repository',
+          ),
+        ).filter(
+          (action) =>
+            !action.hidden && getComputedStyle(action).display !== 'none',
+        );
+        const rect = (element: HTMLElement) => {
+          const { left, right, top, bottom, width, height } =
+            element.getBoundingClientRect();
+          return { left, right, top, bottom, width, height };
+        };
+        const compareLink = document.querySelector<HTMLElement>(
+          '.profile-compare-link',
+        )!;
+        const primaryIcon = primary.querySelector('svg');
+
+        return {
+          mark: rect(mark),
+          heading: rect(heading),
+          vendor: rect(vendor),
+          firstTag: rect(firstTag),
+          actions: rect(actions),
+          primary: rect(primary),
+          lastAction: rect(lastAction),
+          iconButtons: iconButtons.map(rect),
+          actionScrollWidth: actions.scrollWidth,
+          actionClientWidth: actions.clientWidth,
+          pageScrollWidth: document.documentElement.scrollWidth,
+          viewportWidth: window.innerWidth,
+          compareGridColumn: getComputedStyle(compareLink).gridColumn,
+          compareJustifySelf: getComputedStyle(compareLink).justifySelf,
+          primaryIconIsAccessible:
+            primaryIcon?.getAttribute('aria-hidden') === 'true',
+        };
+      });
+
+      expect(
+        Math.abs(layout.vendor.left - layout.mark.left),
+      ).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(layout.firstTag.left - layout.mark.left),
+      ).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(layout.primary.left - layout.mark.left),
+      ).toBeLessThanOrEqual(1);
+      expect(layout.heading.left).toBeGreaterThanOrEqual(layout.mark.right - 1);
+      expect(
+        Math.abs(layout.actions.right - layout.lastAction.right),
+      ).toBeLessThanOrEqual(1);
+      expect(layout.primary.right).toBeLessThan(layout.lastAction.right);
+      expect(layout.iconButtons.length).toBeGreaterThanOrEqual(2);
+      expect(
+        layout.iconButtons.every(
+          ({ width: iconWidth, height: iconHeight }) =>
+            Math.abs(iconWidth - 44) <= 1 && Math.abs(iconHeight - 44) <= 1,
+        ),
+      ).toBe(true);
+      expect(layout.actionScrollWidth).toBeLessThanOrEqual(
+        layout.actionClientWidth,
+      );
+      expect(layout.pageScrollWidth).toBeLessThanOrEqual(layout.viewportWidth);
+      expect(layout.compareGridColumn).toBe('1 / -1');
+      expect(layout.compareJustifySelf).toBe('start');
+      expect(layout.primaryIconIsAccessible).toBe(true);
+
+      if (slug === 'apache-jmeter') {
+        expect(layout.iconButtons).toHaveLength(3);
+      }
+    }
+  }
+});
+
+test('profile tabs and section headings have decorative icons and unchanged labels', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath('tools/azure-load-testing/'));
+
+  const iconCounts = await page.evaluate(() => ({
+    headings: Array.from(document.querySelectorAll('.profile-shell h2')).map(
+      (heading) => ({
+        label: heading.textContent?.trim(),
+        count: heading.querySelectorAll('svg[aria-hidden="true"]').length,
+      }),
+    ),
+    tabs: Array.from(
+      document.querySelectorAll<HTMLElement>('.profile-tabs [role="tab"]'),
+    ).map((tab) => ({
+      label: tab.textContent?.trim(),
+      count: tab.querySelectorAll('svg[aria-hidden="true"]').length,
+      whiteSpace: getComputedStyle(tab).whiteSpace,
+    })),
+  }));
+
+  expect(iconCounts.headings.length).toBeGreaterThan(0);
+  expect(iconCounts.headings.every(({ count }) => count === 1)).toBe(true);
+  expect(iconCounts.tabs).toEqual([
+    { label: 'Overview', count: 1, whiteSpace: 'nowrap' },
+    { label: 'Review', count: 1, whiteSpace: 'nowrap' },
+    { label: 'Specs', count: 1, whiteSpace: 'nowrap' },
+    { label: 'Q&A', count: 1, whiteSpace: 'nowrap' },
+    { label: 'Alternatives', count: 1, whiteSpace: 'nowrap' },
+  ]);
+
+  for (const label of ['Overview', 'Review', 'Specs', 'Q&A', 'Alternatives']) {
+    await expect(
+      page.getByRole('tab', { name: label, exact: true }),
+    ).toHaveCount(1);
+  }
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.waitForFunction(() => {
+    const tabs = document.querySelector<HTMLElement>('.profile-tabs');
+    return Boolean(tabs && tabs.scrollWidth > tabs.clientWidth);
+  });
+  const mobileTabs = await page.locator('.profile-tabs').evaluate((tabs) => ({
+    clientWidth: tabs.clientWidth,
+    scrollWidth: tabs.scrollWidth,
+    overflowX: getComputedStyle(tabs).overflowX,
+    maskImage: getComputedStyle(tabs).maskImage,
+    pageScrollWidth: document.documentElement.scrollWidth,
+    viewportWidth: window.innerWidth,
+  }));
+
+  expect(mobileTabs.overflowX).toBe('auto');
+  expect(mobileTabs.scrollWidth).toBeGreaterThan(mobileTabs.clientWidth);
+  expect(mobileTabs.maskImage).not.toBe('none');
+  expect(mobileTabs.pageScrollWidth).toBeLessThanOrEqual(
+    mobileTabs.viewportWidth,
+  );
+});
+
 test('capture required 1440px content screenshots', async ({ page }) => {
   test.skip(process.env.SAVE_NAV_SCREENSHOTS !== '1');
   await page.setViewportSize({ width: 1440, height: 900 });

@@ -344,8 +344,8 @@ test('a pending scroll batch cannot move the footer out of view', async ({
     await blocked;
     await route.continue();
   });
-  await page.goto(sitePath());
   const request = page.waitForRequest('**/catalog/1.json');
+  await page.goto(sitePath());
   await page.locator('.pager').scrollIntoViewIfNeeded();
   await request;
   await page.setViewportSize({ width: 390, height: 844 });

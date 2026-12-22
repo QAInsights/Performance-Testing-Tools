@@ -162,8 +162,8 @@ test('mobile profile keeps actions in one row and tabs above the fold', async ({
     };
   });
   expect(tile).toEqual({
-    width: 56,
-    height: 56,
+    width: 48,
+    height: 48,
     padding: '8px',
     imageFits: true,
   });

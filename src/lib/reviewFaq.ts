@@ -4,20 +4,27 @@ import type { FaqItem } from './toolFaq';
 import { clampAnswer } from './toolFaq';
 import { seoYear } from './pageMeta';
 
+export function asSentence(value: string): string {
+  const trimmed = value.replace(/\s+/g, ' ').trim();
+  if (!trimmed) return '';
+
+  const sentence = `${trimmed.slice(0, 1).toUpperCase()}${trimmed.slice(1)}`;
+  return /[.!?](?:[)"'”’\]]*)$/.test(sentence) ? sentence : `${sentence}.`;
+}
+
 const firstSentences = (value: string, count: number) => {
   const sentences = value.match(/[^.!?]+[.!?](?=\s|$)/g) || [];
   return sentences.slice(0, count).join(' ').trim() || value.trim();
 };
 
 const reviewAnswer = (text: string, suffix: string) => {
-  const clean = text.replace(/\s+/g, ' ').trim();
+  const clean = asSentence(text);
   let expanded =
     clean.split(/\s+/).filter(Boolean).length >= 40
       ? clean
-      : `${clean} ${suffix}`;
+      : `${clean} ${asSentence(suffix)}`;
   if (expanded.split(/\s+/).filter(Boolean).length < 40) {
-    expanded +=
-      ' Compare the current documentation, operating model, and total cost with the project requirements before making a final decision.';
+    expanded += ` ${asSentence('Compare the current documentation, operating model, and total cost with the project requirements before making a final decision')}`;
   }
   return clampAnswer(expanded, 40, 80);
 };
@@ -27,21 +34,26 @@ export function buildReviewFaq(tool: Tool, review: ToolReview): FaqItem[] {
     {
       question: `Is ${tool.name} worth it in ${seoYear}?`,
       answer: reviewAnswer(
-        `${firstSentences(review.verdict, 2)} ${review.pickWhen[0]}`,
+        [
+          asSentence(firstSentences(review.verdict, 2)),
+          asSentence(review.pickWhen[0]),
+        ]
+          .filter(Boolean)
+          .join(' '),
         `That makes it worth considering when the team's workload and authoring model match these strengths.`,
       ),
     },
     {
       question: `When should you pick ${tool.name}?`,
       answer: reviewAnswer(
-        review.pickWhen.join(' '),
+        review.pickWhen.map(asSentence).join(' '),
         `Together, these are the clearest signals that ${tool.name} fits the project.`,
       ),
     },
     {
       question: `When should you skip ${tool.name}?`,
       answer: reviewAnswer(
-        review.skipWhen.join(' '),
+        review.skipWhen.map(asSentence).join(' '),
         `Treat these constraints as reasons to compare alternatives before committing to ${tool.name}.`,
       ),
     },
@@ -53,7 +65,7 @@ export function buildReviewFaq(tool: Tool, review: ToolReview): FaqItem[] {
     items.push({
       question: `Does ${tool.name} have AI features?`,
       answer: reviewAnswer(
-        aiRating.note,
+        asSentence(aiRating.note),
         `Check the current product documentation before relying on these capabilities in production.`,
       ),
     });
