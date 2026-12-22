@@ -352,3 +352,13 @@ test('a pending scroll batch cannot move the footer out of view', async ({
   await expect(page.locator('#footer')).toBeInViewport();
   await expect(page.locator('[data-tool-card]')).toHaveCount(12);
 });
+
+test('comparison pages open the directory with the pair selected', async ({
+  page,
+}) => {
+  await page.goto(sitePath('vs/grafana-k6-vs-loadrunner-professional/'));
+  await page.getByRole('link', { name: 'Choose a third tool' }).click();
+  await expect(page.locator('#pickCount')).toHaveText('2');
+  await page.locator('[data-compare="apache-jmeter"]').first().check();
+  await expect(page.locator('#pickCount')).toHaveText('3');
+});

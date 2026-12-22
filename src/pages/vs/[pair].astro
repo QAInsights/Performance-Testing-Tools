@@ -224,14 +224,14 @@ const compareQuery = [left.slug, right.slug].sort().join(',');
         </section>
         <section class="vs-card vs-card--dark">
           <h2>Add a third tool</h2>
-          <p>Open this pair in the Test Rig and compare up to three tools.</p>
+          <p>This pair is already selected in the directory. Pick one more.</p>
           <a
             class="vs-action vs-action--primary"
-            href={siteUrl(`compare?tools=${compareQuery}`)}
+            href={siteUrl(`?rig=${compareQuery}`)}
             rel="nofollow"
             data-analytics-event="vs_compare_click"
             data-analytics-pair={spec.pairPath}
-            data-analytics-placement="vs">Open Test Rig</a
+            data-analytics-placement="vs">Choose a third tool</a
           >
         </section>
         {
