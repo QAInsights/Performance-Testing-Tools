@@ -27,6 +27,7 @@ import { hubPeers } from '../lib/derivedComparisons';
 import {
   architectureLine,
   bestFor,
+  findSuccessorTool,
   notBestFor,
   splitAnswer,
 } from '../lib/toolEntity';
@@ -78,12 +79,7 @@ const overviewAbout = [
     paragraphs.push(paragraph);
     return paragraphs;
   }, []);
-const successorTool = tool.successor
-  ? tools.find(
-      (candidate) =>
-        candidate.name === tool.successor || candidate.slug === tool.successor,
-    )
-  : undefined;
+const successorTool = findSuccessorTool(tool.successor, tools, tool.slug);
 const hasWhatItIsContent =
   overviewAbout.length > 0 ||
   Boolean(enrichment?.features?.length) ||

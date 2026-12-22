@@ -71,6 +71,48 @@ export function splitAnswer(
   };
 }
 
+const normalizeSuccessor = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+export function findSuccessorTool(
+  successor: string | undefined,
+  catalog: Tool[],
+  selfSlug: string,
+): Tool | undefined {
+  if (!successor) return undefined;
+
+  const normalizedSuccessor = normalizeSuccessor(successor);
+  if (!normalizedSuccessor || normalizedSuccessor === 'no verified successor') {
+    return undefined;
+  }
+
+  const candidates = catalog.filter((candidate) => candidate.slug !== selfSlug);
+  const exactMatch = candidates.find(
+    (candidate) =>
+      normalizeSuccessor(candidate.name) === normalizedSuccessor ||
+      normalizeSuccessor(candidate.slug) === normalizedSuccessor,
+  );
+  if (exactMatch) return exactMatch;
+
+  let bestMatch: Tool | undefined;
+  let bestNameLength = 2;
+  for (const candidate of candidates) {
+    const normalizedName = normalizeSuccessor(candidate.name);
+    if (
+      normalizedName.length > bestNameLength &&
+      normalizedSuccessor.endsWith(` ${normalizedName}`)
+    ) {
+      bestMatch = candidate;
+      bestNameLength = normalizedName.length;
+    }
+  }
+  return bestMatch;
+}
+
 /** Visible AEO answer box (about 40-60 words). */
 export function toolAnswerBox(
   tool: Tool,

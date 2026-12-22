@@ -1,5 +1,54 @@
 import { describe, expect, it } from 'vitest';
-import { splitAnswer } from './toolEntity';
+import { tools } from '../data/tools';
+import { findSuccessorTool, splitAnswer } from './toolEntity';
+
+describe('findSuccessorTool', () => {
+  const expectedResolutions = [
+    ['flood', 'Tricentis NeoLoad', 'neoload'],
+    ['agileload', 'Quotium QTest', 'quotium-qtest'],
+    ['the-grinder', 'nGrinder', 'ngrinder'],
+    ['k6-cloud-legacy', 'Grafana Cloud k6', 'grafana-cloud-k6'],
+    ['llmperf', 'GuideLLM', 'guidellm'],
+  ];
+
+  it('resolves a vendor-prefixed successor to the catalog name', () => {
+    const flood = tools.find((tool) => tool.slug === 'flood')!;
+
+    expect(findSuccessorTool(flood.successor, tools, flood.slug)?.slug).toBe(
+      'neoload',
+    );
+  });
+
+  it('resolves every catalog successor with a distinct matching tool', () => {
+    const resolved = tools.flatMap((source) => {
+      if (!source.successor || source.successor === 'No verified successor') {
+        return [];
+      }
+      const match = findSuccessorTool(source.successor, tools, source.slug);
+      return match ? [[source.slug, source.successor, match.slug]] : [];
+    });
+
+    expect(resolved).toEqual(expectedResolutions);
+  });
+
+  it('returns undefined for the no-verified-successor sentinel', () => {
+    const source = tools.find(
+      (tool) => tool.successor === 'No verified successor',
+    )!;
+
+    expect(
+      findSuccessorTool(source.successor, tools, source.slug),
+    ).toBeUndefined();
+  });
+
+  it('never resolves a tool to itself', () => {
+    for (const source of tools.filter((tool) => tool.successor)) {
+      expect(
+        findSuccessorTool(source.successor, tools, source.slug)?.slug,
+      ).not.toBe(source.slug);
+    }
+  });
+});
 
 describe('splitAnswer', () => {
   it('keeps abbreviations, decimals, and versions inside sentences', () => {

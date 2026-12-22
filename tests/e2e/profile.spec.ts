@@ -232,6 +232,16 @@ test('non-active status stays compact on a narrow profile', async ({
   ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
 });
 
+test('Flood status links to the NeoLoad successor profile', async ({
+  page,
+}) => {
+  await page.goto(sitePath('tools/flood/'));
+
+  const successor = page.locator('.profile-status a');
+  await expect(successor).toHaveText('Tricentis NeoLoad');
+  await expect(successor).toHaveAttribute('href', sitePath('tools/neoload/'));
+});
+
 test('Rational Performance Tester keeps its compact status and tabs above the fold', async ({
   page,
 }) => {
