@@ -26,6 +26,8 @@ const list = (values: readonly string[], empty = 'Not recorded') => {
   const items = realValues(values);
   return items.length ? items.join(', ') : empty;
 };
+const recordedList = (values: readonly string[]) =>
+  values.length ? values.join(', ') : 'Not recorded';
 const firstSentence = (value: string) =>
   value.match(/^.*?[.!?](?:\s|$)/)?.[0].trim() || value.trim();
 export const answerBoxSplit = (value: string): string | undefined => {
@@ -84,8 +86,8 @@ export function toolMarkdown(
     `- License: ${tool.license} — ${tool.pricingModel}`,
     `- Deployment: ${tool.deployment}`,
     `- Status: ${tool.status}${tool.successor ? ` (successor: ${tool.successor})` : ''}`,
-    `- Scripting: ${list(tool.scriptingLanguages)}`,
-    `- Protocols: ${list(tool.protocols)}`,
+    `- Scripting: ${recordedList(tool.scriptingLanguages)}`,
+    `- Protocols: ${recordedList(tool.protocols)}`,
     `- OS support: ${list(tool.osSupport)}`,
     `- First released: ${tool.firstReleased ?? 'Not recorded'}`,
     latestLine,

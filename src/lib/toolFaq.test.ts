@@ -53,6 +53,19 @@ describe('tool FAQ content', () => {
     expect(limitations?.answer.toLowerCase()).toMatch(/discontinued/);
   });
 
+  it('treats recorded None protocols as present in known limitations', () => {
+    const jmeterhub = tools.find((tool) => tool.slug === 'jmeterhub')!;
+    const limitations = buildToolFaq(jmeterhub, tools).find((item) =>
+      item.question.toLowerCase().includes('limitation'),
+    );
+
+    expect(jmeterhub.protocols).toEqual(['None']);
+    expect(limitations).toBeDefined();
+    expect(limitations?.answer.toLowerCase()).not.toContain(
+      'not fully recorded',
+    );
+  });
+
   it('finds active same-category rivals', () => {
     const jmeter = tools.find((tool) => tool.slug === 'apache-jmeter')!;
     const rivals = nearestRivals(jmeter, tools);

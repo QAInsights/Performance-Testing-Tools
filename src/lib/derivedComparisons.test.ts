@@ -21,8 +21,25 @@ describe('derived comparison content quality gates', () => {
     expect(sentence).not.toContain('command line');
     expect(sentence).not.toContain('None');
     expect(toolMarkdown(loaderio, tools, 'https://example.com')).toContain(
-      '- Scripting: Not recorded',
+      '- Scripting: None',
     );
+
+    const jmeterhub = tools.find((tool) => tool.slug === 'jmeterhub')!;
+    const jmeterhubMarkdown = toolMarkdown(
+      jmeterhub,
+      tools,
+      'https://example.com',
+    );
+    expect(jmeterhubMarkdown).toContain('- Scripting: None');
+    expect(jmeterhubMarkdown).toContain('- Protocols: None');
+
+    const withoutRecordedValues = toolMarkdown(
+      { ...loaderio, scriptingLanguages: [], protocols: [] },
+      tools,
+      'https://example.com',
+    );
+    expect(withoutRecordedValues).toContain('- Scripting: Not recorded');
+    expect(withoutRecordedValues).toContain('- Protocols: Not recorded');
   });
 
   it('keeps derived pair paths unique and clear of Tier-A paths', () => {

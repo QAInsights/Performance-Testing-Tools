@@ -212,7 +212,7 @@ function knownLimitations(tool: Tool): FaqItem {
       'commercial licensing and quotes can gate large-scale or enterprise use',
     );
   }
-  if (!realValues(tool.protocols).length) {
+  if (!tool.protocols.length) {
     limits.push(
       'protocol coverage is not fully recorded in this catalog entry',
     );
