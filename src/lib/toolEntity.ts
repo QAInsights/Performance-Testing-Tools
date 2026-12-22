@@ -2,6 +2,80 @@ import type { Tool } from '../data/tools';
 import type { EnrichmentEntry } from './enrichmentData';
 import { realValues } from './metadataValues';
 
+const answerAbbreviations = new Set([
+  'approx.',
+  'dr.',
+  'e.g.',
+  'etc.',
+  'i.e.',
+  'inc.',
+  'ltd.',
+  'mr.',
+  'mrs.',
+  'ms.',
+  'prof.',
+  'st.',
+  'u.k.',
+  'u.s.',
+  'vs.',
+]);
+
+export function splitAnswer(
+  text: string,
+  maxWords = 55,
+): { summary: string; rest: string } {
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  if (!normalized) return { summary: '', rest: '' };
+
+  const sentences: string[] = [];
+  let sentenceStart = 0;
+  for (const match of normalized.matchAll(/([.!?]+)(?:["'”’)\]]*)(?=\s+|$)/g)) {
+    const boundary = match.index! + match[1].length;
+    const lastToken =
+      normalized
+        .slice(sentenceStart, boundary)
+        .trim()
+        .split(/\s+/)
+        .at(-1)
+        ?.toLowerCase() ?? '';
+    if (match[1] === '.' && answerAbbreviations.has(lastToken)) continue;
+
+    const end = match.index! + match[0].length;
+    sentences.push(normalized.slice(sentenceStart, end).trim());
+    sentenceStart = end;
+  }
+  if (sentenceStart < normalized.length) {
+    sentences.push(normalized.slice(sentenceStart).trim());
+  }
+  if (!sentences.length) sentences.push(normalized);
+
+  const wordLimit = Math.max(1, Math.floor(maxWords));
+  const wordCount = (sentence: string) =>
+    sentence.split(/\s+/).filter(Boolean).length;
+  const firstSentence = sentences[0] ?? normalized;
+  if (wordCount(firstSentence) > wordLimit) {
+    const summary = normalized
+      .split(/\s+/)
+      .slice(0, wordLimit)
+      .join(' ')
+      .replace(/[,:;.!?]+$/, '');
+    return { summary: `${summary}.`, rest: normalized };
+  }
+
+  let included = 1;
+  let includedWords = wordCount(firstSentence);
+  while (included < sentences.length) {
+    const nextWords = wordCount(sentences[included]);
+    if (includedWords + nextWords > wordLimit) break;
+    includedWords += nextWords;
+    included += 1;
+  }
+  return {
+    summary: sentences.slice(0, included).join(' '),
+    rest: sentences.slice(included).join(' '),
+  };
+}
+
 /** Visible AEO answer box (about 40-60 words). */
 export function toolAnswerBox(
   tool: Tool,

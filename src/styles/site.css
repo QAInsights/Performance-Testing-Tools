@@ -3059,19 +3059,12 @@
 
 .perf .profile-tags {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
   gap: var(--perf-space-8);
   margin: var(--perf-space-16) 0 0;
   padding: 0;
-  scrollbar-width: none;
   list-style: none;
-}
-
-.perf .profile-tags::-webkit-scrollbar {
-  display: none;
 }
 
 .perf .profile-tags li,
@@ -3216,6 +3209,7 @@
 }
 
 .perf .profile-answer p {
+  max-width: none;
   font-size: var(--perf-type-16);
   line-height: 24px;
 }

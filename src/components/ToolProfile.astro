@@ -26,7 +26,7 @@ import {
   architectureLine,
   bestFor,
   notBestFor,
-  toolAnswerBox,
+  splitAnswer,
 } from '../lib/toolEntity';
 import ToolRelatedLinks from './ToolRelatedLinks.astro';
 import ToolReview from './ToolReview.astro';
@@ -51,10 +51,35 @@ const detailAbout =
   normalized(enrichment.about) !== normalized(tool.longDescription)
     ? tool.longDescription
     : '';
-const answerText =
-  about.trim().split(/\s+/).length <= 120
-    ? about
-    : toolAnswerBox(tool, enrichment);
+const { summary: answerText, rest: aboutRest } = splitAnswer(about);
+const answerNormalized = normalized(answerText);
+const overviewAbout = [
+  aboutRest,
+  detailAbout ||
+    (normalized(tool.longDescription) !== normalized(about)
+      ? tool.longDescription
+      : ''),
+]
+  .map((paragraph) => paragraph.trim().replace(/\s+/g, ' '))
+  .filter(Boolean)
+  .reduce<string[]>((paragraphs, paragraph) => {
+    const paragraphNormalized = normalized(paragraph);
+    if (
+      paragraphs.some(
+        (existing) => normalized(existing) === paragraphNormalized,
+      ) ||
+      (answerNormalized &&
+        (paragraphNormalized === answerNormalized ||
+          answerNormalized.includes(paragraphNormalized)))
+    )
+      return paragraphs;
+    paragraphs.push(paragraph);
+    return paragraphs;
+  }, []);
+const hasWhatItIsContent =
+  overviewAbout.length > 0 ||
+  Boolean(enrichment?.features?.length) ||
+  Boolean(enrichment?.aiFeatures?.length);
 const maintainedBy =
   enrichment?.authorOrCompany &&
   normalized(enrichment.authorOrCompany) !== normalized(tool.vendor)
@@ -148,7 +173,6 @@ const availableTabs = profileTabs.map((tab) => tab.id);
       <ul class="profile-tags" aria-label="Tool details">
         <li>{tool.status}</li>
         <li>{tool.license}</li>
-        <li>{tool.pricingModel}</li>
         <li>{tool.deployment}</li>
         {
           review && (
@@ -289,34 +313,37 @@ const availableTabs = profileTabs.map((tab) => tab.id);
           data-profile-panel="overview"
         >
           <div class="profile-panel-content">
-            <section class="profile-section detail-copy">
-              <h2>What it is</h2>
-              <p class="lead">{detailAbout || tool.longDescription}</p>
-              {
-                enrichment?.features && enrichment.features.length > 0 && (
-                  <div class="profile-feature-block">
-                    <h3>Features</h3>
-                    <ul>
-                      {enrichment.features.map((feature) => (
-                        <li>{feature}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )
-              }
-              {
-                enrichment?.aiFeatures && enrichment.aiFeatures.length > 0 && (
-                  <div class="profile-feature-block">
-                    <h3>AI features</h3>
-                    <ul>
-                      {enrichment.aiFeatures.map((feature) => (
-                        <li>{feature}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )
-              }
-            </section>
+            {
+              hasWhatItIsContent && (
+                <section class="profile-section detail-copy">
+                  <h2>What it is</h2>
+                  {overviewAbout.map((paragraph, index) => (
+                    <p class={index === 0 ? 'lead' : undefined}>{paragraph}</p>
+                  ))}
+                  {enrichment?.features && enrichment.features.length > 0 && (
+                    <div class="profile-feature-block">
+                      <h3>Features</h3>
+                      <ul>
+                        {enrichment.features.map((feature) => (
+                          <li>{feature}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {enrichment?.aiFeatures &&
+                    enrichment.aiFeatures.length > 0 && (
+                      <div class="profile-feature-block">
+                        <h3>AI features</h3>
+                        <ul>
+                          {enrichment.aiFeatures.map((feature) => (
+                            <li>{feature}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                </section>
+              )
+            }
 
             <section
               class="profile-fit-grid"

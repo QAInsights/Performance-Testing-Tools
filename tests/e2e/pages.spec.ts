@@ -325,6 +325,108 @@ test('Review commands have no whitespace outside the code text', async ({
   expect(preText).toBe(codeText);
 });
 
+test('Azure profile Answer summary continues in Overview', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath('tools/azure-load-testing/'));
+
+  const dimensions = await page.locator('.profile-answer').evaluate((box) => {
+    const paragraph = box.querySelector('p')!;
+    const paragraphRect = paragraph.getBoundingClientRect();
+    const boxRect = box.getBoundingClientRect();
+    const style = getComputedStyle(box);
+    const answerText = paragraph.textContent?.trim() ?? '';
+
+    return {
+      answerText,
+      overviewText:
+        document.querySelector('#panel-overview')?.textContent?.trim() ?? '',
+      wordCount: answerText.split(/\s+/).filter(Boolean).length,
+      rightEdgeGap: boxRect.right - paragraphRect.right,
+      allowedGap: Number.parseFloat(style.paddingInlineEnd) + 2,
+    };
+  });
+
+  expect(dimensions.wordCount).toBeLessThanOrEqual(55);
+  expect(dimensions.rightEdgeGap).toBeLessThanOrEqual(dimensions.allowedGap);
+  expect(dimensions.overviewText).toContain(
+    'It abstracts infrastructure management',
+  );
+  expect(dimensions.answerText).not.toContain(
+    'It abstracts infrastructure management',
+  );
+});
+
+test('Azure profile chips wrap and keep tabs above the fold on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(sitePath('tools/azure-load-testing/'));
+
+  const azure = tools.find((tool) => tool.slug === 'azure-load-testing')!;
+  const metrics = await page.evaluate(() => {
+    const tags = document.querySelector('.profile-tags')!;
+    const answer = document.querySelector('.profile-answer p')!;
+    const tab = document.querySelector('.profile-tab')!;
+    return {
+      tagTexts: Array.from(tags.querySelectorAll('li')).map(
+        (tag) => tag.textContent?.trim() ?? '',
+      ),
+      scrollWidth: tags.scrollWidth,
+      clientWidth: tags.clientWidth,
+      firstTabTop: tab.getBoundingClientRect().top,
+      answerWords:
+        answer.textContent?.trim().split(/\s+/).filter(Boolean).length ?? 0,
+    };
+  });
+
+  expect(
+    metrics.tagTexts.some((text) => text.includes(azure.pricingModel)),
+  ).toBe(false);
+  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
+  expect(metrics.firstTabTop).toBeLessThan(844);
+  expect(metrics.answerWords).toBeLessThanOrEqual(55);
+});
+
+test('an un-enriched profile does not repeat its Answer in Overview', async ({
+  page,
+}) => {
+  await page.goto(sitePath('tools/jmeterhub/'));
+
+  const answerText = (
+    await page.locator('.profile-answer p').textContent()
+  )?.trim();
+  const overviewText = (
+    await page.locator('#panel-overview').textContent()
+  )?.trim();
+
+  expect(answerText).toBeTruthy();
+  expect(overviewText).not.toContain(answerText);
+});
+
+test('the profile glance stays below the header while scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath('tools/azure-load-testing/'));
+
+  const dimensions = await page.evaluate(() => {
+    window.scrollTo(0, 1200);
+    const glance = document.querySelector('.profile-glance')!;
+    const header = document.querySelector('.site-header')!;
+    return {
+      glanceTop: glance.getBoundingClientRect().top,
+      headerHeight: header.getBoundingClientRect().height,
+      scrollY: window.scrollY,
+    };
+  });
+
+  expect(dimensions.scrollY).toBeGreaterThanOrEqual(1200);
+  expect(dimensions.glanceTop).toBeGreaterThan(0);
+  expect(dimensions.glanceTop).toBeLessThanOrEqual(
+    dimensions.headerHeight + 40,
+  );
+});
+
 test('capture required 1440px content screenshots', async ({ page }) => {
   test.skip(process.env.SAVE_NAV_SCREENSHOTS !== '1');
   await page.setViewportSize({ width: 1440, height: 900 });
