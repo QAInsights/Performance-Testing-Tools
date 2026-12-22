@@ -16,14 +16,18 @@ describe('splitAnswer', () => {
     });
   });
 
-  it('truncates an over-limit first sentence but preserves it in rest', () => {
+  it('keeps an over-limit first sentence intact and excludes it from rest', () => {
     const words = Array.from({ length: 60 }, (_, index) => `word${index}`);
     const firstSentence = `${words.join(' ')}.`;
-    const input = `${firstSentence} Another sentence follows.`;
+    const rest = 'Another sentence follows.';
+    const input = `${firstSentence} ${rest}`;
     const result = splitAnswer(input);
 
-    expect(result.summary).toBe(`${words.slice(0, 55).join(' ')}.`);
-    expect(result.rest).toBe(input);
+    expect(result).toEqual({ summary: firstSentence, rest });
+    expect(splitAnswer(firstSentence)).toEqual({
+      summary: firstSentence,
+      rest: '',
+    });
   });
 
   it('keeps all sentence words across summary and rest', () => {

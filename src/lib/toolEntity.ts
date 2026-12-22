@@ -54,12 +54,7 @@ export function splitAnswer(
     sentence.split(/\s+/).filter(Boolean).length;
   const firstSentence = sentences[0] ?? normalized;
   if (wordCount(firstSentence) > wordLimit) {
-    const summary = normalized
-      .split(/\s+/)
-      .slice(0, wordLimit)
-      .join(' ')
-      .replace(/[,:;.!?]+$/, '');
-    return { summary: `${summary}.`, rest: normalized };
+    return { summary: firstSentence, rest: sentences.slice(1).join(' ') };
   }
 
   let included = 1;
