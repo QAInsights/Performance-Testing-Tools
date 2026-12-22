@@ -56,7 +56,7 @@ xlt.svg  https://www.xceptance.com/images/xlt/xlt-logo.svg — Official XLT prod
 yandex-tank.svg  https://upload.wikimedia.org/wikipedia/commons/5/58/Yandex_icon.svg — Wikimedia Commons public-domain SVG of Yandex LLC's official red-circle symbol; Yandex trademark.
 loadfocus-180.png  https://d2woeiihr4s5r6.cloudfront.net/logos/apple-icon-180x180.png — Official LoadFocus app icon with its purple background tile; LoadFocus trademark.
 loadster-192.png  https://loadster.com/favicon-192x192.png — Official Loadster icon on its black tile; Loadster trademark.
-locust.svg  https://cdn.prod.website-files.com/66596d70fa45b7e4c8ec4997/66596f508591cfabd5026f65_Frame%2045.svg — Official Locust green mark cropped from its wordmark SVG; Locust trademark.
+locust.svg  https://raw.githubusercontent.com/locustio/locust/master/locust/webui/src/assets/Logo.tsx and https://raw.githubusercontent.com/locustio/locust/master/locust/webui/src/styles/theme.ts — Official icon-only paths; primary tile fill #15803d and mark fill rgb(184,238,75).
 jmeter-plugins.svg  https://raw.githubusercontent.com/undera/jmeter-plugins/master/site/img/logo.svg — Official JMeter Plugins feather symbol; JMeter Plugins trademark.
 openmessaging-128.png  https://avatars.githubusercontent.com/openmessaging?s=512 — Official OpenMessaging avatar (460x460 source) composited on a dark tile; OpenMessaging trademark.
 taurus-128.png  https://raw.githubusercontent.com/Blazemeter/taurus/master/bzt/resources/taurus_logo.gif — Official Taurus bull-head symbol (127x128 source); Taurus trademark.
