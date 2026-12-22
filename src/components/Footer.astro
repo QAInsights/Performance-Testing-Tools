@@ -92,7 +92,7 @@ const sections = [
           Back to top <Fragment set:html={icon('down', 16)} />
         </button>
       ) : (
-        <a class="footer-top" href="#top">
+        <a class="footer-top" href="#" data-footer-top>
           Back to top <Fragment set:html={icon('down', 16)} />
         </a>
       )
@@ -103,5 +103,13 @@ const sections = [
 <script is:inline>
   document.querySelectorAll('[data-year]').forEach((element) => {
     element.textContent = String(new Date().getFullYear());
+  });
+
+  document.querySelectorAll('[data-footer-top]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      window.scrollTo({ top: 0 });
+      document.querySelector('.site-header')?.focus({ preventScroll: true });
+    });
   });
 </script>

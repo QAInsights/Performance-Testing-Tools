@@ -206,3 +206,13 @@ test('comparison share links include the session-stored tool selection', async (
     'apache-jmeter,grafana-k6',
   );
 });
+
+test('About footer Back to top scrolls to the page start', async ({ page }) => {
+  await page.goto(sitePath('about/'));
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const backToTop = page.getByRole('link', { name: 'Back to top' });
+  await backToTop.click();
+
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.locator('.site-header')).toBeFocused();
+});
