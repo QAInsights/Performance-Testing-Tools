@@ -5,13 +5,26 @@ import {
   derivedAlternativesHubs,
   derivedComparisons,
   hubPeers,
+  toolSentence,
 } from './derivedComparisons';
+import { toolMarkdown } from './markdownMirror';
 import { clampMetaDescription } from './pageMeta';
 
 const derivedPairs = derivedComparisons(tools);
 const derivedHubs = derivedAlternativesHubs(tools, ALTERNATIVES_HUBS);
 
 describe('derived comparison content quality gates', () => {
+  it('does not infer CLI scripting for Loader.io', () => {
+    const loaderio = tools.find((tool) => tool.slug === 'loaderio')!;
+    const sentence = toolSentence(loaderio);
+
+    expect(sentence).not.toContain('command line');
+    expect(sentence).not.toContain('None');
+    expect(toolMarkdown(loaderio, tools, 'https://example.com')).toContain(
+      '- Scripting: Not recorded',
+    );
+  });
+
   it('keeps derived pair paths unique and clear of Tier-A paths', () => {
     expect(derivedPairs.length).toBeLessThanOrEqual(64);
     const tierAPaths = new Set(
@@ -139,6 +152,30 @@ describe('derived comparison content quality gates', () => {
         hub.toolSlug,
       ).toBe(false);
     }
+  });
+
+  it('does not use a sentinel-only language peer in hub prose', () => {
+    const tool = tools.find((item) => item.slug === 'ghz')!;
+    const peers = hubPeers(tool, tools);
+    const sentinelPeer = peers[0]!;
+    const peerSlugs = new Set(peers.map((peer) => peer.slug));
+    const catalog = tools.map((item) => {
+      if (item.slug === tool.slug) {
+        return { ...item, scriptingLanguages: ['Go'] };
+      }
+      if (peerSlugs.has(item.slug)) {
+        return {
+          ...item,
+          scriptingLanguages: [item.slug === sentinelPeer.slug ? 'None' : 'Go'],
+        };
+      }
+      return item;
+    });
+    const hub = derivedAlternativesHubs(catalog, ALTERNATIVES_HUBS).find(
+      (item) => item.toolSlug === tool.slug,
+    )!;
+
+    expect(hub.whenToSwitch.join(' ')).not.toContain('author in None');
   });
 
   it('keeps every static page description within budget and unique', () => {

@@ -11,6 +11,7 @@ import {
   derivedAlternativesHubs,
   derivedComparisons,
 } from './derivedComparisons';
+import { realValues } from './metadataValues';
 
 export interface SpecRow {
   field: string;
@@ -19,8 +20,10 @@ export interface SpecRow {
   different: boolean;
 }
 
-const fmtList = (values: string[]) =>
-  values.length ? values.join(', ') : 'Not recorded';
+const fmtList = (values: string[]) => {
+  const items = realValues(values);
+  return items.length ? items.join(', ') : 'Not recorded';
+};
 
 export function buildSpecRows(left: Tool, right: Tool): SpecRow[] {
   const pairs: Array<[string, string, string]> = [

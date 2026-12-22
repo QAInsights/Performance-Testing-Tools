@@ -3,6 +3,7 @@ import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
 import { tools } from '../../data/tools';
 import { LANGUAGE_LANDINGS } from '../../data/landings';
 import { filterToolsForLanding, landingPath } from '../../lib/landingContent';
+import { realValues } from '../../lib/metadataValues';
 import { breadcrumbs, toolItemList } from '../../lib/seo';
 import { absoluteUrl, siteUrl } from '../../lib/urls';
 import { clampMetaDescription, seoYear } from '../../lib/pageMeta';
@@ -59,8 +60,8 @@ const paragraphs = landing.intro.split('\n\n');
             <a class="tile guide-tool" href={siteUrl(`tools/${tool.slug}`)}>
               <strong>{tool.name}</strong>
               <small>
-                {tool.scriptingLanguages.join(', ')} · {tool.license} ·{' '}
-                {tool.deployment}
+                {realValues(tool.scriptingLanguages).join(', ')} ·{' '}
+                {tool.license} · {tool.deployment}
               </small>
             </a>
           ))

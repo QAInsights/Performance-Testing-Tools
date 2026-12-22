@@ -7,6 +7,7 @@ import {
   preferredCompareHref,
 } from '../../lib/comparisonContent';
 import { hubPeers } from '../../lib/derivedComparisons';
+import { logo } from '../../lib/catalogView';
 import { breadcrumbs, toolItemList } from '../../lib/seo';
 import { absoluteUrl, siteUrl } from '../../lib/urls';
 import { clampMetaDescription, seoYear } from '../../lib/pageMeta';
@@ -59,60 +60,65 @@ const description = clampMetaDescription(hub.intro);
     </nav>
     <header class="page-heading">
       <h1>{hub.headline}</h1>
-      <p class="page-lead">{hub.intro}</p>
       <p class="page-meta">Alternatives hub · Tier {hub.tier ?? 'A'}</p>
     </header>
     <aside class="guide-answer alternatives-answer" aria-label="Answer">
       <p class="guide-answer-label">Answer</p>
-      <p>{hub.intro.split('. ').slice(0, 2).join('. ')}.</p>
-    </aside>
-    <div class="alternatives-prose">
       <p>{hub.intro}</p>
-    </div>
+    </aside>
     <section class="alternatives-section">
       <h2>Baseline tool</h2>
-      <div class="tool-list tool-list--single">
-        <a class="tile alternatives-tool" href={siteUrl(`tools/${tool.slug}`)}>
-          <strong>{tool.name}</strong>
-          <small
-            >{tool.vendor} · {tool.license} · {tool.deployment} · {
-              tool.status
-            }</small
-          >
-        </a>
-      </div>
+      <article class="tile alternatives-baseline">
+        <Fragment set:html={logo(tool)} />
+        <div class="alternatives-baseline-content">
+          <h3>
+            <a href={siteUrl(`tools/${tool.slug}`)}>{tool.name}</a>
+          </h3>
+          <p>{tool.description}</p>
+          <small>
+            {tool.vendor} · {tool.license} · {tool.deployment} · {tool.status}
+          </small>
+        </div>
+      </article>
     </section>
-    <section class="alternatives-section">
-      <h2>When to stay</h2>
-      <ul class="alternatives-list">
-        {hub.whenToStay.map((item) => <li>{item}</li>)}
-      </ul>
-    </section>
-    <section class="alternatives-section">
-      <h2>When to consider switching</h2>
-      <ul class="alternatives-list">
-        {hub.whenToSwitch.map((item) => <li>{item}</li>)}
-      </ul>
-    </section>
+    <div class="alternatives-decision-grid">
+      <section class="alternatives-section">
+        <h2>When to stay</h2>
+        <ul class="alternatives-list">
+          {hub.whenToStay.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+      <section class="alternatives-section">
+        <h2>When to consider switching</h2>
+        <ul class="alternatives-list">
+          {hub.whenToSwitch.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+    </div>
     <section class="alternatives-section">
       <h2>Active alternatives to compare</h2>
-      <div class="tool-list">
+      <div class="alternatives-tool-grid">
         {
-          alternatives.map((item) => {
-            const vs = preferredCompareHref(tool.slug, item.slug);
-            return (
+          alternatives.map((item) => (
+            <article class="tile alternatives-tool">
+              <div class="alternatives-tool-head">
+                <Fragment set:html={logo(item)} />
+                <h3>
+                  <a href={siteUrl(`tools/${item.slug}`)}>{item.name}</a>
+                </h3>
+              </div>
+              <p class="alternatives-tool-description">{item.description}</p>
+              <small class="alternatives-tool-meta">
+                {item.license} · {item.category}
+              </small>
               <a
-                class="tile alternatives-tool"
-                href={siteUrl(`tools/${item.slug}`)}
+                class="alternatives-compare-link"
+                href={siteUrl(preferredCompareHref(tool.slug, item.slug))}
               >
-                <strong>{item.name}</strong>
-                <small>
-                  {item.vendor} · {item.license} · {item.category}
-                  {vs.startsWith('vs/') ? ` · vs page available` : ''}
-                </small>
+                {`Compare with ${tool.name}\u00a0→`}
               </a>
-            );
-          })
+            </article>
+          ))
         }
       </div>
       <div class="alternatives-actions">

@@ -2,6 +2,7 @@ import { isRecentAddition } from './catalogAdditions';
 import type { Tool } from '../data/tools';
 import type { ToolReview } from '../data/reviews';
 import type { FaqItem } from './toolFaq';
+import { realValues } from './metadataValues';
 
 export const batchSize = 12;
 export const sortLabels = {
@@ -87,8 +88,8 @@ function searchableText(tool: Entry) {
     tool.category,
     tool.license,
     tool.deployment,
-    ...tool.protocols,
-    ...tool.scriptingLanguages,
+    ...realValues(tool.protocols),
+    ...realValues(tool.scriptingLanguages),
     ...tool.tags,
   ]
     .join(' ')

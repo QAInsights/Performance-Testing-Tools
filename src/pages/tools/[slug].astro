@@ -5,6 +5,7 @@ import ToolProfile from '../../components/ToolProfile.astro';
 import { tools } from '../../data/tools';
 import { getEnrichment } from '../../lib/enrichmentData';
 import { buildToolFaq } from '../../lib/toolFaq';
+import { realValues } from '../../lib/metadataValues';
 import { absoluteUrl, siteUrl } from '../../lib/urls';
 import { breadcrumbs, toolFaq, toolSoftwareApplication } from '../../lib/seo';
 import { toolDescription, toolTitle } from '../../lib/pageMeta';
@@ -27,7 +28,7 @@ const faqItems = buildToolFaq(tool, tools);
   ogImage={siteUrl(`og/${tool.slug}.png`)}
   ogType="article"
   markdownHref={siteUrl(`tools/${tool.slug}.md`)}
-  adKeywords={[tool.category, tool.name, ...tool.protocols]}
+  adKeywords={[tool.category, tool.name, ...realValues(tool.protocols)]}
   canonical={absoluteUrl(`tools/${tool.slug}`)}
   structuredData={[
     toolSoftwareApplication(tool, enrichment),

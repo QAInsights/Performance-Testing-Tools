@@ -1,4 +1,5 @@
 import { siteUrl } from './urls';
+import { realValues } from './metadataValues';
 import { toolMarks, languageMarks } from '../data/marks';
 import {
   labels,
@@ -42,7 +43,7 @@ const icons: Record<string, string> = {
 };
 export const icon = (id: string, size = 19) =>
   `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[id]}</svg>`;
-export function logo(t: Entry) {
+export function logo(t: Pick<Entry, 'slug' | 'name' | 'vendor'>) {
   const img = toolMarks[t.slug];
   const letters = t.name.split(/[\s.-]+/).filter(Boolean);
   return img
@@ -74,7 +75,7 @@ function checkbox(t: Entry, state: DirectoryState) {
   return `<label class="choose"><input type="checkbox" data-compare="${t.slug}" aria-label="Compare ${esc(t.name)}" ${on ? 'checked' : ''}><span>Compare</span></label>`;
 }
 export function facetOptions(tools: Entry[], key: Facet) {
-  return [...new Set(tools.flatMap((t) => t[key]))].sort((a, b) =>
+  return [...new Set(tools.flatMap((tool) => tool[key]))].sort((a, b) =>
     key === 'category' ? 0 : a.localeCompare(b),
   );
 }
@@ -109,9 +110,7 @@ const wordmarkWidths: Record<string, number> = {
 };
 
 function meta(t: Entry) {
-  const langs = t.scriptingLanguages.filter(
-    (x) => !['None', 'Unknown'].includes(x),
-  );
+  const langs = realValues(t.scriptingLanguages);
   const marks = langs
     .map((lang) =>
       languageMarks[lang]

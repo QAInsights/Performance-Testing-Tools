@@ -2,6 +2,7 @@
 import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
 import { datasetLastVerified, tools } from '../../data/tools';
 import { curatorPerson } from '../../lib/methodology';
+import { realValues } from '../../lib/metadataValues';
 import { breadcrumbs, datasetSchema } from '../../lib/seo';
 import { absoluteUrl, siteUrl } from '../../lib/urls';
 import { seoYear } from '../../lib/pageMeta';
@@ -33,8 +34,12 @@ const categories = countValues(tools.map((tool) => tool.category));
 const licenses = countValues(tools.map((tool) => tool.license));
 const deployments = countValues(tools.map((tool) => tool.deployment));
 const statuses = countValues(tools.map((tool) => tool.status));
-const protocols = countValues(tools.flatMap((tool) => tool.protocols));
-const languages = countValues(tools.flatMap((tool) => tool.scriptingLanguages));
+const protocols = countValues(
+  tools.flatMap((tool) => realValues(tool.protocols)),
+);
+const languages = countValues(
+  tools.flatMap((tool) => realValues(tool.scriptingLanguages)),
+);
 const active = tools.filter((tool) => tool.status === 'Active').length;
 const discontinued = tools.filter(
   (tool) => tool.status === 'Discontinued',
