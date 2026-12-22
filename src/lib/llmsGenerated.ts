@@ -14,6 +14,7 @@ import { absoluteUrl } from './urls';
 import { notBestFor, bestFor } from './toolEntity';
 import { curatorPerson, curator } from './methodology';
 import { realValues } from './metadataValues';
+import { asSentence } from './reviewFaq';
 
 const join = (values: readonly string[], fallback = 'n/a') => {
   const items = realValues(values);
@@ -297,8 +298,8 @@ export function buildLlmsFullTxt(
         `- What: ${tool.description}`,
         `- When not: ${whenNot(tool)}`,
         `- Longer: ${tool.longDescription}`,
-        `- Choose when: ${bestFor(tool).join('; ')}`,
-        `- Avoid when: ${notBestFor(tool).join('; ')}`,
+        `- Choose when: ${bestFor(tool).map(asSentence).join(' ')}`,
+        `- Avoid when: ${notBestFor(tool).map(asSentence).join(' ')}`,
         `- Compare: ${comparisons.map((spec) => absoluteUrl(`vs/${spec.pairPath}`, origin)).join(', ') || 'Not recorded'}`,
         `- Alternatives: ${hub ? absoluteUrl(`alternatives/${hub.toolSlug}`, origin) : 'Not recorded'}`,
         `- Markdown: ${markdownUrl(tool.slug, origin)}`,

@@ -85,5 +85,12 @@ describe('tool FAQ content', () => {
     expect(faq.every((item) => item.answer.split(/\s+/).length <= 80)).toBe(
       true,
     );
+    expect(
+      faq.find((item) => item.question.startsWith('When should you pick'))
+        ?.answer,
+    ).toContain('the service. You want');
+    expect(faq.every((item) => /[.!?]["'”’)\]]*$/.test(item.answer))).toBe(
+      true,
+    );
   });
 });
