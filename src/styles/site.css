@@ -1,3 +1,15 @@
+.perf .logo {
+  box-sizing: border-box;
+  border: var(--perf-rule);
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.perf img.logo {
+  padding: 4px;
+  background: var(--perf-paper);
+}
+
 .perf .page-shell {
   box-sizing: border-box;
   width: min(100%, 90rem);
@@ -3369,6 +3381,7 @@
   height: 56px;
   place-items: center;
   border: var(--perf-rule);
+  border-radius: 8px;
   padding: var(--perf-space-8);
   background: var(--perf-paper);
   color: var(--perf-ink);
