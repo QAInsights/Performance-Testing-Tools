@@ -1,6 +1,7 @@
 import type { Tool } from '../data/tools';
 import { staticVsPath } from '../data/comparisons';
 import { PROTOCOL_LANDINGS, LANGUAGE_LANDINGS } from '../data/landings';
+import { realValues } from './metadataValues';
 import { siteUrl } from './urls';
 
 export interface RelatedToolLink {
@@ -60,11 +61,13 @@ export function similarTools(
   return catalog
     .filter((candidate) => candidate.slug !== tool.slug)
     .map((candidate) => {
-      const sharedProtocols = candidate.protocols.filter((protocol) =>
-        tool.protocols.includes(protocol),
+      const toolProtocols = realValues(tool.protocols);
+      const toolLanguages = realValues(tool.scriptingLanguages);
+      const sharedProtocols = realValues(candidate.protocols).filter(
+        (protocol) => toolProtocols.includes(protocol),
       );
-      const sharedLanguages = candidate.scriptingLanguages.filter((language) =>
-        tool.scriptingLanguages.includes(language),
+      const sharedLanguages = realValues(candidate.scriptingLanguages).filter(
+        (language) => toolLanguages.includes(language),
       );
       const sameCategory = candidate.category === tool.category;
       const sameDeployment = candidate.deployment === tool.deployment;
@@ -161,31 +164,35 @@ export function compareWithLinks(
 }
 
 export function languageChips(tool: Tool, limit = 4): FilterChip[] {
-  return tool.scriptingLanguages.slice(0, limit).map((language) => {
-    const landing = LANGUAGE_LANDINGS.find(
-      (item) => item.slug === language.toLowerCase(),
-    );
-    return {
-      label: language,
-      kind: 'language' as const,
-      href: landing
-        ? siteUrl(`languages/${landing.slug}`)
-        : siteUrl(`?language=${encodeURIComponent(language)}`),
-    };
-  });
+  return realValues(tool.scriptingLanguages)
+    .slice(0, limit)
+    .map((language) => {
+      const landing = LANGUAGE_LANDINGS.find(
+        (item) => item.slug === language.toLowerCase(),
+      );
+      return {
+        label: language,
+        kind: 'language' as const,
+        href: landing
+          ? siteUrl(`languages/${landing.slug}`)
+          : siteUrl(`?language=${encodeURIComponent(language)}`),
+      };
+    });
 }
 
 export function protocolChips(tool: Tool, limit = 6): FilterChip[] {
-  return tool.protocols.slice(0, limit).map((protocol) => {
-    const key =
-      protocol.toLowerCase() === 'https' ? 'http' : protocol.toLowerCase();
-    const landing = PROTOCOL_LANDINGS.find((item) => item.slug === key);
-    return {
-      label: protocol,
-      kind: 'protocol' as const,
-      href: landing
-        ? siteUrl(`protocols/${landing.slug}`)
-        : siteUrl(`?protocol=${encodeURIComponent(protocol)}`),
-    };
-  });
+  return realValues(tool.protocols)
+    .slice(0, limit)
+    .map((protocol) => {
+      const key =
+        protocol.toLowerCase() === 'https' ? 'http' : protocol.toLowerCase();
+      const landing = PROTOCOL_LANDINGS.find((item) => item.slug === key);
+      return {
+        label: protocol,
+        kind: 'protocol' as const,
+        href: landing
+          ? siteUrl(`protocols/${landing.slug}`)
+          : siteUrl(`?protocol=${encodeURIComponent(protocol)}`),
+      };
+    });
 }

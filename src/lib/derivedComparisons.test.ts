@@ -141,6 +141,30 @@ describe('derived comparison content quality gates', () => {
     }
   });
 
+  it('does not use a sentinel-only language peer in hub prose', () => {
+    const tool = tools.find((item) => item.slug === 'ghz')!;
+    const peers = hubPeers(tool, tools);
+    const sentinelPeer = peers[0]!;
+    const peerSlugs = new Set(peers.map((peer) => peer.slug));
+    const catalog = tools.map((item) => {
+      if (item.slug === tool.slug) {
+        return { ...item, scriptingLanguages: ['Go'] };
+      }
+      if (peerSlugs.has(item.slug)) {
+        return {
+          ...item,
+          scriptingLanguages: [item.slug === sentinelPeer.slug ? 'None' : 'Go'],
+        };
+      }
+      return item;
+    });
+    const hub = derivedAlternativesHubs(catalog, ALTERNATIVES_HUBS).find(
+      (item) => item.toolSlug === tool.slug,
+    )!;
+
+    expect(hub.whenToSwitch.join(' ')).not.toContain('author in None');
+  });
+
   it('keeps every static page description within budget and unique', () => {
     const descriptions = [...TIER_A_COMPARISONS, ...derivedPairs].map(
       (comparison) => clampMetaDescription(comparison.answerBox),

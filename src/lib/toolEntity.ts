@@ -1,5 +1,6 @@
 import type { Tool } from '../data/tools';
 import type { EnrichmentEntry } from './enrichmentData';
+import { realValues } from './metadataValues';
 
 /** Visible AEO answer box (about 40-60 words). */
 export function toolAnswerBox(
@@ -69,9 +70,10 @@ export function bestFor(tool: Tool): string[] {
     );
   }
 
-  if (tool.scriptingLanguages.length) {
+  const languages = realValues(tool.scriptingLanguages);
+  if (languages.length) {
     items.push(
-      `Groups comfortable scripting in ${tool.scriptingLanguages.slice(0, 3).join(', ')}`,
+      `Groups comfortable scripting in ${languages.slice(0, 3).join(', ')}`,
     );
   }
   return items.slice(0, 4);
@@ -109,8 +111,9 @@ export function notBestFor(tool: Tool): string[] {
 }
 
 export function architectureLine(tool: Tool): string {
-  const langs = tool.scriptingLanguages.length
-    ? tool.scriptingLanguages.join(', ')
+  const languages = realValues(tool.scriptingLanguages);
+  const langs = languages.length
+    ? languages.join(', ')
     : 'languages not fully recorded';
   if (tool.category === 'Micro-benchmark CLI') {
     return `${tool.name} is typically driven as a CLI micro-benchmark with ${langs}. It favors single-host or simple distributed runs rather than enterprise controller grids.`;

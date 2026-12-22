@@ -1068,7 +1068,7 @@ export const reviews: ToolReview[] = [
       {
         heading: 'AI features',
         paragraphs: [
-          'None, and rightly so. wrk is a focused C benchmark and adding AI would be beside the point.',
+          'It has no AI features, and rightly so. wrk is a focused C benchmark and adding AI would be beside the point.',
         ],
       },
     ],
@@ -1482,7 +1482,7 @@ export const reviews: ToolReview[] = [
       {
         heading: 'AI features',
         paragraphs: [
-          'None, and nothing is planned as far as I can see. It is a focused CLI and a library, and that is fine.',
+          'It has no AI features, and nothing is planned as far as I can see. It is a focused CLI and a library, and that is fine.',
         ],
       },
     ],

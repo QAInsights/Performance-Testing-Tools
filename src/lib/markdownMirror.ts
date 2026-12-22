@@ -19,10 +19,13 @@ import {
   methodologyPoints,
 } from './methodology';
 import type { AlternativesHub, ComparisonSpec } from '../data/comparisons';
+import { realValues } from './metadataValues';
 
 const line = (value: string) => value.trim();
-const list = (values: readonly string[], empty = 'None (CLI-driven)') =>
-  values.length ? values.join(', ') : empty;
+const list = (values: readonly string[], empty = 'Not recorded') => {
+  const items = realValues(values);
+  return items.length ? items.join(', ') : empty;
+};
 const firstSentence = (value: string) =>
   value.match(/^.*?[.!?](?:\s|$)/)?.[0].trim() || value.trim();
 export const answerBoxSplit = (value: string): string | undefined => {
@@ -81,9 +84,9 @@ export function toolMarkdown(
     `- License: ${tool.license} — ${tool.pricingModel}`,
     `- Deployment: ${tool.deployment}`,
     `- Status: ${tool.status}${tool.successor ? ` (successor: ${tool.successor})` : ''}`,
-    `- Scripting: ${list(tool.scriptingLanguages)}`,
-    `- Protocols: ${list(tool.protocols, 'None recorded')}`,
-    `- OS support: ${list(tool.osSupport, 'None recorded')}`,
+    `- Scripting: ${list(tool.scriptingLanguages, 'Command-line driven')}`,
+    `- Protocols: ${list(tool.protocols)}`,
+    `- OS support: ${list(tool.osSupport)}`,
     `- First released: ${tool.firstReleased ?? 'Not recorded'}`,
     latestLine,
     `- Last verified: ${verifiedDate}`,

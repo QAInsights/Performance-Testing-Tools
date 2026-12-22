@@ -1,4 +1,5 @@
 import { siteUrl } from './urls';
+import { realValues } from './metadataValues';
 import { toolMarks, languageMarks } from '../data/marks';
 import {
   labels,
@@ -74,7 +75,11 @@ function checkbox(t: Entry, state: DirectoryState) {
   return `<label class="choose"><input type="checkbox" data-compare="${t.slug}" aria-label="Compare ${esc(t.name)}" ${on ? 'checked' : ''}><span>Compare</span></label>`;
 }
 export function facetOptions(tools: Entry[], key: Facet) {
-  return [...new Set(tools.flatMap((t) => t[key]))].sort((a, b) =>
+  const values = tools.flatMap((tool) => {
+    const field = tool[key];
+    return Array.isArray(field) ? realValues(field) : [field];
+  });
+  return [...new Set(values)].sort((a, b) =>
     key === 'category' ? 0 : a.localeCompare(b),
   );
 }
@@ -109,9 +114,7 @@ const wordmarkWidths: Record<string, number> = {
 };
 
 function meta(t: Entry) {
-  const langs = t.scriptingLanguages.filter(
-    (x) => !['None', 'Unknown'].includes(x),
-  );
+  const langs = realValues(t.scriptingLanguages);
   const marks = langs
     .map((lang) =>
       languageMarks[lang]
