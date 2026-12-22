@@ -258,6 +258,20 @@ for (const profile of profiles) {
     }
   };
 
+  const refreshActionState = () => {
+    saved = readList('perf-tools-saved', 'local');
+    compared = [...new Set(readList('ptt-compare', 'session'))].slice(0, 3);
+    updateActionState();
+  };
+
+  window.addEventListener('storage', refreshActionState);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) refreshActionState();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshActionState();
+  });
+
   saveButton?.addEventListener('click', () => {
     saved = readList('perf-tools-saved', 'local');
     saved = saved.includes(slug)

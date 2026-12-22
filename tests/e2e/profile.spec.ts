@@ -316,3 +316,53 @@ test('profile toggles preserve newer saved and comparison selections', async ({
     compared: ['grafana-k6', 'apache-jmeter'],
   });
 });
+
+test('profile action state refreshes when storage changes externally', async ({
+  page,
+}) => {
+  await page.goto(sitePath('tools/apache-jmeter/'));
+
+  await page.evaluate(() => {
+    localStorage.setItem('perf-tools-saved', JSON.stringify(['apache-jmeter']));
+    sessionStorage.setItem('ptt-compare', JSON.stringify(['apache-jmeter']));
+    window.dispatchEvent(new StorageEvent('storage'));
+  });
+  await expect(page.locator('[data-profile-save]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('[data-profile-compare]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+
+  await page.evaluate(() => {
+    localStorage.removeItem('perf-tools-saved');
+    sessionStorage.removeItem('ptt-compare');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(page.locator('[data-profile-save]')).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await expect(page.locator('[data-profile-compare]')).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+
+  await page.evaluate(() => {
+    localStorage.setItem('perf-tools-saved', JSON.stringify(['apache-jmeter']));
+    sessionStorage.setItem('ptt-compare', JSON.stringify(['apache-jmeter']));
+    window.dispatchEvent(
+      new PageTransitionEvent('pageshow', { persisted: true }),
+    );
+  });
+  await expect(page.locator('[data-profile-save]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('[data-profile-compare]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
