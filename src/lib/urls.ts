@@ -10,7 +10,7 @@ function ensurePageTrailingSlash(joinedPath: string): string {
   const [, joinedPathname = '/', suffix = ''] =
     joinedPath.match(/^([^?#]*)([?#].*)?$/) || [];
   const hasFileExtension = /(?:^|\/)[^/]+\.[^/]+$/.test(joinedPathname);
-  if (hasFileExtension) {
+  if (hasFileExtension || joinedPathname.includes('/.well-known/')) {
     return `${joinedPathname}${suffix}`;
   }
   const pagePath = joinedPathname.endsWith('/')

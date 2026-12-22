@@ -85,7 +85,7 @@ export const LANGUAGE_LANDINGS: LandingPage[] = [
     kind: 'language',
     title: 'JavaScript load testing tools',
     description:
-      'Load and performance tools scripted with JavaScript or TypeScript.',
+      'Load and performance testing tools scripted with JavaScript or TypeScript, compared by license, deployment and protocol support.',
     intro: [
       'JavaScript and TypeScript dominate modern application stacks, so many teams want load tests in the same language as their services. k6 and Artillery are frequent shortlist members; enterprise suites also expose JS options.',
       'Here you will find catalog tools that list JavaScript or TypeScript for scripting. Compare open source vs commercial licensing and whether deployment is self-hosted or cloud.',

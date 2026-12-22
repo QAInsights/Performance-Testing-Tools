@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { tools } from '../data/tools';
 import { getReview, reviews } from '../data/reviews';
+import { allComparisonSpecs } from './comparisonContent';
 import {
   aboutDescription,
   aboutTitle,
@@ -8,6 +9,7 @@ import {
   categoryTitle,
   compareDescription,
   compareTitle,
+  comparisonTitle,
   healthDescription,
   healthTitle,
   homeDescription,
@@ -78,7 +80,7 @@ describe('page meta builders', () => {
     expect(reviewDescription(review)).toContain('Hands-on review by');
     expect(reviewDescription(review).length).toBeLessThanOrEqual(158);
     expect(reviewsIndexTitle()).toBe(
-      'Performance testing tool reviews (2026): verdicts, ratings, pros & cons',
+      'Performance testing tool reviews (2026): verdicts & ratings',
     );
     expect(reviewsIndexDescription()).toContain(
       `${reviews
@@ -95,5 +97,16 @@ describe('page meta builders', () => {
     expect(timelineDescription()).toMatch(/first release year/i);
     expect(healthTitle()).toContain('Repo Signals');
     expect(healthDescription()).toMatch(/GitHub stars/);
+  });
+
+  it('keeps every tool, review and comparison title within 65 characters', () => {
+    const titles = [
+      reviewsIndexTitle(),
+      ...tools.flatMap((tool) => [toolTitle(tool), reviewTitle(tool)]),
+      ...allComparisonSpecs(tools).map((spec) =>
+        comparisonTitle(spec.leftLabel, spec.rightLabel),
+      ),
+    ];
+    expect(titles.filter((title) => title.length > 65)).toEqual([]);
   });
 });
