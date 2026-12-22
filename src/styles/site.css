@@ -2148,7 +2148,7 @@
 
 .perf .alternatives-tool-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.25rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
   gap: var(--perf-space-12);
 }
 
@@ -2176,8 +2176,8 @@
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   margin-block: 0;
 }
 
