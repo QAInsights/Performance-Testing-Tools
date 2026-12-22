@@ -9,7 +9,7 @@ artillery.svg  https://raw.githubusercontent.com/artilleryio/artillery/main/pack
 aws-distributed-load-testing.svg  https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/amazonaws.svg — Simple Icons CC0 artwork, brand color #232F3E; AWS trademark.
 azure-load-testing.svg  https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip (Icons/other/02944-icon-service-Azure-Load-Testing.svg) — Official Microsoft Azure icon pack; Microsoft trademarks.
 benchbase-128.png  https://avatars.githubusercontent.com/cmu-db?s=512 — Official CMU Database Group avatar (460x460 source); CMU trademarks.
-blazemeter.svg  https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/blazemeter.svg — Simple Icons CC0 artwork, brand color #CA2133; BlazeMeter trademark.
+blazemeter-180.png  https://www.blazemeter.com/themes/custom/p4base/assets/favicons/blz/apple-touch-icon.png — Official Perforce BlazeMeter app icon; BlazeMeter and Perforce trademarks.
 browserstack-load-testing.svg  https://static-assets.browserstack.com/largeStaticAssets/a11y/BrowserStack_Logo_and_Guidelines.zip — Official BrowserStack ball symbol cropped from the press-kit SVG (SVG/Black_master.svg; linked from https://www.browserstack.com/press); BrowserStack trademark.
 criterion-128.png  https://avatars.githubusercontent.com/criterion-rs?s=512 — Official Criterion.rs project avatar (460x460 source); Criterion.rs trademark.
 dotnet.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/dot-net/dot-net-original.svg

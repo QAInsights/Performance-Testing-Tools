@@ -4,7 +4,7 @@ export const toolMarks: Record<string, string> = {
   locust: 'locust.svg',
   gatling: 'gatling.svg',
   artillery: 'artillery.svg',
-  blazemeter: 'blazemeter.svg',
+  blazemeter: 'blazemeter-180.png',
   'azure-load-testing': 'azure-load-testing.svg',
   'thunder-client': 'thunder-client.svg',
   'browserstack-load-testing': 'browserstack-load-testing.svg',
