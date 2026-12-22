@@ -77,6 +77,12 @@ const overviewAbout = [
     paragraphs.push(paragraph);
     return paragraphs;
   }, []);
+const successorTool = tool.successor
+  ? tools.find(
+      (candidate) =>
+        candidate.name === tool.successor || candidate.slug === tool.successor,
+    )
+  : undefined;
 const hasWhatItIsContent =
   overviewAbout.length > 0 ||
   Boolean(enrichment?.features?.length) ||
@@ -274,12 +280,24 @@ const availableTabs = profileTabs.map((tab) => tab.id);
 
   {
     tool.status !== 'Active' && (
-      <aside class="profile-status" aria-label="Product status">
+      <aside class="profile-status" aria-label="Product status" role="note">
+        <Fragment set:html={lucide('circle-alert', 16)} />
         <strong>{tool.status}</strong>
         <span>
-          {tool.successor
-            ? `Successor: ${tool.successor}`
-            : 'Current product status requires verification.'}
+          {tool.successor ? (
+            <>
+              {' · Successor: '}
+              {successorTool ? (
+                <a href={siteUrl(`tools/${successorTool.slug}`)}>
+                  {tool.successor}
+                </a>
+              ) : (
+                tool.successor
+              )}
+            </>
+          ) : (
+            ' · Current product status requires verification.'
+          )}
         </span>
       </aside>
     )

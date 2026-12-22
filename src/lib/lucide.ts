@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   BookOpen,
   ChartColumn,
+  CircleAlert,
   CircleSlash,
   ClipboardCheck,
   CodeXml,
@@ -32,6 +33,7 @@ export type LucideName =
   | 'badge-check'
   | 'book-open'
   | 'chart-column'
+  | 'circle-alert'
   | 'circle-slash'
   | 'clipboard-check'
   | 'code-xml'
@@ -59,6 +61,7 @@ const icons: Record<LucideName, string> = {
   'badge-check': BadgeCheck,
   'book-open': BookOpen,
   'chart-column': ChartColumn,
+  'circle-alert': CircleAlert,
   'circle-slash': CircleSlash,
   'clipboard-check': ClipboardCheck,
   'code-xml': CodeXml,
