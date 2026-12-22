@@ -17,7 +17,11 @@ export function chooseReasons(tool: Tool, other: Tool): string[] {
     if (tool.license === 'Open Source') {
       reasons.push('You need a free, self-supported stack.');
     } else if (other.license === 'Open Source') {
-      reasons.push('You can fund a commercial plan for vendor support.');
+      reasons.push(
+        hasFreeOffer(tool)
+          ? 'You want vendor support and a free option to start with.'
+          : 'You can fund a commercial plan for vendor support.',
+      );
     } else if (hasFreeOffer(tool) && !hasFreeOffer(other)) {
       reasons.push('You want a free tier before paying for capacity.');
     }

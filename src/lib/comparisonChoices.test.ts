@@ -36,6 +36,16 @@ describe('chooseReasons', () => {
     );
   });
 
+  it('mentions a free vendor offer against open source tools', () => {
+    const k6 = bySlug('grafana-k6');
+    expect(chooseReasons(bySlug('grafana-cloud-k6'), k6)).toContain(
+      'You want vendor support and a free option to start with.',
+    );
+    expect(chooseReasons(bySlug('loadrunner-professional'), k6)).toContain(
+      'You can fund a commercial plan for vendor support.',
+    );
+  });
+
   it('gives both sides of every published comparison a reason', () => {
     for (const spec of allComparisonSpecs(tools)) {
       const { left, right } = resolveComparison(spec, tools)!;
