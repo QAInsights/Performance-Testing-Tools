@@ -218,7 +218,7 @@ test('About footer Back to top scrolls to the page start', async ({ page }) => {
 test('answer panels and the profile sidebar size to their content', async ({
   page,
 }) => {
-  const routes = [
+  const routes: Array<{ path: string; selector: string }> = [
     {
       path: 'reports/state-of-performance-tools/',
       selector: '[aria-label="Answer"]',

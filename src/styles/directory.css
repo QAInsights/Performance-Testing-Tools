@@ -767,10 +767,10 @@
   border-top: var(--perf-rule);
   border-left: var(--perf-rule);
 }
-:where(.perf) .grid {
+:where(.perf) #tiles.grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-:where(.perf) .tile {
+:where(.perf) #tiles .tile {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -796,16 +796,16 @@
   transform-origin: left;
   pointer-events: none;
 }
-:where(.perf) .tile.entering {
+:where(.perf) #tiles .tile.entering {
   opacity: 1;
   transform: none;
 }
-:where(.perf) .tile.skeleton {
+:where(.perf) #tiles .tile.skeleton {
   overflow: hidden;
   pointer-events: none;
   background: var(--perf-panel);
 }
-:where(.perf) .tile.skeleton::after {
+:where(.perf) #tiles .tile.skeleton::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -817,48 +817,48 @@
   );
   transform: translateX(-100%);
 }
-:where(.perf) .tile:has(:checked) {
+:where(.perf) #tiles .tile:has(:checked) {
   background: var(--perf-comparison);
   box-shadow: inset 0 3px var(--perf-action);
 }
-:where(.perf) .headline {
+:where(.perf) #tiles .headline {
   gap: 14px;
   margin-bottom: var(--perf-space-16);
 }
-:where(.perf) .headline h2 {
+:where(.perf) #tiles .headline h2 {
   font-size: clamp(var(--perf-type-20), 2cqi, var(--perf-type-24));
   letter-spacing: -0.04em;
   line-height: 1.15;
   font-weight: 610;
   min-width: 0;
 }
-:where(.perf) .headline a:after {
+:where(.perf) #tiles .headline a:after {
   content: '';
   position: absolute;
   inset: 0;
 }
-:where(.perf) .headline a:hover {
+:where(.perf) #tiles .headline a:hover {
   text-decoration: none;
 }
-:where(.perf) .headline button {
+:where(.perf) #tiles .headline button {
   margin-right: -12px;
   margin-left: auto;
   color: var(--perf-muted);
 }
-:where(.perf) .headline button,
-:where(.perf) .actions label,
-:where(.perf) .actions a {
+:where(.perf) #tiles .headline button,
+:where(.perf) #tiles .actions label,
+:where(.perf) #tiles .actions a {
   position: relative;
   z-index: 1;
 }
-:where(.perf) .logo {
+:where(.perf) #tiles .logo {
   width: 40px;
   height: 40px;
   display: block;
   object-fit: contain;
   flex: none;
 }
-:where(.perf) .letters {
+:where(.perf) #tiles .letters {
   width: 40px;
   height: 40px;
   background: #edf0f3;
@@ -869,13 +869,13 @@
   font-weight: 640;
   letter-spacing: -0.04em;
 }
-:where(.perf) .tile p {
+:where(.perf) #tiles .tile p {
   color: var(--perf-muted);
   line-height: 1.55;
   font-size: var(--perf-type-15);
   margin-bottom: var(--perf-space-20);
 }
-:where(.perf) .meta {
+:where(.perf) #tiles .meta {
   margin-top: auto;
   color: #383f49;
   font-size: 0.84375rem;
@@ -885,32 +885,32 @@
   gap: 10px;
   align-items: center;
 }
-:where(.perf) .meta i {
+:where(.perf) #tiles .meta i {
   width: 3px;
   height: 3px;
   background: #727883;
   border-radius: 50%;
   flex: none;
 }
-:where(.perf) .actions {
+:where(.perf) #tiles .actions {
   border-top: var(--perf-rule);
   justify-content: space-between;
   margin-top: 18px;
   gap: 6px;
 }
-:where(.perf) .choose,
-:where(.perf) .actions a {
+:where(.perf) #tiles .choose,
+:where(.perf) #tiles .actions a {
   min-height: 52px;
   gap: var(--perf-space-8);
   font-size: var(--perf-type-14);
 }
-:where(.perf) .actions a {
+:where(.perf) #tiles .actions a {
   display: flex;
   align-items: center;
   font-weight: 560;
 }
 @supports (animation-delay: calc(sibling-index() * 30ms)) {
-  :where(.perf) .tile.entering {
+  :where(.perf) #tiles .tile.entering {
     --i: calc(sibling-index() - 1);
   }
 }
@@ -935,38 +935,38 @@
       transform: scale(1.2);
     }
   }
-  :where(.perf) .tile.entering {
+  :where(.perf) #tiles .tile.entering {
     animation: tile-entry 240ms ease both;
     animation-delay: calc(var(--i, 0) * 30ms);
   }
-  :where(.perf) .tile::before {
+  :where(.perf) #tiles .tile::before {
     transition: transform 200ms ease;
   }
-  :where(.perf) .tile:not(.skeleton):hover::before,
-  :where(.perf) .tile:not(.skeleton):focus-within::before {
+  :where(.perf) #tiles .tile:not(.skeleton):hover::before,
+  :where(.perf) #tiles .tile:not(.skeleton):focus-within::before {
     transform: scaleX(1);
   }
-  :where(.perf) .tile .logo {
+  :where(.perf) #tiles .tile .logo {
     transition: transform 200ms ease;
   }
-  :where(.perf) .tile:hover .logo,
-  :where(.perf) .tile:focus-within .logo {
+  :where(.perf) #tiles .tile:hover .logo,
+  :where(.perf) #tiles .tile:focus-within .logo {
     transform: scale(1.06);
   }
-  :where(.perf) .actions svg {
+  :where(.perf) #tiles .actions svg {
     transition: transform 200ms ease;
   }
-  :where(.perf) .tile:hover .actions a svg {
+  :where(.perf) #tiles .tile:hover .actions a svg {
     transform: translateX(3px);
   }
   :where(.perf) .pop {
     animation: count-pop 220ms ease;
   }
-  :where(.perf) .tile.skeleton::after {
+  :where(.perf) #tiles .tile.skeleton::after {
     animation: skeleton-shimmer 1200ms ease-in-out infinite;
   }
 }
-:where(.perf) .list .tile {
+:where(.perf) #tiles.list .tile {
   display: grid;
   min-height: 108px;
   grid-template-columns: minmax(200px, 1.3fr) 2fr 1fr auto;
@@ -974,25 +974,25 @@
   gap: var(--perf-space-24);
   padding: var(--perf-space-16) var(--perf-space-20);
 }
-:where(.perf) .list .tile > * {
+:where(.perf) #tiles.list .tile > * {
   margin: 0;
   border: 0;
 }
-:where(.perf) .list .tile h2 {
+:where(.perf) #tiles.list .tile h2 {
   font-size: var(--perf-type-17);
 }
-:where(.perf) .list .tile p {
+:where(.perf) #tiles.list .tile p {
   font-size: var(--perf-type-14);
 }
-:where(.perf) .list .tile .actions a {
+:where(.perf) #tiles.list .tile .actions a {
   display: none;
 }
-:where(.perf) .list .logo {
+:where(.perf) #tiles.list .logo {
   width: 30px;
   height: 30px;
   font-size: var(--perf-type-14);
 }
-:where(.perf) .empty {
+:where(.perf) #tiles .empty {
   grid-column: 1/-1;
   display: grid;
   justify-items: center;
@@ -1131,18 +1131,18 @@
   padding: var(--perf-space-12) 0;
 }
 @container (min-width:1230px) {
-  :where(.perf) .grid {
+  :where(.perf) #tiles.grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @container (max-width:960px) {
-  :where(.perf) .tile {
+  :where(.perf) #tiles .tile {
     padding: 18px 18px 0;
   }
-  :where(.perf) .headline {
+  :where(.perf) #tiles .headline {
     gap: 10px;
   }
-  :where(.perf) .tile .logo {
+  :where(.perf) #tiles .tile .logo {
     width: 34px;
     height: 34px;
   }
@@ -1152,10 +1152,10 @@
   :where(.perf) .controlsRight {
     gap: 10px;
   }
-  :where(.perf) .list .tile {
+  :where(.perf) #tiles.list .tile {
     grid-template-columns: 1.3fr 2fr auto;
   }
-  :where(.perf) .list .meta {
+  :where(.perf) #tiles.list .meta {
     display: none;
   }
   :where(.perf) .search {
@@ -1166,7 +1166,7 @@
   }
 }
 @container (max-width:860px) {
-  :where(.perf) .grid {
+  :where(.perf) #tiles.grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   :where(.perf) .title {
@@ -1182,18 +1182,18 @@
   :where(.perf) .controlsRight {
     gap: var(--perf-space-8);
   }
-  :where(.perf) .list .tile {
+  :where(.perf) #tiles.list .tile {
     grid-template-columns: 1fr auto;
     gap: var(--perf-space-8);
   }
-  :where(.perf) .list .tile p {
+  :where(.perf) #tiles.list .tile p {
     display: none;
   }
-  :where(.perf) .list .tile .meta {
+  :where(.perf) #tiles.list .tile .meta {
     display: flex;
     margin-left: 44px;
   }
-  :where(.perf) .list .tile .actions {
+  :where(.perf) #tiles.list .tile .actions {
     grid-column: 2;
     grid-row: 1/3;
   }
@@ -1231,7 +1231,7 @@
     margin-top: 0;
     font-size: var(--perf-type-14);
   }
-  :where(.perf) .tile .meta {
+  :where(.perf) #tiles .tile .meta {
     font-size: var(--perf-type-13);
   }
   :where(.perf) h1 {
@@ -1239,7 +1239,7 @@
   }
 }
 @container (max-width:570px) {
-  :where(.perf) .grid {
+  :where(.perf) #tiles.grid {
     grid-template-columns: 1fr;
   }
   :where(.perf) .tabs {
@@ -1253,14 +1253,14 @@
   :where(.perf) .tabs button span {
     font-size: var(--perf-type-12);
   }
-  :where(.perf) .list .tile {
+  :where(.perf) #tiles.list .tile {
     padding: 10px var(--perf-space-12);
     column-gap: var(--perf-space-4);
   }
-  :where(.perf) .list .headline {
+  :where(.perf) #tiles.list .headline {
     gap: var(--perf-space-8);
   }
-  :where(.perf) .list .tile .meta {
+  :where(.perf) #tiles.list .tile .meta {
     margin-left: 0;
     font-size: var(--perf-type-12);
   }
@@ -1271,14 +1271,14 @@
     width: 40px;
     justify-content: center;
   }
-  :where(.perf) .headline {
+  :where(.perf) #tiles .headline {
     margin-bottom: 9px;
     gap: var(--perf-space-12);
   }
-  :where(.perf) .tile p {
+  :where(.perf) #tiles .tile p {
     margin-bottom: 14px;
   }
-  :where(.perf) .tile {
+  :where(.perf) #tiles .tile {
     padding: 13px var(--perf-space-16) 0;
   }
   :where(.perf) .actions {
@@ -1308,8 +1308,8 @@
   :where(.perf) .sort svg:first-child {
     display: none;
   }
-  :where(.perf) .tile .meta {
-    font-size: 0.78125rem;
+  :where(.perf) #tiles .tile .meta {
+    font-size: var(--perf-type-14);
   }
 }
 @media (max-width: 1100px) {
