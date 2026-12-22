@@ -221,6 +221,51 @@ test('native dialog commands expose mobile Resources without JavaScript', async 
   await context.close();
 });
 
+test('no-JS drawer stays open and closeable after resizing wide', async ({
+  browser,
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await page.goto(sitePath('about/'));
+  const supportsCommands = await page.evaluate(
+    () => 'command' in HTMLButtonElement.prototype,
+  );
+  test.skip(!supportsCommands, 'Chromium does not support command invokers');
+
+  const jsDrawer = page.locator('#nav-drawer');
+  await page.locator('.menu-toggle').click();
+  const commandWorks = await jsDrawer.evaluate(
+    (element) => (element as HTMLDialogElement).open,
+  );
+  test.skip(!commandWorks, 'Chromium command invokers do not open dialogs');
+  await jsDrawer.evaluate((element) => (element as HTMLDialogElement).close());
+
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 800, height: 900 },
+  });
+  const noJsPage = await context.newPage();
+  noJsPage.setDefaultTimeout(8000);
+  await noJsPage.emulateMedia({ reducedMotion: 'reduce' });
+  await noJsPage.goto(page.url(), { waitUntil: 'domcontentloaded' });
+
+  const drawer = noJsPage.locator('#nav-drawer');
+  await noJsPage.locator('.menu-toggle').click();
+  await expect(drawer).toBeVisible();
+
+  await noJsPage.setViewportSize({ width: 1280, height: 900 });
+  await expect(drawer).toBeVisible();
+  const drawerBounds = await drawer.boundingBox();
+  expect(drawerBounds).not.toBeNull();
+  expect(drawerBounds!.x + drawerBounds!.width).toBeCloseTo(1280, 0);
+
+  const close = drawer.locator('.nav-drawer-close');
+  await expect(close).toBeVisible();
+  await close.click();
+  await expect(drawer).toBeHidden();
+  await context.close();
+});
+
 test('reduced motion still opens and closes navigation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 900 });

@@ -2825,12 +2825,6 @@
   border-top: var(--perf-rule);
 }
 
-@media (min-width: 961px) {
-  .perf dialog.nav-drawer {
-    display: none;
-  }
-}
-
 @media (max-width: 960px) {
   .perf .site-header .menu-toggle {
     display: flex;
