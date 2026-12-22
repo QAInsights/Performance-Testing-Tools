@@ -177,6 +177,50 @@ test('Resources returns after resizing wide with the drawer open', async ({
   await expect(drawer).toBeHidden();
 });
 
+test('native dialog commands expose mobile Resources without JavaScript', async ({
+  browser,
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(sitePath('about/'));
+  const supportsCommands = await page.evaluate(
+    () => 'command' in HTMLButtonElement.prototype,
+  );
+  test.skip(!supportsCommands, 'Chromium does not support command invokers');
+
+  const menuToggle = page.getByRole('button', { name: 'Navigation' });
+  const jsDrawer = page.locator('#nav-drawer');
+  await menuToggle.click();
+  const commandWorks = await jsDrawer.evaluate(
+    (element) => (element as HTMLDialogElement).open,
+  );
+  test.skip(!commandWorks, 'Chromium command invokers do not open dialogs');
+  await expect(menuToggle).toHaveAttribute('aria-expanded', 'true');
+  await jsDrawer.evaluate((element) => (element as HTMLDialogElement).close());
+  await expect(menuToggle).toHaveAttribute('aria-expanded', 'false');
+
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  const noJsPage = await context.newPage();
+  noJsPage.setDefaultTimeout(8000);
+  await noJsPage.goto(page.url(), { waitUntil: 'domcontentloaded' });
+
+  const trigger = noJsPage.locator('.menu-toggle');
+  const drawer = noJsPage.locator('#nav-drawer');
+  await trigger.click();
+  await expect(drawer).toBeVisible();
+  await expect(
+    drawer.getByRole('link', { name: 'Tool reviews' }),
+  ).toBeVisible();
+  await expect(drawer.locator('.mobile-resources-toggle')).toBeHidden();
+  await drawer.locator('.nav-drawer-close').focus();
+  await noJsPage.keyboard.press('Enter');
+  await expect(drawer).toBeHidden();
+  await context.close();
+});
+
 test('reduced motion still opens and closes navigation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 900 });

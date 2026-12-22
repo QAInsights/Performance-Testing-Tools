@@ -2637,7 +2637,8 @@
 
 .perf .site-header .resources-menu a,
 .perf .site-header .nav-drawer nav > a,
-.perf .site-header .mobile-resources .resources-menu a {
+.perf .site-header .mobile-resources .resources-menu a,
+.perf .site-header .mobile-resources-static a {
   display: flex;
   align-items: center;
   min-height: var(--perf-target);
@@ -2650,7 +2651,8 @@
 
 .perf .site-header .resources-menu a:hover,
 .perf .site-header .nav-drawer nav > a:hover,
-.perf .site-header .mobile-resources .resources-menu a:hover {
+.perf .site-header .mobile-resources .resources-menu a:hover,
+.perf .site-header .mobile-resources-static a:hover {
   background: var(--perf-tile-hover);
 }
 
@@ -2756,6 +2758,10 @@
   align-content: start;
   gap: 0;
   padding: var(--perf-space-8);
+}
+
+.perf .site-header .mobile-resources-static {
+  display: grid;
 }
 
 .perf .site-header .nav-drawer .mobile-resources-toggle {

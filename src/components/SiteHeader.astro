@@ -97,6 +97,7 @@ const resourceLinks = [
     <button
       class="menu-toggle"
       type="button"
+      {...{ commandfor: 'nav-drawer', command: 'show-modal' } as any}
       aria-label="Navigation"
       aria-expanded="false"
       aria-controls="nav-drawer"
@@ -113,7 +114,12 @@ const resourceLinks = [
     <div class="nav-drawer-panel">
       <div class="nav-drawer-header">
         <h2>Navigation</h2>
-        <button class="nav-drawer-close" type="button" autofocus>
+        <button
+          class="nav-drawer-close"
+          type="button"
+          {...{ commandfor: 'nav-drawer', command: 'close' } as any}
+          autofocus
+        >
           <Fragment set:html={icon('close', 19)} /> Close
         </button>
       </div>
@@ -130,6 +136,20 @@ const resourceLinks = [
           >
             Resources <Fragment set:html={icon('down', 15)} />
           </button>
+          <noscript>
+            <style is:inline>
+              .perf .site-header .nav-drawer .mobile-resources-toggle {
+                display: none;
+              }
+            </style>
+            <div class="mobile-resources-static">
+              {
+                resourceLinks.map(({ label, href }) => (
+                  <a href={href}>{label}</a>
+                ))
+              }
+            </div>
+          </noscript>
         </div>
         <a class="nav-skip-footer" href="#footer" data-act="toFooter"
           >Skip to footer</a
