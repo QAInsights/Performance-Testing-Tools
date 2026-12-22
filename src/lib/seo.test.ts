@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  articleSchema,
   breadcrumbs,
   datasetSchema,
   organizationSchema,
@@ -147,6 +148,12 @@ describe('SEO structured data', () => {
         .sort()
         .at(-1),
     );
+    expect(
+      sitemapLastmod('https://perf.jmeter.ai/alternatives/artillery/'),
+    ).toBe('2026-11-27');
+    expect(
+      sitemapLastmod('https://perf.jmeter.ai/alternatives/apache-jmeter/'),
+    ).toBe(datasetLastVerified);
     expect(
       sitemapLastmod('https://perf.jmeter.ai/vs/apache-jmeter-vs-locust/'),
     ).toBe('2026-11-27');
@@ -362,5 +369,22 @@ describe('canonical origin environment precedence', () => {
 
     expect(origin).toBe('https://alternate.example');
     expect(origin).not.toContain('production-project.vercel.app');
+  });
+});
+
+describe('articleSchema', () => {
+  it('dates and attributes a comparison page', () => {
+    const schema = articleSchema({
+      headline: 'JMeter vs Grafana k6',
+      description: 'Comparison',
+      path: 'vs/apache-jmeter-vs-grafana-k6',
+      about: [tools[0]],
+    });
+    expect(schema.url).toBe(
+      'https://perf.jmeter.ai/vs/apache-jmeter-vs-grafana-k6/',
+    );
+    expect(schema.dateModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(schema.author.name).toBe('NaveenKumar Namachivayam');
+    expect(schema.about?.[0].name).toBe(tools[0].name);
   });
 });

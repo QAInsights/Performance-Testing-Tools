@@ -6,6 +6,8 @@ import { curatorPerson } from './methodology';
 import { siteName } from './pageMeta';
 import { buildToolFaq, type FaqItem } from './toolFaq';
 import { absoluteUrl } from './urls';
+import { canonicalBase } from '../config/site';
+import { sitemapLastmod } from './sitemap';
 import { realValues } from './metadataValues';
 
 export function toolItemList(items: Tool[]) {
@@ -176,6 +178,44 @@ export function toolFaq(
       name: item.question,
       acceptedAnswer: { '@type': 'Answer', text: item.answer },
     })),
+  };
+}
+
+export function articleSchema({
+  headline,
+  description,
+  path,
+  about = [],
+}: {
+  headline: string;
+  description: string;
+  path: string;
+  about?: Tool[];
+}) {
+  const url = absoluteUrl(path);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline,
+    description,
+    url,
+    mainEntityOfPage: url,
+    dateModified: sitemapLastmod(url, canonicalBase),
+    author: { '@type': 'Person', ...curatorPerson },
+    publisher: {
+      '@type': 'Organization',
+      name: organizationProfile.name,
+      url: organizationProfile.url,
+    },
+    ...(about.length
+      ? {
+          about: about.map((tool) => ({
+            '@type': 'SoftwareApplication',
+            name: tool.name,
+            url: absoluteUrl(`tools/${tool.slug}`),
+          })),
+        }
+      : {}),
   };
 }
 

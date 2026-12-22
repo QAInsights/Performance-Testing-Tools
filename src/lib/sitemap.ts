@@ -1,5 +1,5 @@
 import { datasetLastVerified } from '../data/tools';
-import { comparisonByPath } from '../data/comparisons';
+import { ALTERNATIVES_HUBS, comparisonByPath } from '../data/comparisons';
 import { allLandings } from '../data/landings';
 import { reviews } from '../data/reviews';
 import { siteBase } from '../config/site';
@@ -46,6 +46,15 @@ export function sitemapLastmod(page: string, base = siteBase): string {
   const vsMatch = path.match(/^\/vs\/([^/]+)$/);
   if (vsMatch) {
     return comparisonByPath(vsMatch[1])?.publishedAt ?? datasetLastVerified;
+  }
+  const alternativesMatch = path.match(/^\/alternatives\/([^/]+)$/);
+  if (alternativesMatch) {
+    const publishedAt = ALTERNATIVES_HUBS.find(
+      (hub) => hub.toolSlug === alternativesMatch[1],
+    )?.publishedAt;
+    return publishedAt && publishedAt > datasetLastVerified
+      ? publishedAt
+      : datasetLastVerified;
   }
   const guideMatch = path.match(/^\/guides\/([^/]+)$/);
   if (guideMatch) {
