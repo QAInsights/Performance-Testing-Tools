@@ -1,5 +1,6 @@
 import { datasetLastVerified, tools, type Tool } from '../data/tools';
 import { reviews } from '../data/reviews';
+import { allLandings } from '../data/landings';
 import { siteOrigin } from '../config/site';
 import {
   allAlternativesHubs,
@@ -8,6 +9,7 @@ import {
   comparisonsForTool,
   resolveComparison,
 } from './comparisonContent';
+import { landingPath } from './landingContent';
 import { seoYear } from './pageMeta';
 import { answerBoxSplit, methodologyMarkdown } from './markdownMirror';
 import { absoluteUrl } from './urls';
@@ -132,6 +134,12 @@ export function buildLlmsTxt(
     })
     .filter(Boolean)
     .join('\n');
+  const guides = allLandings()
+    .map(
+      (landing) =>
+        `- [${landing.title}](${absoluteUrl(landingPath(landing), origin)}) ${landing.description}`,
+    )
+    .join('\n');
   const hubs = allAlternativesHubs(catalog)
     .map(
       (hub) =>
@@ -224,6 +232,10 @@ export function buildLlmsTxt(
     '## Comparisons',
     '',
     comparisons,
+    '## Guides and tool lists',
+    '',
+    guides,
+    '',
     '## Alternatives hubs',
     '',
     hubs,

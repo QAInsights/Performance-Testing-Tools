@@ -8,9 +8,9 @@ import {
 } from '../../lib/comparisonContent';
 import { hubPeers } from '../../lib/derivedComparisons';
 import { logo } from '../../lib/catalogView';
-import { breadcrumbs, toolItemList } from '../../lib/seo';
+import { articleSchema, breadcrumbs, toolItemList } from '../../lib/seo';
 import { absoluteUrl, siteUrl } from '../../lib/urls';
-import { clampMetaDescription, seoYear } from '../../lib/pageMeta';
+import { clampMetaDescription, fitTitle, seoYear } from '../../lib/pageMeta';
 import { curatorPerson } from '../../lib/methodology';
 
 export function getStaticPaths() {
@@ -34,8 +34,14 @@ export function getStaticPaths() {
 }
 
 const { hub, tool, alternatives } = Astro.props;
-const title = `${hub.headline} (${seoYear}) · Curated Directory`;
+const title = fitTitle(
+  `${hub.headline} (${seoYear}) · Curated Directory`,
+  `${hub.headline} (${seoYear})`,
+);
 const description = clampMetaDescription(hub.intro);
+const faqAnswer = `Active ${tool.name} alternatives to compare: ${alternatives
+  .map((item) => item.name)
+  .join(', ')}. ${hub.intro}`;
 ---
 
 <ConsoleLayout
@@ -45,7 +51,24 @@ const description = clampMetaDescription(hub.intro);
   markdownHref={siteUrl(`alternatives/${hub.toolSlug}.md`)}
   canonical={absoluteUrl(`alternatives/${hub.toolSlug}`)}
   structuredData={[
+    articleSchema({
+      headline: title,
+      description,
+      path: `alternatives/${hub.toolSlug}`,
+      about: [tool],
+    }),
     toolItemList([tool, ...alternatives]),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: `What are the best ${tool.name} alternatives?`,
+          acceptedAnswer: { '@type': 'Answer', text: faqAnswer },
+        },
+      ],
+    },
     breadcrumbs([
       { name: 'Tools', path: '' },
       { name: hub.headline, path: `alternatives/${hub.toolSlug}` },

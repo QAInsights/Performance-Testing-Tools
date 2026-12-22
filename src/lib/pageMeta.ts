@@ -16,6 +16,26 @@ export function clampMetaDescription(text: string): string {
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:]$/, '')}…`;
 }
 
+const TITLE_LIMIT = 65;
+
+/** Returns the first (most descriptive) title that fits in search results. */
+export function fitTitle(...candidates: [string, ...string[]]): string {
+  return (
+    candidates.find((title) => title.length <= TITLE_LIMIT) ??
+    candidates[candidates.length - 1]
+  );
+}
+
+export function comparisonTitle(left: string, right: string): string {
+  const pair = `${left} vs ${right} (${seoYear})`;
+  return fitTitle(
+    `${pair}: specs, pricing & verdict`,
+    `${pair}: specs & verdict`,
+    `${pair}: verdict`,
+    pair,
+  );
+}
+
 export function toolCount(catalog: readonly Tool[] = tools): number {
   return catalog.length;
 }
@@ -32,9 +52,14 @@ export function homeDescription(catalog: readonly Tool[] = tools): string {
 
 export function toolTitle(tool: Tool): string {
   if (tool.status === 'Discontinued') {
-    return `${tool.name} Alternatives & Successor (${seoYear}) - Performance Testing`;
+    const base = `${tool.name} Alternatives & Successor (${seoYear})`;
+    return fitTitle(`${base} - Performance Testing`, base);
   }
-  return `${tool.name} Review: Pricing, Pros/Cons & Alternatives (${seoYear})`;
+  return fitTitle(
+    `${tool.name} Review: Pricing, Pros/Cons & Alternatives (${seoYear})`,
+    `${tool.name} Review: Pricing & Alternatives (${seoYear})`,
+    `${tool.name}: Pricing & Alternatives (${seoYear})`,
+  );
 }
 
 export function toolDescription(tool: Tool): string {
@@ -56,7 +81,12 @@ const firstSentence = (value: string) =>
   value.match(/^.*?[.!?](?:\s|$)/)?.[0].trim() || value.trim();
 
 export function reviewTitle(tool: Tool): string {
-  return `${tool.name} review (${seoYear}): verdict, ratings, pros & cons`;
+  const base = `${tool.name} review (${seoYear})`;
+  return fitTitle(
+    `${base}: verdict, ratings, pros & cons`,
+    `${base}: verdict, pros & cons`,
+    base,
+  );
 }
 
 export function reviewDescription(review: ToolReview): string {
@@ -67,7 +97,7 @@ export function reviewDescription(review: ToolReview): string {
 }
 
 export function reviewsIndexTitle(): string {
-  return `Performance testing tool reviews (${seoYear}): verdicts, ratings, pros & cons`;
+  return `Performance testing tool reviews (${seoYear}): verdicts & ratings`;
 }
 
 export function reviewsIndexDescription(

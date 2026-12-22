@@ -5,9 +5,9 @@ import {
   allComparisonSpecs,
   resolveComparison,
 } from '../../lib/comparisonContent';
-import { breadcrumbs, toolItemList } from '../../lib/seo';
+import { articleSchema, breadcrumbs, toolItemList } from '../../lib/seo';
 import { absoluteUrl, siteUrl } from '../../lib/urls';
-import { clampMetaDescription, seoYear } from '../../lib/pageMeta';
+import { clampMetaDescription, comparisonTitle } from '../../lib/pageMeta';
 import { curatorPerson } from '../../lib/methodology';
 
 export function getStaticPaths() {
@@ -24,7 +24,7 @@ export function getStaticPaths() {
 }
 
 const { spec, left, right, rows } = Astro.props;
-const title = `${spec.leftLabel} vs ${spec.rightLabel} (${seoYear}): specs, pricing & verdict`;
+const title = comparisonTitle(spec.leftLabel, spec.rightLabel);
 const description = clampMetaDescription(spec.answerBox);
 const compareQuery = [left.slug, right.slug].sort().join(',');
 ---
@@ -36,6 +36,12 @@ const compareQuery = [left.slug, right.slug].sort().join(',');
   markdownHref={siteUrl(`vs/${spec.pairPath}.md`)}
   canonical={absoluteUrl(`vs/${spec.pairPath}`)}
   structuredData={[
+    articleSchema({
+      headline: title,
+      description,
+      path: `vs/${spec.pairPath}`,
+      about: [left, right],
+    }),
     toolItemList([left, right]),
     breadcrumbs([
       { name: 'Tools', path: '' },

@@ -3,9 +3,9 @@ import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
 import { tools } from '../../data/tools';
 import { GUIDE_LANDINGS } from '../../data/landings';
 import { filterToolsForLanding, landingPath } from '../../lib/landingContent';
-import { breadcrumbs, toolItemList } from '../../lib/seo';
+import { articleSchema, breadcrumbs, toolItemList } from '../../lib/seo';
 import { absoluteUrl, siteUrl } from '../../lib/urls';
-import { clampMetaDescription, seoYear } from '../../lib/pageMeta';
+import { clampMetaDescription, fitTitle, seoYear } from '../../lib/pageMeta';
 
 export function getStaticPaths() {
   return GUIDE_LANDINGS.map((landing) => ({
@@ -19,15 +19,21 @@ export function getStaticPaths() {
 
 const { landing, matched } = Astro.props;
 const path = landingPath(landing);
+const title = fitTitle(
+  `${landing.title} (${seoYear}) - Guide & Tool List`,
+  `${landing.title} (${seoYear})`,
+);
+const description = clampMetaDescription(landing.description);
 const paragraphs = landing.intro.split('\n\n');
 ---
 
 <ConsoleLayout
-  title={`${landing.title} (${seoYear}) - Guide & Tool List`}
-  description={clampMetaDescription(landing.description)}
+  title={title}
+  description={description}
   ogType="article"
   canonical={absoluteUrl(path)}
   structuredData={[
+    articleSchema({ headline: title, description, path }),
     toolItemList(matched),
     breadcrumbs([
       { name: 'Tools', path: '' },
