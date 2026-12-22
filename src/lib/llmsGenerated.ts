@@ -13,9 +13,12 @@ import { answerBoxSplit, methodologyMarkdown } from './markdownMirror';
 import { absoluteUrl } from './urls';
 import { notBestFor, bestFor } from './toolEntity';
 import { curatorPerson, curator } from './methodology';
+import { realValues } from './metadataValues';
 
-const join = (values: readonly string[], fallback = 'n/a') =>
-  values.length ? values.join(', ') : fallback;
+const join = (values: readonly string[], fallback = 'n/a') => {
+  const items = realValues(values);
+  return items.length ? items.join(', ') : fallback;
+};
 
 const categoryPath = (category: string) =>
   `categories/${category.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}`;
@@ -296,8 +299,8 @@ export function buildLlmsFullTxt(
         `- Longer: ${tool.longDescription}`,
         `- Choose when: ${bestFor(tool).join('; ')}`,
         `- Avoid when: ${notBestFor(tool).join('; ')}`,
-        `- Compare: ${comparisons.map((spec) => absoluteUrl(`vs/${spec.pairPath}`, origin)).join(', ') || 'None recorded'}`,
-        `- Alternatives: ${hub ? absoluteUrl(`alternatives/${hub.toolSlug}`, origin) : 'None recorded'}`,
+        `- Compare: ${comparisons.map((spec) => absoluteUrl(`vs/${spec.pairPath}`, origin)).join(', ') || 'Not recorded'}`,
+        `- Alternatives: ${hub ? absoluteUrl(`alternatives/${hub.toolSlug}`, origin) : 'Not recorded'}`,
         `- Markdown: ${markdownUrl(tool.slug, origin)}`,
         ...(reviews.some((review) => review.slug === tool.slug)
           ? [`- Review: ${absoluteUrl(`reviews/${tool.slug}`, origin)}`]

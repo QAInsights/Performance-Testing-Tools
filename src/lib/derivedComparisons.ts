@@ -4,6 +4,7 @@ import {
   type ComparisonSpec,
 } from '../data/comparisons';
 import type { Category, Tool } from '../data/tools';
+import { realValues } from './metadataValues';
 import { bestFor, notBestFor } from './toolEntity';
 
 /**
@@ -118,7 +119,7 @@ const DEPLOYMENT_ADJECTIVE = {
 const article = (word: string) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
 
 const list = (values: readonly string[], limit = 3) =>
-  values.slice(0, limit).join(', ');
+  realValues(values).slice(0, limit).join(', ');
 
 const sentence = (text: string) => text.replace(/\.*$/, '.');
 
@@ -141,11 +142,17 @@ const notableRank = (tool: Tool) => NOTABLE_TOOLS.indexOf(tool.slug);
 
 const isNotable = (tool: Tool) => notableRank(tool) >= 0;
 
-const onlyIn = (tool: Tool, other: Tool) =>
-  tool.protocols.filter((protocol) => !other.protocols.includes(protocol));
+const onlyIn = (tool: Tool, other: Tool) => {
+  const protocols = realValues(tool.protocols);
+  const otherProtocols = realValues(other.protocols);
+  return protocols.filter((protocol) => !otherProtocols.includes(protocol));
+};
 
-const sharedProtocols = (left: Tool, right: Tool) =>
-  left.protocols.filter((protocol) => right.protocols.includes(protocol));
+const sharedProtocols = (left: Tool, right: Tool) => {
+  const leftProtocols = realValues(left.protocols);
+  const rightProtocols = realValues(right.protocols);
+  return leftProtocols.filter((protocol) => rightProtocols.includes(protocol));
+};
 
 const hasSuccessor = (tool: Tool) =>
   tool.successor && !/^no verified/i.test(tool.successor)
@@ -174,9 +181,16 @@ const byNotability = (a: Tool, b: Tool) => {
 export function toolSentence(tool: Tool): string {
   const licence = LICENSE_ADJECTIVE[tool.license];
   const noun = `${licence}, ${DEPLOYMENT_ADJECTIVE[tool.deployment]} ${CATEGORY_NOUN[tool.category]}`;
-  const scripting = tool.scriptingLanguages.length
-    ? `, scripted in ${list(tool.scriptingLanguages)}`
-    : ', driven from the command line';
+  const languages = realValues(tool.scriptingLanguages);
+  let scripting = '';
+  if (languages.length) {
+    scripting = `, scripted in ${list(languages)}`;
+  } else if (
+    tool.category === 'Micro-benchmark CLI' ||
+    tool.tags.includes('cli')
+  ) {
+    scripting = ', driven from the command line';
+  }
   const status = tool.status === 'Discontinued' ? ' It is discontinued.' : '';
   return `${tool.name} is ${article(licence)} ${noun} from ${tool.vendor}${scripting}.${status}`;
 }
@@ -194,12 +208,14 @@ function splitSentence(left: Tool, right: Tool): string {
     const fixed = flexible.slug === left.slug ? right : left;
     return `The practical split is deployment flexibility: ${flexible.name} can run self-hosted or vendor-hosted, ${fixed.name} is ${DEPLOYMENT_ADJECTIVE[fixed.deployment]} only.`;
   }
+  const leftLanguages = realValues(left.scriptingLanguages);
+  const rightLanguages = realValues(right.scriptingLanguages);
   if (
-    left.scriptingLanguages.length &&
-    right.scriptingLanguages.length &&
-    left.scriptingLanguages.join() !== right.scriptingLanguages.join()
+    leftLanguages.length &&
+    rightLanguages.length &&
+    leftLanguages.join() !== rightLanguages.join()
   ) {
-    return `The practical split is the authoring language: ${list(left.scriptingLanguages)} for ${left.name}, ${list(right.scriptingLanguages)} for ${right.name}.`;
+    return `The practical split is the authoring language: ${list(leftLanguages)} for ${left.name}, ${list(rightLanguages)} for ${right.name}.`;
   }
   const leftOnly = onlyIn(left, right);
   const rightOnly = onlyIn(right, left);
@@ -219,14 +235,16 @@ function verdictParagraph(left: Tool, right: Tool): string {
       ? ` ${dead.name} is discontinued${hasSuccessor(dead) ? ` with ${hasSuccessor(dead)} named as its successor` : ''}, so ${alive.name} is the safer default for new work.`
       : '';
 
-  const [broad, narrow] =
-    left.protocols.length >= right.protocols.length
-      ? [left, right]
-      : [right, left];
+  const leftProtocolCount = realValues(left.protocols).length;
+  const rightProtocolCount = realValues(right.protocols).length;
+  const [broad, broadCount, narrowCount] =
+    leftProtocolCount >= rightProtocolCount
+      ? [left, leftProtocolCount, rightProtocolCount]
+      : [right, rightProtocolCount, leftProtocolCount];
   const breadth =
-    broad.protocols.length > narrow.protocols.length
-      ? ` On recorded coverage ${broad.name} is the wider of the two (${broad.protocols.length} protocols against ${narrow.protocols.length}), which matters only if your workload actually uses the extra ones.`
-      : ` Recorded protocol coverage is the same width on both sides (${left.protocols.length} protocols), so breadth is not the deciding factor here.`;
+    broadCount > narrowCount
+      ? ` On recorded coverage ${broad.name} is the wider of the two (${broadCount} protocols against ${narrowCount}), which matters only if your workload actually uses the extra ones.`
+      : ` Recorded protocol coverage is the same width on both sides (${leftProtocolCount} protocols), so breadth is not the deciding factor here.`;
 
   const closing =
     left.license !== right.license
@@ -278,13 +296,15 @@ function decisionBullets(left: Tool, right: Tool): string[] {
     }
   }
 
+  const leftLanguages = realValues(left.scriptingLanguages);
+  const rightLanguages = realValues(right.scriptingLanguages);
   if (
-    left.scriptingLanguages.length &&
-    right.scriptingLanguages.length &&
-    left.scriptingLanguages.join() !== right.scriptingLanguages.join()
+    leftLanguages.length &&
+    rightLanguages.length &&
+    leftLanguages.join() !== rightLanguages.join()
   ) {
     bullets.push(
-      `Match the authoring language to the team: ${left.name} means ${list(left.scriptingLanguages)}, ${right.name} means ${list(right.scriptingLanguages)}.`,
+      `Match the authoring language to the team: ${left.name} means ${list(leftLanguages)}, ${right.name} means ${list(rightLanguages)}.`,
     );
   }
 
@@ -311,14 +331,16 @@ function differenceCount(left: Tool, right: Tool): number {
     left.deployment !== right.deployment,
     left.category !== right.category,
     left.status !== right.status,
-    left.scriptingLanguages.join() !== right.scriptingLanguages.join(),
+    realValues(left.scriptingLanguages).join() !==
+      realValues(right.scriptingLanguages).join(),
     onlyIn(left, right).length > 0 || onlyIn(right, left).length > 0,
   ].filter(Boolean).length;
 }
 
 function comparable(left: Tool, right: Tool): boolean {
   if (!isNotable(left) || !isNotable(right)) return false;
-  if (!left.protocols.length || !right.protocols.length) return false;
+  if (!realValues(left.protocols).length || !realValues(right.protocols).length)
+    return false;
   if (left.status !== 'Active' && right.status !== 'Active') return false;
   const sameBracket =
     left.category === right.category ||
@@ -479,16 +501,19 @@ function hubSwitchTriggers(tool: Tool, peers: readonly Tool[]): string[] {
     );
   }
 
-  const otherLanguage = peers.find(
-    (peer) =>
-      peer.scriptingLanguages.length &&
-      !peer.scriptingLanguages.some((language) =>
-        tool.scriptingLanguages.includes(language),
-      ),
-  );
+  const languages = realValues(tool.scriptingLanguages);
+  const otherLanguage = languages.length
+    ? peers.find((peer) => {
+        const peerLanguages = realValues(peer.scriptingLanguages);
+        return (
+          peerLanguages.length &&
+          !peerLanguages.some((language) => languages.includes(language))
+        );
+      })
+    : undefined;
   if (otherLanguage) {
     triggers.push(
-      `The team would rather author in ${list(otherLanguage.scriptingLanguages, 2)}: that is ${otherLanguage.name}.`,
+      `The team would rather author in ${list(realValues(otherLanguage.scriptingLanguages), 2)}: that is ${otherLanguage.name}.`,
     );
   }
 

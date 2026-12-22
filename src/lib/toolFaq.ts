@@ -1,5 +1,6 @@
 import type { Tool } from '../data/tools';
 import { getToolFaqOverride } from '../data/toolFaqs';
+import { realValues } from './metadataValues';
 
 export interface FaqItem {
   question: string;
@@ -98,8 +99,10 @@ function differsFromRival(
       `deployment is ${tool.deployment.toLowerCase()} versus ${rival.deployment.toLowerCase()} for ${rival.name}`,
     );
   }
-  const toolLangs = tool.scriptingLanguages.join(', ') || 'not recorded';
-  const rivalLangs = rival.scriptingLanguages.join(', ') || 'not recorded';
+  const toolLangs =
+    realValues(tool.scriptingLanguages).join(', ') || 'not recorded';
+  const rivalLangs =
+    realValues(rival.scriptingLanguages).join(', ') || 'not recorded';
   if (toolLangs !== rivalLangs) {
     contrasts.push(
       `scripting centers on ${toolLangs} rather than ${rivalLangs}`,
@@ -112,7 +115,7 @@ function differsFromRival(
   }
 
   const answer = clampAnswer(
-    `Compared with ${rival.name}, ${contrasts.join('; ')}. ${tool.name} lists protocols ${tool.protocols.join(', ') || 'not recorded'}; ${rival.name} lists ${rival.protocols.join(', ') || 'not recorded'}. Status is ${tool.status.toLowerCase()} versus ${rival.status.toLowerCase()}. Use the Test Rig to compare full specs side by side before a proof-of-concept.`,
+    `Compared with ${rival.name}, ${contrasts.join('; ')}. ${tool.name} lists protocols ${realValues(tool.protocols).join(', ') || 'not recorded'}; ${rival.name} lists ${realValues(rival.protocols).join(', ') || 'not recorded'}. Status is ${tool.status.toLowerCase()} versus ${rival.status.toLowerCase()}. Use the Test Rig to compare full specs side by side before a proof-of-concept.`,
   );
   return {
     question: `How does ${tool.name} differ from ${rival.name}?`,
@@ -121,15 +124,16 @@ function differsFromRival(
 }
 
 function scriptingAndModel(tool: Tool): FaqItem {
-  const languages = tool.scriptingLanguages.length
-    ? tool.scriptingLanguages.join(', ')
+  const scriptingLanguages = realValues(tool.scriptingLanguages);
+  const languages = scriptingLanguages.length
+    ? scriptingLanguages.join(', ')
     : 'languages not recorded in this catalog';
   const model =
     tool.category === 'Micro-benchmark CLI'
       ? 'CLI-driven request generation with a lightweight concurrency model suited to single-host benchmarks'
       : tool.tags.includes('gui')
         ? 'GUI-oriented authoring with optional scripting for advanced flows'
-        : tool.scriptingLanguages.some((lang) =>
+        : scriptingLanguages.some((lang) =>
               /python|javascript|typescript|scala|java|go|rust|groovy/i.test(
                 lang,
               ),
@@ -138,7 +142,7 @@ function scriptingAndModel(tool: Tool): FaqItem {
           : 'protocol-oriented virtual users configured through the product workflow';
 
   const answer = clampAnswer(
-    `${tool.name} uses ${languages} for scripting or scenario definition. Runtime model: ${model}. OS support: ${tool.osSupport.join(', ') || 'not recorded'}. Protocols: ${tool.protocols.join(', ') || 'not recorded'}. Match these to how your team already authors tests and which systems you must drive under load.`,
+    `${tool.name} uses ${languages} for scripting or scenario definition. Runtime model: ${model}. OS support: ${tool.osSupport.join(', ') || 'not recorded'}. Protocols: ${realValues(tool.protocols).join(', ') || 'not recorded'}. Match these to how your team already authors tests and which systems you must drive under load.`,
   );
   return {
     question: `What scripting language and concurrency model does ${tool.name} use?`,

@@ -6,6 +6,7 @@ import { curatorPerson } from './methodology';
 import { siteName } from './pageMeta';
 import { buildToolFaq, type FaqItem } from './toolFaq';
 import { absoluteUrl } from './urls';
+import { realValues } from './metadataValues';
 
 export function toolItemList(items: Tool[]) {
   return {
@@ -60,8 +61,9 @@ export function toolSoftwareApplication(
   const version = enrichment?.latestRelease?.version;
   const dateModified =
     enrichment?.fetchedAt?.slice(0, 10) || datasetLastVerified;
+  const protocols = realValues(tool.protocols);
   const keywords = [
-    ...new Set([tool.name, tool.category, ...tool.tags, ...tool.protocols]),
+    ...new Set([tool.name, tool.category, ...tool.tags, ...protocols]),
   ].join(', ');
 
   return {
@@ -76,9 +78,7 @@ export function toolSoftwareApplication(
     dateModified,
     applicationSubCategory: tool.category,
     featureList: enrichment?.features?.length ? enrichment.features : undefined,
-    softwareRequirements: tool.protocols.length
-      ? tool.protocols.join(', ')
-      : undefined,
+    softwareRequirements: protocols.length ? protocols.join(', ') : undefined,
     keywords,
     isPartOf: {
       '@type': 'WebSite',
