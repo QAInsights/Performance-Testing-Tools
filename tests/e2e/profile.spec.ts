@@ -32,6 +32,40 @@ test('/reviews opens with the Review tab selected', async ({ page }) => {
   await expect(page.locator('[data-profile-panel="review"]')).toBeVisible();
 });
 
+test('/reviews section fragments activate Review and remain in view', async ({
+  page,
+}) => {
+  await page.goto(`${sitePath('reviews/apache-jmeter/')}#scorecard`);
+  await expect(page.getByRole('tab', { name: 'Review' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page).toHaveURL(/#scorecard$/);
+  await expect
+    .poll(() =>
+      page.locator('#scorecard').evaluate((target) => {
+        const rect = target.getBoundingClientRect();
+        return rect.top < innerHeight && rect.bottom > 0;
+      }),
+    )
+    .toBe(true);
+
+  await page.goto(`${sitePath('reviews/apache-jmeter/')}#faq`);
+  await expect(page.getByRole('tab', { name: 'Review' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page).toHaveURL(/#faq$/);
+  await expect
+    .poll(() =>
+      page.locator('#review-faq').evaluate((target) => {
+        const rect = target.getBoundingClientRect();
+        return rect.top < innerHeight && rect.bottom > 0;
+      }),
+    )
+    .toBe(true);
+});
+
 test('Alternatives tab includes related links without a comparison hub', async ({
   page,
 }) => {

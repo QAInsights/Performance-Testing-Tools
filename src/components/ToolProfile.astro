@@ -652,7 +652,18 @@ const availableTabs = profileTabs.map((tab) => tab.id);
 </main>
 
 <script define:vars={{ initialTab: activeTab, availableTabs }}>
-  const requestedProfileTab = location.hash.slice(1);
+  let requestedProfileTab = location.hash.slice(1);
+  try {
+    requestedProfileTab = decodeURIComponent(requestedProfileTab);
+  } catch {}
+  const reviewFaqAlias =
+    initialTab === 'review' && requestedProfileTab === 'faq';
+  const anchor = document.getElementById(
+    reviewFaqAlias ? 'review-faq' : requestedProfileTab,
+  );
+  const panelTab = anchor
+    ?.closest('[data-profile-panel]')
+    ?.dataset.profilePanel;
   const legacyProfileTabs = {
     verdict: 'overview',
     'pros-cons': initialTab === 'review' ? 'review' : 'overview',
@@ -663,7 +674,9 @@ const availableTabs = profileTabs.map((tab) => tab.id);
     'review-faq': 'review',
   };
   const requestedOrLegacyTab =
-    legacyProfileTabs[requestedProfileTab] ?? requestedProfileTab;
+    panelTab ??
+    legacyProfileTabs[requestedProfileTab] ??
+    requestedProfileTab;
   const activeProfileTab = availableTabs.includes(requestedOrLegacyTab)
     ? requestedOrLegacyTab
     : initialTab;
@@ -681,7 +694,7 @@ const availableTabs = profileTabs.map((tab) => tab.id);
       if (selected) panel.setAttribute('tabindex', '0');
       else panel.removeAttribute('tabindex');
     });
-    if (location.hash !== `#${activeProfileTab}`) {
+    if (!panelTab && location.hash !== `#${activeProfileTab}`) {
       history.replaceState(
         history.state,
         '',

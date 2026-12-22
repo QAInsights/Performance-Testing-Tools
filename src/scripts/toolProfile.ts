@@ -107,11 +107,34 @@ for (const profile of profiles) {
     }
   };
 
-  const requestedTab = location.hash.slice(1);
-  activate(
-    availableTabs.has(requestedTab) ? requestedTab : initialTab,
-    location.hash !== '',
-  );
+  const hashId = () => {
+    try {
+      return decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return location.hash.slice(1);
+    }
+  };
+  const hashTarget = (id: string) =>
+    document.getElementById(
+      initialTab === 'review' && id === 'faq' ? 'review-faq' : id,
+    );
+  const activateHashTarget = () => {
+    const id = hashId();
+    const target = hashTarget(id);
+    const targetTab = target
+      ?.closest<HTMLElement>('[data-profile-panel]')
+      ?.dataset.profilePanel;
+    if (target && targetTab && availableTabs.has(targetTab)) {
+      activate(targetTab, false);
+      requestAnimationFrame(() =>
+        target.scrollIntoView({ block: 'center' }),
+      );
+      return;
+    }
+    if (availableTabs.has(id)) activate(id, false);
+    else activate(initialTab, false);
+  };
+  activateHashTarget();
 
   const moveTabFocus = (tab: HTMLButtonElement) => {
     tabs.forEach((item) => {
@@ -279,15 +302,5 @@ for (const profile of profiles) {
 
   updateActionState();
 
-  window.addEventListener('hashchange', () => {
-    const hash = location.hash.slice(1);
-    if (availableTabs.has(hash)) {
-      activate(hash, false);
-      return;
-    }
-    const anchor = document.getElementById(hash);
-    const panel = anchor?.closest<HTMLElement>('[data-profile-panel]');
-    const relatedTab = panel?.dataset.profilePanel;
-    if (relatedTab) activate(relatedTab, false);
-  });
+  window.addEventListener('hashchange', activateHashTarget);
 }
