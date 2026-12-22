@@ -78,7 +78,7 @@ test('desktop header fits between 961px and 1100px', async ({ page }) => {
   }
 });
 
-test('mobile drawer dimensions, dismissal, resources, and footer link', async ({
+test('mobile drawer dimensions, dismissal, resources, and Feather Wand link', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -99,8 +99,15 @@ test('mobile drawer dimensions, dismissal, resources, and footer link', async ({
       Math.abs(rect.height - window.innerHeight) < 0.5
     );
   });
-  const toolReviewsLink = drawer.getByRole('link', { name: 'Tool reviews' });
-  await expect(toolReviewsLink).toBeHidden();
+  await expect(
+    drawer.getByRole('link', { name: 'Tool reviews' }),
+  ).toBeVisible();
+  await expect(
+    drawer.getByRole('link', { name: 'Feather Wand' }),
+  ).toHaveAttribute('href', 'https://jmeter.ai/products/feather-wand/');
+  await expect(page.getByRole('link', { name: 'Skip to footer' })).toHaveCount(
+    0,
+  );
   if (process.env.SAVE_NAV_SCREENSHOTS === '1') {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({
@@ -119,35 +126,12 @@ test('mobile drawer dimensions, dismissal, resources, and footer link', async ({
     };
   });
   expect(dimensions.right).toBeCloseTo(dimensions.viewportWidth, 0);
-  expect(dimensions.width).toBeCloseTo(
-    Math.min(320, dimensions.viewportWidth * 0.86),
-    0,
-  );
+  expect(dimensions.width).toBeCloseTo(dimensions.viewportWidth, 0);
   expect(dimensions.height).toBe(dimensions.viewportHeight);
 
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-
-  await trigger.click();
-  const resources = drawer.getByRole('button', { name: 'Resources' });
-  await resources.click();
-  await expect(resources).toHaveAttribute('aria-expanded', 'true');
-  await expect(toolReviewsLink).toBeVisible();
-  await expect(
-    drawer.getByRole('link', { name: 'Skip to footer' }),
-  ).toHaveCount(1);
-  if (process.env.SAVE_NAV_SCREENSHOTS === '1') {
-    await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({
-      path: '/home/ubuntu/audit/nav/mobile-390-drawer-resources.png',
-    });
-  }
-  await drawer
-    .locator('nav[aria-label="Mobile"] > a[data-act="toFooter"]')
-    .click();
-  await expect(page.locator('#footer')).toBeFocused();
-  await expect(page.locator('#footer')).toBeInViewport();
 });
 
 test('Resources returns after resizing wide with the drawer open', async ({

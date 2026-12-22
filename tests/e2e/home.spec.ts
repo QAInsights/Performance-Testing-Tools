@@ -80,11 +80,7 @@ test('loads more profiles on scroll and retries a failed batch', async ({
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(24);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Navigation' }).click();
-  await page
-    .getByRole('dialog', { name: 'Navigation' })
-    .getByRole('link', { name: 'Skip to footer' })
-    .click();
+  await page.locator('a.skip[href="#footer"]').press('Enter');
   await expect(page.locator('#footer')).toBeFocused();
   await expect(page.locator('#footer')).toBeInViewport();
   expect(requests).toBeGreaterThanOrEqual(2);
@@ -349,11 +345,7 @@ test('a pending scroll batch cannot move the footer out of view', async ({
   await page.locator('.pager').scrollIntoViewIfNeeded();
   await request;
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Navigation' }).click();
-  await page
-    .getByRole('dialog', { name: 'Navigation' })
-    .getByRole('link', { name: 'Skip to footer' })
-    .click();
+  await page.locator('a.skip[href="#footer"]').press('Enter');
   await expect(page.locator('#footer')).toBeFocused();
   release();
   await expect(page.locator('#tiles')).not.toHaveAttribute('aria-busy', 'true');

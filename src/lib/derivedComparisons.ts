@@ -253,7 +253,7 @@ function verdictParagraph(left: Tool, right: Tool): string {
         ? ` Data residency and who operates the generators usually settle ${left.name} against ${right.name}.`
         : ` Team language and existing tooling usually settle ${left.name} against ${right.name}.`;
 
-  return `${overlap}${breadth}${lifecycle}${closing} Run the same scenario on both before you standardize; the rows below only tell you what is true on paper.`;
+  return `${overlap}${breadth}${lifecycle}${closing} Run the same scenario on both before you standardize; the spec table only shows what is true on paper.`;
 }
 
 function decisionBullets(left: Tool, right: Tool): string[] {
@@ -291,7 +291,7 @@ function decisionBullets(left: Tool, right: Tool): string[] {
     const unique = onlyIn(tool, other);
     if (unique.length) {
       bullets.push(
-        `Only ${tool.name} records support for ${list(unique)} — one hard requirement there decides the pair on its own.`,
+        `Only ${tool.name} records support for ${list(unique)}; one hard requirement there decides the pair on its own.`,
       );
     }
   }

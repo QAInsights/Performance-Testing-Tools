@@ -1,10 +1,15 @@
 ---
 import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
+import Pills from '../../components/Pills.astro';
 import { tools } from '../../data/tools';
 import {
   allComparisonSpecs,
+  comparisonsForTool,
   resolveComparison,
 } from '../../lib/comparisonContent';
+import { icon, logo } from '../../lib/catalogView';
+import { chooseReasons } from '../../lib/comparisonChoices';
+import { realValues } from '../../lib/metadataValues';
 import { breadcrumbs, toolItemList } from '../../lib/seo';
 import { absoluteUrl, siteUrl } from '../../lib/urls';
 import { clampMetaDescription, seoYear } from '../../lib/pageMeta';
@@ -26,6 +31,28 @@ export function getStaticPaths() {
 const { spec, left, right, rows } = Astro.props;
 const title = `${spec.leftLabel} vs ${spec.rightLabel} (${seoYear}): specs, pricing & verdict`;
 const description = clampMetaDescription(spec.answerBox);
+const sides = [
+  { tool: left, label: spec.leftLabel, reasons: chooseReasons(left, right) },
+  { tool: right, label: spec.rightLabel, reasons: chooseReasons(right, left) },
+];
+const pillRows: Record<string, 'protocols' | 'osSupport'> = {
+  Protocols: 'protocols',
+  'OS support': 'osSupport',
+};
+const related = [
+  ...new Map(
+    [right, left]
+      .flatMap((tool) =>
+        comparisonsForTool(tool.slug, tools)
+          .filter((item) => item.pairPath !== spec.pairPath)
+          .slice(0, 2),
+      )
+      .map((item) => [item.pairPath, item]),
+  ).values(),
+].map((item) => ({
+  ...item,
+  tool: tools.find((tool) => tool.slug === item.leftSlug)!,
+}));
 const compareQuery = [left.slug, right.slug].sort().join(',');
 ---
 
@@ -66,90 +93,161 @@ const compareQuery = [left.slug, right.slug].sort().join(',');
       <a href={siteUrl('compare')}>Compare</a><span>/</span>
       <strong>{spec.leftLabel} vs {spec.rightLabel}</strong>
     </nav>
-    <header class="page-heading">
-      <h1>{spec.leftLabel} vs {spec.rightLabel}</h1>
-      <p class="page-lead">{spec.answerBox}</p>
-      <p class="page-meta">Static comparison · Tier {spec.tier ?? 'A'}</p>
+    <header class="vs-hero">
+      <div>
+        <h1>{spec.leftLabel} vs {spec.rightLabel}</h1>
+        <section class="vs-answer" aria-label="Answer">
+          <p>{spec.answerBox}</p>
+        </section>
+      </div>
+      <div class="vs-duel">
+        <a href={siteUrl(`tools/${left.slug}`)}>
+          <Fragment set:html={logo(left)} />
+          <strong>{spec.leftLabel}</strong>
+          <small>{left.vendor}</small>
+        </a>
+        <span class="vs-badge" aria-hidden="true">vs</span>
+        <a href={siteUrl(`tools/${right.slug}`)}>
+          <Fragment set:html={logo(right)} />
+          <strong>{spec.rightLabel}</strong>
+          <small>{right.vendor}</small>
+        </a>
+      </div>
     </header>
-    <aside class="guide-answer vs-answer" aria-label="Answer">
-      <p class="guide-answer-label">Answer</p>
-      <p>{spec.answerBox}</p>
-    </aside>
-    <section class="vs-section">
-      <h2>Curator verdict</h2>
-      <div class="vs-prose"><p>{spec.verdict}</p></div>
-    </section>
-    <section class="vs-section">
-      <h2 id="vs-matrix-title">Spec matrix</h2>
-      <div
-        class="spec-table-wrap"
-        role="region"
-        aria-labelledby="vs-matrix-title"
-        tabindex="0"
-      >
-        <table class="spec-table">
-          <caption>{left.name} and {right.name} feature comparison</caption>
-          <thead>
-            <tr>
-              <th scope="col">Field</th>
-              <th scope="col">
-                <a href={siteUrl(`tools/${left.slug}`)}>{left.name}</a>
-              </th>
-              <th scope="col">
-                <a href={siteUrl(`tools/${right.slug}`)}>{right.name}</a>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              rows.map((row) => (
-                <tr>
-                  <th scope="row">{row.field}</th>
-                  <td class={row.different ? 'different' : undefined}>
-                    {row.left}
-                  </td>
-                  <td class={row.different ? 'different' : undefined}>
-                    {row.right}
-                  </td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
+    <div class="vs-choices">
+      {
+        sides.map(({ tool, label, reasons }) => (
+          <section class="vs-card vs-choice">
+            <h2>
+              <Fragment set:html={logo(tool)} />
+              <span>Choose {label} if</span>
+            </h2>
+            <ul>
+              {reasons.map((reason) => (
+                <li>
+                  <Fragment set:html={icon('tick', 18)} />
+                  <span>{reason}</span>
+                </li>
+              ))}
+            </ul>
+            <a class="vs-action" href={siteUrl(`tools/${tool.slug}`)}>
+              View {label} <Fragment set:html={icon('next', 16)} />
+            </a>
+          </section>
+        ))
+      }
+    </div>
+    <div class="vs-layout">
+      <div class="vs-main">
+        <section class="vs-matrix">
+          <div class="vs-matrix-head">
+            <h2 id="vs-matrix-title">Side by side</h2>
+            <label>
+              <input type="checkbox" class="vs-diff-toggle" />
+              Show differences only
+            </label>
+          </div>
+          <table
+            class="vs-table"
+            role="table"
+            aria-labelledby="vs-matrix-title"
+          >
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Field</th>
+                {
+                  sides.map(({ tool, label }) => (
+                    <th scope="col" role="columnheader">
+                      <span>
+                        <Fragment set:html={logo(tool)} />
+                        {label}
+                      </span>
+                    </th>
+                  ))
+                }
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {
+                rows.map((row) => {
+                  const key = pillRows[row.field];
+                  return (
+                    <tr
+                      class={row.different ? 'is-different' : 'is-same'}
+                      role="row"
+                    >
+                      <th scope="row" role="rowheader">
+                        {row.field}
+                      </th>
+                      <td role="cell">
+                        {key ? (
+                          <Pills items={realValues(left[key])} />
+                        ) : (
+                          row.left
+                        )}
+                      </td>
+                      <td role="cell">
+                        {key ? (
+                          <Pills items={realValues(right[key])} />
+                        ) : (
+                          row.right
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              }
+            </tbody>
+          </table>
+        </section>
+        {
+          spec.tier !== 'B' && (
+            <section class="vs-notes">
+              <h2>Curator notes</h2>
+              <ul class="vs-decisions">
+                {spec.decisions.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
       </div>
-    </section>
-    <section class="vs-section">
-      <h2>How to choose</h2>
-      <ul class="vs-decisions">
-        {spec.decisions.map((item) => <li>{item}</li>)}
-      </ul>
-      <div class="vs-actions">
-        <a
-          class="vs-action vs-action--primary"
-          href={siteUrl(`tools/${left.slug}`)}>{left.name} listing</a
-        >
-        <a class="vs-action" href={siteUrl(`tools/${right.slug}`)}
-          >{right.name} listing</a
-        >
-        <a
-          class="vs-action"
-          href={siteUrl(`compare?tools=${compareQuery}`)}
-          rel="nofollow"
-          data-analytics-event="vs_compare_click"
-          data-analytics-pair={spec.pairPath}
-          data-analytics-placement="vs">Open Test Rig</a
-        >
-      </div>
-    </section>
-    <section class="vs-cta">
-      <p>
-        Need more than two tools or a shareable matrix? Use the live Test Rig
-        from the directory compare tray.
-      </p>
-      <a class="vs-action vs-action--primary" href={siteUrl()}
-        >Browse directory</a
-      >
-    </section>
+      <aside class="vs-side" aria-label="Verdict and related comparisons">
+        <section class="vs-card">
+          <h2>Curator verdict</h2>
+          <p>{spec.verdict}</p>
+        </section>
+        <section class="vs-card vs-card--dark">
+          <h2>Add a third tool</h2>
+          <p>Open this pair in the Test Rig and compare up to three tools.</p>
+          <a
+            class="vs-action vs-action--primary"
+            href={siteUrl(`compare?tools=${compareQuery}`)}
+            rel="nofollow"
+            data-analytics-event="vs_compare_click"
+            data-analytics-pair={spec.pairPath}
+            data-analytics-placement="vs">Open Test Rig</a
+          >
+        </section>
+        {
+          related.length > 0 && (
+            <nav class="vs-card vs-related" aria-label="Related comparisons">
+              <h2>Related comparisons</h2>
+              {related.map((item) => (
+                <a href={siteUrl(`vs/${item.pairPath}`)}>
+                  <Fragment set:html={logo(item.tool)} />
+                  <span>
+                    {item.leftLabel} vs {item.rightLabel}
+                  </span>
+                  <Fragment set:html={icon('next', 16)} />
+                </a>
+              ))}
+            </nav>
+          )
+        }
+      </aside>
+    </div>
     <p class="page-meta vs-meta">
       Curated by <a href={siteUrl('about#methodology')}>{curatorPerson.name}</a>
     </p>

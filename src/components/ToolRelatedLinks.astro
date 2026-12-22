@@ -8,6 +8,10 @@ import {
   similarTools,
 } from '../lib/toolRelations';
 import { tools } from '../data/tools';
+import { DEPLOYMENT_LANDINGS } from '../data/landings';
+import { landingPath } from '../lib/landingContent';
+import { pillFamily } from '../lib/pills';
+import { siteUrl } from '../lib/urls';
 
 interface Props {
   tool: Tool;
@@ -28,6 +32,9 @@ const similar = similarTools(tool, catalog);
 const compares = compareWithLinks(tool, catalog);
 const languages = languageChips(tool);
 const protocols = protocolChips(tool);
+const deployment = DEPLOYMENT_LANDINGS.find(
+  (landing) => landing.match.deployment === tool.deployment,
+);
 const ecosystem = ecosystemLinksForTool(tool);
 ---
 
@@ -76,13 +83,13 @@ const ecosystem = ecosystemLinksForTool(tool);
     )
   }
   {
-    (languages.length > 0 || protocols.length > 0) && (
+    (languages.length > 0 || protocols.length > 0 || deployment) && (
       <section class="profile-related-block">
-        <h3>Browse by language or protocol</h3>
+        <h3>Browse by language, protocol or deployment</h3>
         <div class="profile-related-chip-list">
           {languages.map((chip) => (
             <a
-              class="profile-chip-link"
+              class={`pill pill--${chip.kind === 'language' ? 'language' : pillFamily(chip.label)}`}
               href={chip.href}
               rel={chip.href.includes('?') ? 'nofollow' : undefined}
             >
@@ -91,13 +98,21 @@ const ecosystem = ecosystemLinksForTool(tool);
           ))}
           {protocols.map((chip) => (
             <a
-              class="profile-chip-link"
+              class={`pill pill--${chip.kind === 'language' ? 'language' : pillFamily(chip.label)}`}
               href={chip.href}
               rel={chip.href.includes('?') ? 'nofollow' : undefined}
             >
               {chip.label}
             </a>
           ))}
+          {deployment && (
+            <a
+              class="pill pill--neutral"
+              href={siteUrl(landingPath(deployment))}
+            >
+              {tool.deployment}
+            </a>
+          )}
         </div>
       </section>
     )

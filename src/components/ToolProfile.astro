@@ -10,6 +10,7 @@ import { icon } from '../lib/catalogView';
 import { lucide, type LucideName } from '../lib/lucide';
 import { renderInlineCode } from '../lib/inlineCode';
 import { siteUrl } from '../lib/urls';
+import Pills from './Pills.astro';
 import { toolMarks, languageMarks } from '../data/marks';
 import { curatorPerson } from '../lib/methodology';
 import {
@@ -185,12 +186,16 @@ const availableTabs = profileTabs.map((tab) => tab.id);
       <h1>{tool.name}</h1>
       <p class="profile-vendor">{tool.vendor} · {tool.category}</p>
       <ul class="profile-tags" aria-label="Tool details">
-        <li>{tool.status}</li>
-        <li>{tool.license}</li>
-        <li>{tool.deployment}</li>
+        <li class={`pill pill--${tool.status === 'Active' ? 'good' : 'ops'}`}>
+          {tool.status}
+        </li>
+        <li class="pill pill--web">{tool.license}</li>
+        <li class="pill pill--neutral">{tool.deployment}</li>
         {
           review && (
-            <li>Reviewed · {review.handsOn ? 'Hands-on' : 'Desk review'}</li>
+            <li class="pill pill--language">
+              Reviewed · {review.handsOn ? 'Hands-on' : 'Desk review'}
+            </li>
           )
         }
       </ul>
@@ -520,39 +525,15 @@ const availableTabs = profileTabs.map((tab) => tab.id);
                 </div>
                 <div>
                   <dt>Protocols</dt>
-                  <dd class="profile-chip-list">
-                    {
-                      tool.protocols.length
-                        ? tool.protocols.map((item) => (
-                            <span class="profile-chip">{item}</span>
-                          ))
-                        : 'Not recorded'
-                    }
-                  </dd>
+                  <dd><Pills items={tool.protocols} /></dd>
                 </div>
                 <div>
                   <dt>Operating systems</dt>
-                  <dd class="profile-chip-list">
-                    {
-                      tool.osSupport.length
-                        ? tool.osSupport.map((item) => (
-                            <span class="profile-chip">{item}</span>
-                          ))
-                        : 'Not recorded'
-                    }
-                  </dd>
+                  <dd><Pills items={tool.osSupport} /></dd>
                 </div>
                 <div>
                   <dt>Tags</dt>
-                  <dd class="profile-chip-list">
-                    {
-                      tool.tags.length
-                        ? tool.tags.map((item) => (
-                            <span class="profile-chip">{item}</span>
-                          ))
-                        : 'Not recorded'
-                    }
-                  </dd>
+                  <dd><Pills items={tool.tags} /></dd>
                 </div>
               </dl>
             </section>

@@ -595,10 +595,6 @@ const actions: Record<string, () => void> = {
   choiceMore() {
     showChoices(all('.choices [data-add]').length + batchSize);
   },
-  toFooter() {
-    sheet.close();
-    jumpFooter();
-  },
   top() {
     autoPaused = false;
     window.scrollTo(0, 0);

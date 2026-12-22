@@ -1,0 +1,35 @@
+---
+import { osMark, pillFamily } from '../lib/pills';
+import { siteUrl } from '../lib/urls';
+
+interface Props {
+  items: readonly string[];
+}
+
+const { items } = Astro.props;
+---
+
+{
+  items.length ? (
+    <span class="pill-list">
+      {items.map((item) => {
+        const mark = osMark(item);
+        return (
+          <span class={`pill pill--${pillFamily(item)}`}>
+            {mark && (
+              <img
+                src={siteUrl(`marks/${mark}`)}
+                alt=""
+                width="14"
+                height="14"
+              />
+            )}
+            {item}
+          </span>
+        );
+      })}
+    </span>
+  ) : (
+    'Not recorded'
+  )
+}

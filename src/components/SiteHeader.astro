@@ -2,6 +2,7 @@
 import Logo from './Logo.astro';
 import type { Category } from '../data/tools';
 import { icon } from '../lib/catalogView';
+import { lucide, type LucideName } from '../lib/lucide';
 import { siteUrl } from '../lib/urls';
 
 interface Props {
@@ -10,16 +11,37 @@ interface Props {
 }
 
 const { directory = false, category } = Astro.props;
-const resourceLinks = [
-  { label: 'Tool reviews', href: siteUrl('reviews') },
-  { label: 'Repository health', href: siteUrl('health') },
+const resourceLinks: {
+  label: string;
+  detail: string;
+  href: string;
+  icon: LucideName;
+}[] = [
+  {
+    label: 'Tool reviews',
+    detail: 'Hands-on and desk reviews',
+    href: siteUrl('reviews'),
+    icon: 'clipboard-check',
+  },
+  {
+    label: 'Repository health',
+    detail: 'Stars, releases and recent activity',
+    href: siteUrl('health'),
+    icon: 'activity',
+  },
   {
     label: 'State of performance tools',
+    detail: 'Report from the full catalog',
     href: siteUrl('reports/state-of-performance-tools'),
+    icon: 'chart-column',
   },
+];
+const siteLinks = [
   { label: 'About', href: siteUrl('about') },
   { label: 'Sponsors', href: siteUrl('sponsors') },
 ];
+const featherWandUrl = 'https://jmeter.ai/products/feather-wand/';
+const featherWandMark = siteUrl('marks/feather-wand.svg');
 ---
 
 <header class="site-header" id="top" tabindex="-1">
@@ -51,14 +73,40 @@ const resourceLinks = [
         Resources <Fragment set:html={icon('down', 15)} />
       </button>
       <div id="resources-menu" class="resources-menu" popover="auto">
-        {resourceLinks.map(({ label, href }) => <a href={href}>{label}</a>)}
-        <a class="nav-skip-footer" href="#footer" data-act="toFooter"
-          >Skip to footer</a
-        >
+        {
+          resourceLinks.map(({ label, detail, href, icon: name }) => (
+            <a class="resource-link" href={href}>
+              <span class="resource-icon">
+                <Fragment set:html={lucide(name, 18)} />
+              </span>
+              <span>
+                <strong>{label}</strong>
+                <small>{detail}</small>
+              </span>
+            </a>
+          ))
+        }
+        <div class="resources-more">
+          {siteLinks.map(({ label, href }) => <a href={href}>{label}</a>)}
+        </div>
       </div>
     </div>
   </nav>
   <div class="utilities">
+    <a
+      class="feather-cta"
+      href={featherWandUrl}
+      target="_blank"
+      rel="noopener"
+      data-analytics-event="feather_wand_click"
+      data-analytics-placement="header"
+    >
+      <img src={featherWandMark} alt="" width="28" height="28" />
+      <span>
+        <strong>Feather Wand</strong>
+        <small>AI agent by JMeter.ai</small>
+      </span>
+    </a>
     {
       directory ? (
         <button
@@ -113,47 +161,53 @@ const resourceLinks = [
   >
     <div class="nav-drawer-panel">
       <div class="nav-drawer-header">
-        <h2>Navigation</h2>
+        <a class="brand" href={siteUrl()}
+          ><Logo class="mark" size={26} />perf.jmeter.ai</a
+        >
         <button
           class="nav-drawer-close"
           type="button"
           {...{ commandfor: 'nav-drawer', command: 'close' } as any}
+          aria-label="Close"
           autofocus
         >
-          <Fragment set:html={icon('close', 19)} /> Close
+          <Fragment set:html={icon('close', 21)} />
         </button>
       </div>
       <nav aria-label="Mobile">
+        <a
+          class="feather-card"
+          href={featherWandUrl}
+          target="_blank"
+          rel="noopener"
+          data-analytics-event="feather_wand_click"
+          data-analytics-placement="mobile_menu"
+        >
+          <img src={featherWandMark} alt="" width="44" height="44" />
+          <span>
+            <strong>Feather Wand</strong>
+            <small>The AI agent for JMeter, by JMeter.ai</small>
+          </span>
+          <Fragment set:html={icon('open', 18)} />
+        </a>
         <a href={siteUrl()}>Tools</a>
         <a href={siteUrl('wizard')}>Tool finder</a>
         <a href={siteUrl('timeline')}>Timeline</a>
-        <div class="mobile-resources">
-          <button
-            class="mobile-resources-toggle"
-            type="button"
-            aria-expanded="false"
-            aria-controls="resources-menu"
-          >
-            Resources <Fragment set:html={icon('down', 15)} />
-          </button>
-          <noscript>
-            <style is:inline>
-              .perf .site-header .nav-drawer .mobile-resources-toggle {
-                display: none;
-              }
-            </style>
-            <div class="mobile-resources-static">
-              {
-                resourceLinks.map(({ label, href }) => (
-                  <a href={href}>{label}</a>
-                ))
-              }
-            </div>
-          </noscript>
-        </div>
-        <a class="nav-skip-footer" href="#footer" data-act="toFooter"
-          >Skip to footer</a
-        >
+        <h2>Resources</h2>
+        {
+          resourceLinks.map(({ label, detail, href, icon: name }) => (
+            <a class="resource-link" href={href}>
+              <span class="resource-icon">
+                <Fragment set:html={lucide(name, 18)} />
+              </span>
+              <span>
+                <strong>{label}</strong>
+                <small>{detail}</small>
+              </span>
+            </a>
+          ))
+        }
+        {siteLinks.map(({ label, href }) => <a href={href}>{label}</a>)}
       </nav>
     </div>
   </dialog>
