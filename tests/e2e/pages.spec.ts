@@ -214,3 +214,86 @@ test('About footer Back to top scrolls to the page start', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(page.locator('.site-header')).toBeFocused();
 });
+
+test('answer panels and the profile sidebar size to their content', async ({
+  page,
+}) => {
+  const routes = [
+    {
+      path: 'reports/state-of-performance-tools/',
+      selector: '[aria-label="Answer"]',
+    },
+    {
+      path: 'guides/best-open-source-load-testing-tools/',
+      selector: '[aria-label="Answer"]',
+    },
+    {
+      path: 'vs/apache-jmeter-vs-grafana-k6/',
+      selector: '[aria-label="Answer"]',
+    },
+    { path: 'sponsors/', selector: '[aria-label="Answer"]' },
+    { path: 'tools/apache-jmeter/', selector: '.profile-sidebar' },
+  ];
+
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+
+    for (const { path, selector } of routes) {
+      await page.goto(sitePath(path));
+      const dimensions = await page.locator(selector).evaluate((element) => {
+        const style = getComputedStyle(element);
+        const contentHeight = Array.from(element.children).reduce(
+          (height, child) => {
+            const childStyle = getComputedStyle(child);
+            const marginStart = Number.parseFloat(childStyle.marginBlockStart);
+            const marginEnd = Number.parseFloat(childStyle.marginBlockEnd);
+            return (
+              height +
+              child.getBoundingClientRect().height +
+              (Number.isNaN(marginStart) ? 0 : marginStart) +
+              (Number.isNaN(marginEnd) ? 0 : marginEnd)
+            );
+          },
+          0,
+        );
+        const padding =
+          Number.parseFloat(style.paddingBlockStart) +
+          Number.parseFloat(style.paddingBlockEnd);
+        const borders =
+          Number.parseFloat(style.borderBlockStartWidth) +
+          Number.parseFloat(style.borderBlockEndWidth);
+
+        return {
+          height: element.getBoundingClientRect().height,
+          contentHeight: contentHeight + padding + borders,
+        };
+      });
+
+      expect(
+        dimensions.height,
+        `${path} panel height at ${width}px`,
+      ).toBeLessThanOrEqual(dimensions.contentHeight + 64);
+    }
+  }
+});
+
+test('capture required 1440px content screenshots', async ({ page }) => {
+  test.skip(process.env.SAVE_NAV_SCREENSHOTS !== '1');
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  for (const [path, filename] of [
+    [
+      'reports/state-of-performance-tools/',
+      '/home/ubuntu/audit/nav/report-1440-top.png',
+    ],
+    [
+      'guides/best-open-source-load-testing-tools/',
+      '/home/ubuntu/audit/nav/guide-1440-top.png',
+    ],
+    ['tools/apache-jmeter/', '/home/ubuntu/audit/nav/profile-1440.png'],
+  ]) {
+    await page.goto(sitePath(path));
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: filename });
+  }
+});

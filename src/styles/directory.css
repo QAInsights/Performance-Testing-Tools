@@ -503,7 +503,7 @@
 :where(.perf) .collapsed #filters {
   display: none;
 }
-:where(.perf) aside {
+:where(.perf) #filters {
   background: var(--perf-panel);
   border-right: var(--perf-rule);
   position: sticky;
@@ -513,8 +513,6 @@
   scrollbar-width: thin;
   scrollbar-color: #caced4 transparent;
   align-self: start;
-}
-:where(.perf) #filters {
   padding: 0 var(--perf-space-24) 96px;
 }
 :where(.perf) .filterHead {
