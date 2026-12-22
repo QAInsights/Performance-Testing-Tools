@@ -63,9 +63,9 @@ export function initSearch(
         const style = document.createElement('style');
         style.dataset.pttSearchOverrides = 'true';
         style.textContent = [
-          '.search-view{box-sizing:border-box;height:48px;border:0;border-bottom:1px solid var(--perf-line)!important;border-radius:0;background:var(--perf-field);box-shadow:none;}',
+          '.search-view{box-sizing:border-box;min-height:48px;border:0;border-bottom:1px solid var(--perf-line)!important;border-radius:0;background:var(--perf-field);box-shadow:none;}',
           '.search-view:focus-within{outline:2px solid var(--search-snippet-focus-ring);outline-offset:-2px;}',
-          '.search-input-wrapper{min-width:0;}',
+          '.search-input-wrapper{min-width:0;height:48px;}',
           '.search-input{font:inherit;height:100%;min-width:0;padding-right:34px;}',
           '.search-view:has(.search-input:placeholder-shown) .search-content{display:none;}',
           '.search-view:has(.search-input:not(:placeholder-shown)) .search-content{position:absolute;inset-inline:0;box-sizing:border-box;max-width:100%;max-height:min(60vh,480px);overscroll-behavior:contain;border:var(--perf-rule);border-radius:0;background:var(--perf-paper);color:var(--perf-ink);box-shadow:none;}',

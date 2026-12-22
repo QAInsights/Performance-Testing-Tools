@@ -173,26 +173,34 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
 
   consoleErrors.length = 0;
   const mobile = await searchOnce(390);
-  if (process.env.SAVE_NAV_SCREENSHOTS === '1') {
-    await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({
-      path: '/home/ubuntu/audit/nav/ai-390-results.png',
-    });
-  }
   const mobileDimensions = await mobile.widget.evaluate((element) => {
     const panel =
       element.shadowRoot!.querySelector<HTMLElement>('.search-content')!;
     const rect = panel.getBoundingClientRect();
+    const tabs = document.querySelector<HTMLElement>('.tabs')!;
+    const controlbar = document.querySelector<HTMLElement>('.controlbar')!;
+    const searchShell = element.closest<HTMLElement>('.ai-search-shell')!;
     return {
       left: rect.left,
       right: rect.right,
       width: rect.width,
       scrollWidth: panel.scrollWidth,
       clientWidth: panel.clientWidth,
+      bottom: rect.bottom,
+      tabsTop: tabs.getBoundingClientRect().top,
+      controlbarWidth: controlbar.getBoundingClientRect().width,
+      searchShellWidth: searchShell.getBoundingClientRect().width,
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
     };
   });
+  expect(mobileDimensions.searchShellWidth).toBeCloseTo(
+    mobileDimensions.controlbarWidth,
+    0,
+  );
+  expect(mobileDimensions.tabsTop).toBeGreaterThanOrEqual(
+    mobileDimensions.bottom,
+  );
   expect(mobileDimensions.left).toBeGreaterThanOrEqual(0);
   expect(mobileDimensions.right).toBeLessThanOrEqual(
     mobileDimensions.viewportWidth,
@@ -206,6 +214,12 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
   expect(mobileDimensions.documentWidth).toBeLessThanOrEqual(
     mobileDimensions.viewportWidth,
   );
+  if (process.env.SAVE_NAV_SCREENSHOTS === '1') {
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: '/home/ubuntu/audit/nav/ai-390-results.png',
+    });
+  }
 
   expect(consoleErrors).toEqual([]);
 });

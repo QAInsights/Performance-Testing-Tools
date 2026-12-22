@@ -2021,6 +2021,15 @@ html:has(.perf) {
     max-width: 120px;
   }
 }
+@container (max-width:620px) {
+  .perf .controlbar {
+    flex-wrap: wrap;
+  }
+  .perf .controlbar .ai-search-shell {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
 @container (max-width:370px) {
   .perf .sort select {
     max-width: 95px;
