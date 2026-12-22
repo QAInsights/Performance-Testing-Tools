@@ -149,6 +149,12 @@ describe('SEO structured data', () => {
         .at(-1),
     );
     expect(
+      sitemapLastmod('https://perf.jmeter.ai/alternatives/artillery/'),
+    ).toBe('2026-11-27');
+    expect(
+      sitemapLastmod('https://perf.jmeter.ai/alternatives/apache-jmeter/'),
+    ).toBe(datasetLastVerified);
+    expect(
       sitemapLastmod('https://perf.jmeter.ai/vs/apache-jmeter-vs-locust/'),
     ).toBe('2026-11-27');
   });

@@ -295,6 +295,7 @@ export const TIER_A_COMPARISONS: ComparisonSpec[] = [
 export interface AlternativesHub {
   tier?: 'A' | 'B';
   toolSlug: string;
+  publishedAt?: string;
   headline: string;
   intro: string;
   /** Extra decision context beyond generic “same category” */
@@ -305,6 +306,7 @@ export interface AlternativesHub {
 export const ALTERNATIVES_HUBS: AlternativesHub[] = [
   {
     toolSlug: 'apache-jmeter',
+    publishedAt: '2026-08-12',
     headline: 'Apache JMeter alternatives',
     intro:
       'Engineers search for JMeter alternatives when they want code-first workflows, managed cloud generators, or a smaller operational footprint. This hub maps credible substitutes while keeping JMeter itself as a first-class option. Use it to shortlist, then open static vs pages and the Test Rig for hard specs.',
@@ -321,6 +323,7 @@ export const ALTERNATIVES_HUBS: AlternativesHub[] = [
   },
   {
     toolSlug: 'loadrunner-professional',
+    publishedAt: '2026-08-12',
     headline: 'LoadRunner Professional alternatives',
     intro:
       'LoadRunner alternatives usually come up for license cost, cloud elasticity, or modern API stacks. Enterprise protocol depth and vendor support still favor LoadRunner in many regulated shops. This hub lists practical alternatives and how they differ on license, deployment, and scripting.',
@@ -337,6 +340,7 @@ export const ALTERNATIVES_HUBS: AlternativesHub[] = [
   },
   {
     toolSlug: 'grafana-k6',
+    publishedAt: '2026-11-27',
     headline: 'Grafana k6 alternatives',
     intro:
       'Teams look for k6 alternatives when they need GUI authoring, broader non-HTTP protocols, or a different cloud and reporting model. k6 remains strong for JavaScript code-first API load tests with thresholds in Git. This hub maps credible substitutes and when to stay with k6 versus switch.',
@@ -353,6 +357,7 @@ export const ALTERNATIVES_HUBS: AlternativesHub[] = [
   },
   {
     toolSlug: 'gatling',
+    publishedAt: '2026-11-27',
     headline: 'Gatling alternatives',
     intro:
       'Gatling alternatives come up when teams want a different language, a GUI recorder, or a cloud model outside Gatling Enterprise. Gatling remains a strong JVM code-first engine with efficient async HTTP execution and readable reports. Use this hub to compare alternatives on scripting, protocols, and operations.',
@@ -369,6 +374,7 @@ export const ALTERNATIVES_HUBS: AlternativesHub[] = [
   },
   {
     toolSlug: 'locust',
+    publishedAt: '2026-11-27',
     headline: 'Locust alternatives',
     intro:
       'Locust alternatives are worth evaluating when you need a GUI, stronger enterprise reporting, or languages beyond Python. Locust stays compelling for Python teams that want user behavior as plain code and simple distributed workers. This hub compares alternatives by scripting model, deployment, and protocol reach.',
@@ -385,6 +391,7 @@ export const ALTERNATIVES_HUBS: AlternativesHub[] = [
   },
   {
     toolSlug: 'artillery',
+    publishedAt: '2026-11-27',
     headline: 'Artillery alternatives',
     intro:
       'Artillery alternatives matter when teams outgrow YAML-first API tests, need GUI workflows, or want different cloud economics. Artillery is strong for Node/TypeScript teams running HTTP, WebSocket, Socket.IO, and gRPC scenarios from CI. This hub helps you compare it against k6, JMeter, Gatling, Locust, and cloud platforms.',
