@@ -174,3 +174,35 @@ test('all migrated routes fit the page shell at required viewports', async ({
     }
   }
 });
+
+test('comparison share links include the session-stored tool selection', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    type TestWindow = Window & { copiedShareLink?: string };
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          (window as TestWindow).copiedShareLink = value;
+        },
+      },
+    });
+    sessionStorage.setItem(
+      'ptt-compare',
+      JSON.stringify(['apache-jmeter', 'grafana-k6']),
+    );
+  });
+  await page.goto(sitePath('compare/'));
+  await page.getByRole('button', { name: 'Copy share link' }).click();
+
+  const copied = await page.evaluate(
+    () => (window as Window & { copiedShareLink?: string }).copiedShareLink,
+  );
+  expect(copied).toBeDefined();
+  const shareUrl = new URL(copied!);
+  expect(shareUrl.pathname).toBe(sitePath('compare/'));
+  expect(shareUrl.searchParams.get('tools')).toBe(
+    'apache-jmeter,grafana-k6',
+  );
+});

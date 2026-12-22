@@ -220,7 +220,12 @@ const noIndexCompare = true;
     table.append(tbody);
     matrix.replaceChildren(table);
     copyShare?.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(location.href);
+      const shareUrl = new URL(location.pathname, location.origin);
+      shareUrl.searchParams.set(
+        'tools',
+        data.map((tool) => tool.slug).join(','),
+      );
+      await navigator.clipboard.writeText(shareUrl.href);
       if (!(copyShare instanceof HTMLButtonElement)) return;
       copyShare.textContent = 'Copied';
       window.setTimeout(() => {
