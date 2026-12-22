@@ -1,0 +1,48 @@
+<svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Core -->
+    <circle cx="20" cy="20" r="5" fill="#2E5CFF"/>
+
+    <!-- Ring 1 (8 dots) -->
+    <g id="r1">
+        <circle cx="20" cy="11" r="1.5" fill="#2E5CFF"/>
+        <circle cx="26.3" cy="13.6" r="1.5" fill="#2E5CFF"/>
+        <circle cx="29" cy="20" r="1.5" fill="#2E5CFF"/>
+        <circle cx="26.3" cy="26.3" r="1.5" fill="#2E5CFF"/>
+        <circle cx="20" cy="29" r="1.5" fill="#2E5CFF"/>
+        <circle cx="13.6" cy="26.3" r="1.5" fill="#2E5CFF"/>
+        <circle cx="11" cy="20" r="1.5" fill="#2E5CFF"/>
+        <circle cx="13.6" cy="13.6" r="1.5" fill="#2E5CFF"/>
+    </g>
+
+    <!-- Ring 2 (16 dots) -->
+    <g id="r2" opacity="0.8">
+        <circle cx="20" cy="5" r="1.2" fill="#2E5CFF"/>
+        <circle cx="25.7" cy="6.1" r="1.2" fill="#2E5CFF"/>
+        <circle cx="30.6" cy="9.4" r="1.2" fill="#2E5CFF"/>
+        <circle cx="34" cy="14.3" r="1.2" fill="#2E5CFF"/>
+        <circle cx="35" cy="20" r="1.2" fill="#2E5CFF"/>
+        <circle cx="34" cy="25.7" r="1.2" fill="#2E5CFF"/>
+        <circle cx="30.6" cy="30.6" r="1.2" fill="#2E5CFF"/>
+        <circle cx="25.7" cy="33.9" r="1.2" fill="#2E5CFF"/>
+        <circle cx="20" cy="35" r="1.2" fill="#2E5CFF"/>
+        <circle cx="14.3" cy="33.9" r="1.2" fill="#2E5CFF"/>
+        <circle cx="9.4" cy="30.6" r="1.2" fill="#2E5CFF"/>
+        <circle cx="6.1" cy="25.7" r="1.2" fill="#2E5CFF"/>
+        <circle cx="5" cy="20" r="1.2" fill="#2E5CFF"/>
+        <circle cx="6.1" cy="14.3" r="1.2" fill="#2E5CFF"/>
+        <circle cx="9.4" cy="9.4" r="1.2" fill="#2E5CFF"/>
+        <circle cx="14.3" cy="6.1" r="1.2" fill="#2E5CFF"/>
+    </g>
+
+    <!-- Ring 3 (8 dots scattered) -->
+    <g id="r3" opacity="0.5">
+        <circle cx="20" cy="1" r="1" fill="#2E5CFF"/>
+        <circle cx="39" cy="20" r="1" fill="#2E5CFF"/>
+        <circle cx="20" cy="39" r="1" fill="#2E5CFF"/>
+        <circle cx="1" cy="20" r="1" fill="#2E5CFF"/>
+        <circle cx="33" cy="7" r="1" fill="#2E5CFF"/>
+        <circle cx="33" cy="33" r="1" fill="#2E5CFF"/>
+        <circle cx="7" cy="33" r="1" fill="#2E5CFF"/>
+        <circle cx="7" cy="7" r="1" fill="#2E5CFF"/>
+    </g>
+</svg>

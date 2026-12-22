@@ -87,3 +87,37 @@ lang-json.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/j
 lang-xml.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/xml/xml-original.svg
 lang-apex.svg  https://raw.githubusercontent.com/devicons/devicon/master/icons/apex/apex-original.svg
 lang-robot-framework.svg  https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/robotframework.svg
+apica-128.png  https://www.apica.io/wp-content/uploads/2023/01/apica-logo-white-2022.png — Symbol cropped from the official Apica logo; trademarks belong to their owner.
+appvance.svg  https://appvance.ai/wp-content/uploads/2022/09/Appvance_Mark_FullColor.svg — Official Appvance mark; trademarks belong to their owner.
+autocannon-128.png  https://raw.githubusercontent.com/mcollina/autocannon/master/autocannon-logo-icon-1000px.png — Official project icon; trademarks belong to their owner.
+baseline11-128.png  https://baseline11.com/images/baseline11_Logo_Light-theme.svg — Official wordmark, square-padded; trademarks belong to their owner.
+bombardier-128.png  https://raw.githubusercontent.com/codesenberg/bombardier/master/img/logo.png — Symbol cropped from the official project logo; trademarks belong to their owner.
+browserup-64.png  https://browserup.com/wp-content/uploads/2017/11/todd-64x64-1.png — Official site icon; trademarks belong to their owner.
+cassowary-128.png  https://raw.githubusercontent.com/rogerwelin/cassowary/master/cass-logo.png — Symbol cropped from the official project logo; trademarks belong to their owner.
+emblasoft-180.png  https://emblasoft.com/images/apple-touch-icon.png — Vendor mark; trademarks belong to their owner.
+flood-128.png  https://flood-io.gitbook.io/flood-chrome — Flood mark from the official documentation site; trademarks belong to their owner.
+fortio-128.png  https://fortio.org/ — Official site icon; trademarks belong to their owner.
+funkload-128.png  https://raw.githubusercontent.com/nuxeo/FunkLoad/master/doc/source/funkload-logo-big.png — Symbol cropped from the official project logo; trademarks belong to their owner.
+goreplay-128.png  https://i.imgur.com/ZG2ki5n.png — Symbol cropped from the logo in the official repository README; trademarks belong to their owner.
+grinder-128.png  https://github.com/cossme/grinder (grinder-core console logo-large.png) — Official console logo; trademarks belong to their owner.
+helpmetest-180.png  https://helpmetest.com/apple-touch-icon.png — Official site icon; trademarks belong to their owner.
+hey-128.png  https://i.imgur.com/szzD9q0.png — Logo from the official repository README, square-padded; trademarks belong to their owner.
+jmeterhub-128.png  https://www.jmeterhub.com/apple-touch-icon.png — Official site icon, padding trimmed; trademarks belong to their owner.
+lighttpd-128.png  https://avatars.githubusercontent.com/lighttpd — Parent project mark; trademarks belong to their owner.
+lps.svg  https://github.com/mohaidr/LPS (Apis/wwwroot/lps-icon.svg) — Official project icon; trademarks belong to their owner.
+machine-zone-128.png  https://avatars.githubusercontent.com/machinezone — Vendor mark; trademarks belong to their owner.
+molotov-128.png  https://raw.githubusercontent.com/tarekziade/molotov/main/docs/source/_static/logo.png — Official project logo; trademarks belong to their owner.
+multi-mechanize-128.png  https://multi-mechanize.readthedocs.io/en/latest/ — Symbol cropped from the official project logo; trademarks belong to their owner.
+netling-128.png  https://github.com/hallatore/Netling (Netling.Client/netling-icon.ico) — Official white app icon on a dark tile; trademarks belong to their owner.
+opensta-32.png  http://opensta.org/favicon.ico — Official site icon; trademarks belong to their owner.
+paessler-128.png  https://www.paessler.com/tools — Vendor mark from the site icon; trademarks belong to their owner.
+perfstation-64.png  https://perfstation.com/icon.png — Official site icon; trademarks belong to their owner.
+pflb.svg  https://platform.pflb.us/favicon.svg — Official site icon; trademarks belong to their owner.
+radview-32.png  https://www.radview.com/wp-content/uploads/2024/03/Radview_Favicon_32X32_4.png — Vendor mark; trademarks belong to their owner.
+reqfleet.svg  https://reqfleet.com/icon.svg — Official site icon; trademarks belong to their owner.
+smartbear-128.png  https://smartbear.com/ (site icon) — Vendor mark; trademarks belong to their owner.
+spillway-128.png  https://spillwayapp.com/appicon.png — Official app icon; trademarks belong to their owner.
+stormforger-128.png  https://avatars.githubusercontent.com/stormforger — Official organization mark; trademarks belong to their owner.
+stresstimulus-128.png  https://www.stresstimulus.com/image/stresstimulus_logo.png — Symbol cropped from the official logo; trademarks belong to their owner.
+vegaload.svg  https://github.com/vegaload/vegaload (website/static/img/favicon.svg) — Official project icon; trademarks belong to their owner.
+ycsb-128.png  https://github.com/brianfrankcooper/YCSB (doc/images/ycsblogo-small.png) — Official project logo, square-padded; trademarks belong to their owner.
