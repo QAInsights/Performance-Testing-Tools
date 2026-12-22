@@ -1869,8 +1869,44 @@ html:has(.perf) {
   display: block;
   position: relative;
   z-index: 4;
+  --search-snippet-primary-color: var(--perf-action);
+  --search-snippet-primary-hover: var(--perf-action-hover);
+  --search-snippet-background: var(--perf-paper);
+  --search-snippet-surface: var(--perf-paper);
+  --search-snippet-text-color: var(--perf-ink);
+  --search-snippet-text-secondary: var(--perf-muted);
+  --search-snippet-text-description: var(--perf-muted);
+  --search-snippet-border-color: var(--perf-line);
+  --search-snippet-hover-background: var(--perf-tile-hover);
+  --search-snippet-focus-ring: color-mix(
+    in srgb,
+    var(--perf-action) 48%,
+    transparent
+  );
   --search-snippet-font-family: var(--perf-sans);
+  --search-snippet-font-family-mono: var(--perf-sans);
+  --search-snippet-font-size-base: var(--perf-type-14);
+  --search-snippet-font-size-sm: var(--perf-type-12);
+  --search-snippet-font-size-lg: var(--perf-type-16);
+  --search-snippet-font-size-xl: var(--perf-type-18);
+  --search-snippet-font-weight-normal: 400;
+  --search-snippet-font-weight-medium: 500;
+  --search-snippet-font-weight-bold: 600;
+  --search-snippet-width: 100%;
+  --search-snippet-max-width: 100%;
+  --search-snippet-min-width: 0;
+  --search-snippet-input-height: 48px;
+  --search-snippet-button-height: 48px;
+  --search-snippet-icon-size: 20px;
+  --search-snippet-border-width: 1px;
   --search-snippet-border-radius: 0;
+  --search-snippet-shadow-sm: none;
+  --search-snippet-shadow: none;
+  --search-snippet-shadow-md: none;
+  --search-snippet-shadow-lg: none;
+  --search-snippet-shadow-inner: none;
+  --search-snippet-result-item-shadow: none;
+  --ptt-search-button-text: var(--perf-ink);
 }
 .perf .category-intro {
   max-width: var(--perf-measure);
