@@ -5,13 +5,26 @@ import {
   derivedAlternativesHubs,
   derivedComparisons,
   hubPeers,
+  toolSentence,
 } from './derivedComparisons';
+import { toolMarkdown } from './markdownMirror';
 import { clampMetaDescription } from './pageMeta';
 
 const derivedPairs = derivedComparisons(tools);
 const derivedHubs = derivedAlternativesHubs(tools, ALTERNATIVES_HUBS);
 
 describe('derived comparison content quality gates', () => {
+  it('does not infer CLI scripting for Loader.io', () => {
+    const loaderio = tools.find((tool) => tool.slug === 'loaderio')!;
+    const sentence = toolSentence(loaderio);
+
+    expect(sentence).not.toContain('command line');
+    expect(sentence).not.toContain('None');
+    expect(toolMarkdown(loaderio, tools, 'https://example.com')).toContain(
+      '- Scripting: Not recorded',
+    );
+  });
+
   it('keeps derived pair paths unique and clear of Tier-A paths', () => {
     expect(derivedPairs.length).toBeLessThanOrEqual(64);
     const tierAPaths = new Set(

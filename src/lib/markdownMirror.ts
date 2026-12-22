@@ -84,7 +84,7 @@ export function toolMarkdown(
     `- License: ${tool.license} — ${tool.pricingModel}`,
     `- Deployment: ${tool.deployment}`,
     `- Status: ${tool.status}${tool.successor ? ` (successor: ${tool.successor})` : ''}`,
-    `- Scripting: ${list(tool.scriptingLanguages, 'Command-line driven')}`,
+    `- Scripting: ${list(tool.scriptingLanguages)}`,
     `- Protocols: ${list(tool.protocols)}`,
     `- OS support: ${list(tool.osSupport)}`,
     `- First released: ${tool.firstReleased ?? 'Not recorded'}`,

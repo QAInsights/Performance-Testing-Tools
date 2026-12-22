@@ -182,9 +182,15 @@ export function toolSentence(tool: Tool): string {
   const licence = LICENSE_ADJECTIVE[tool.license];
   const noun = `${licence}, ${DEPLOYMENT_ADJECTIVE[tool.deployment]} ${CATEGORY_NOUN[tool.category]}`;
   const languages = realValues(tool.scriptingLanguages);
-  const scripting = languages.length
-    ? `, scripted in ${list(languages)}`
-    : ', driven from the command line';
+  let scripting = '';
+  if (languages.length) {
+    scripting = `, scripted in ${list(languages)}`;
+  } else if (
+    tool.category === 'Micro-benchmark CLI' ||
+    tool.tags.includes('cli')
+  ) {
+    scripting = ', driven from the command line';
+  }
   const status = tool.status === 'Discontinued' ? ' It is discontinued.' : '';
   return `${tool.name} is ${article(licence)} ${noun} from ${tool.vendor}${scripting}.${status}`;
 }
