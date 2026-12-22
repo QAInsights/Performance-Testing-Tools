@@ -325,6 +325,16 @@ test('Review commands have no whitespace outside the code text', async ({
   expect(preText).toBe(codeText);
 });
 
+test('AIPerf Answer renders inline code instead of literal backticks', async ({
+  page,
+}) => {
+  await page.goto(sitePath('tools/aiperf/'));
+  const answer = page.locator('#verdict p');
+
+  await expect(answer.locator('code')).toHaveText('aiperf profile');
+  await expect(answer).not.toContainText('`');
+});
+
 test('Azure profile Answer summary continues in Overview', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(sitePath('tools/azure-load-testing/'));

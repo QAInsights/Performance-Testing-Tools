@@ -232,6 +232,41 @@ test('non-active status stays compact on a narrow profile', async ({
   ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
 });
 
+test('Flood status links to the NeoLoad successor profile', async ({
+  page,
+}) => {
+  await page.goto(sitePath('tools/flood/'));
+
+  const successor = page.locator('.profile-status a');
+  await expect(successor).toHaveText('Tricentis NeoLoad');
+  await expect(successor).toHaveAttribute('href', sitePath('tools/neoload/'));
+});
+
+test('Rational Performance Tester keeps its compact status and tabs above the fold', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(sitePath('tools/rational-performance-tester/'));
+
+  const announcement = page.getByRole('region', { name: 'Announcement' });
+  await expect(announcement).toBeVisible();
+  await expect(announcement).toContainText(/rankings/i);
+
+  const status = page.locator('.profile-status');
+  await expect(status).toHaveAttribute('role', 'note');
+  await expect(status).toContainText(
+    'Discontinued · Successor: IBM DevOps Test Performance',
+  );
+  expect(
+    await status.evaluate((element) => element.getBoundingClientRect().height),
+  ).toBeLessThanOrEqual(40);
+
+  const tabTop = await page
+    .locator('[data-profile-tablist]')
+    .evaluate((tablist) => tablist.getBoundingClientRect().top);
+  expect(tabTop).toBeLessThanOrEqual(844);
+});
+
 test('all profile panels remain visible without JavaScript', async ({
   browser,
 }) => {

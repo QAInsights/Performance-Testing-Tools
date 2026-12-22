@@ -8,6 +8,7 @@ import { ecosystemLinksForTool } from '../lib/ecosystemLinks';
 import { buildToolFaq } from '../lib/toolFaq';
 import { icon } from '../lib/catalogView';
 import { lucide, type LucideName } from '../lib/lucide';
+import { renderInlineCode } from '../lib/inlineCode';
 import { siteUrl } from '../lib/urls';
 import { toolMarks, languageMarks } from '../data/marks';
 import { curatorPerson } from '../lib/methodology';
@@ -26,6 +27,7 @@ import { hubPeers } from '../lib/derivedComparisons';
 import {
   architectureLine,
   bestFor,
+  findSuccessorTool,
   notBestFor,
   splitAnswer,
 } from '../lib/toolEntity';
@@ -77,6 +79,7 @@ const overviewAbout = [
     paragraphs.push(paragraph);
     return paragraphs;
   }, []);
+const successorTool = findSuccessorTool(tool.successor, tools, tool.slug);
 const hasWhatItIsContent =
   overviewAbout.length > 0 ||
   Boolean(enrichment?.features?.length) ||
@@ -274,12 +277,24 @@ const availableTabs = profileTabs.map((tab) => tab.id);
 
   {
     tool.status !== 'Active' && (
-      <aside class="profile-status" aria-label="Product status">
+      <aside class="profile-status" aria-label="Product status" role="note">
+        <Fragment set:html={lucide('circle-alert', 16)} />
         <strong>{tool.status}</strong>
         <span>
-          {tool.successor
-            ? `Successor: ${tool.successor}`
-            : 'Current product status requires verification.'}
+          {tool.successor ? (
+            <>
+              {' · Successor: '}
+              {successorTool ? (
+                <a href={siteUrl(`tools/${successorTool.slug}`)}>
+                  {tool.successor}
+                </a>
+              ) : (
+                tool.successor
+              )}
+            </>
+          ) : (
+            ' · Current product status requires verification.'
+          )}
         </span>
       </aside>
     )
@@ -291,7 +306,7 @@ const availableTabs = profileTabs.map((tab) => tab.id);
         <h2 class="profile-heading-icon">
           <Fragment set:html={lucide('sparkles', 14)} />Answer
         </h2>
-        <p>{answerText}</p>
+        <p set:html={renderInlineCode(answerText)} />
       </section>
 
       <div
@@ -335,7 +350,10 @@ const availableTabs = profileTabs.map((tab) => tab.id);
                     What it is
                   </h2>
                   {overviewAbout.map((paragraph, index) => (
-                    <p class={index === 0 ? 'lead' : undefined}>{paragraph}</p>
+                    <p
+                      class={index === 0 ? 'lead' : undefined}
+                      set:html={renderInlineCode(paragraph)}
+                    />
                   ))}
                   {enrichment?.features && enrichment.features.length > 0 && (
                     <div class="profile-feature-block">
