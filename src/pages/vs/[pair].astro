@@ -35,6 +35,10 @@ const sides = [
   { tool: left, label: spec.leftLabel, reasons: chooseReasons(left, right) },
   { tool: right, label: spec.rightLabel, reasons: chooseReasons(right, left) },
 ];
+const orderedRows = [
+  ...rows.filter((row) => row.different),
+  ...rows.filter((row) => !row.different),
+];
 const pillRows: Record<string, 'protocols' | 'osSupport'> = {
   Protocols: 'protocols',
   'OS support': 'osSupport',
@@ -169,7 +173,7 @@ const compareQuery = [left.slug, right.slug].sort().join(',');
             </thead>
             <tbody role="rowgroup">
               {
-                rows.map((row) => {
+                orderedRows.map((row) => {
                   const key = pillRows[row.field];
                   return (
                     <tr

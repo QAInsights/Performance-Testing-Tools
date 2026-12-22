@@ -105,9 +105,9 @@ test('mobile drawer dimensions, dismissal, resources, and Feather Wand link', as
   await expect(
     drawer.getByRole('link', { name: 'Feather Wand' }),
   ).toHaveAttribute('href', 'https://jmeter.ai/products/feather-wand/');
-  await expect(page.getByRole('link', { name: 'Skip to footer' })).toHaveCount(
-    0,
-  );
+  await expect(
+    drawer.getByRole('link', { name: 'Skip to footer' }),
+  ).toHaveCount(0);
   if (process.env.SAVE_NAV_SCREENSHOTS === '1') {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({

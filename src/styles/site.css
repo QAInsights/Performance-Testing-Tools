@@ -2532,6 +2532,7 @@
 }
 
 .perf .vs-table tbody th {
+  background: transparent;
   color: var(--perf-muted);
   font-weight: 550;
 }
@@ -2609,6 +2610,10 @@
 .perf .vs-side .vs-card--dark p {
   margin-block-end: var(--perf-space-16);
   color: var(--perf-shell-text);
+}
+
+.perf .vs-related {
+  display: block;
 }
 
 .perf .vs-related h2 {
@@ -3056,6 +3061,7 @@
 }
 
 .perf .site-header .nav-drawer-header .brand {
+  color: var(--perf-paper);
   height: auto;
   margin: 0;
   padding: 0;
@@ -3171,7 +3177,7 @@
 
 .perf .feather-cta small {
   color: #b9bfc7;
-  font-size: var(--perf-type-12);
+  font-size: var(--perf-type-13);
   line-height: 1.25;
 }
 
@@ -3222,6 +3228,26 @@
 @media (max-width: 1240px) {
   .perf .feather-cta small {
     display: none;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1180px) {
+  .perf .site-header .brand,
+  .perf .site-header nav a,
+  .perf .site-header .utilities {
+    white-space: nowrap;
+  }
+
+  .perf .site-header .feather-cta {
+    padding-inline-end: var(--perf-space-8);
+  }
+
+  .perf .feather-cta span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -3425,6 +3451,10 @@
   width: 14px;
   height: 14px;
   object-fit: contain;
+}
+
+.perf .profile-tags .pill {
+  font-size: var(--perf-type-13);
 }
 
 .perf a.pill {
