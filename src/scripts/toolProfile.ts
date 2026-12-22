@@ -118,7 +118,7 @@ for (const profile of profiles) {
     document.getElementById(
       initialTab === 'review' && id === 'faq' ? 'review-faq' : id,
     );
-  const activateHashTarget = () => {
+  const activateHashTarget = (fallbackToInitialTab = false) => {
     const id = hashId();
     const target = hashTarget(id);
     const targetTab = target
@@ -132,9 +132,9 @@ for (const profile of profiles) {
       return;
     }
     if (availableTabs.has(id)) activate(id, false);
-    else activate(initialTab, false);
+    else if (fallbackToInitialTab) activate(initialTab, false);
   };
-  activateHashTarget();
+  activateHashTarget(true);
 
   const moveTabFocus = (tab: HTMLButtonElement) => {
     tabs.forEach((item) => {
@@ -316,5 +316,5 @@ for (const profile of profiles) {
 
   updateActionState();
 
-  window.addEventListener('hashchange', activateHashTarget);
+  window.addEventListener('hashchange', () => activateHashTarget());
 }

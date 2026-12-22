@@ -66,6 +66,21 @@ test('/reviews section fragments activate Review and remain in view', async ({
     .toBe(true);
 });
 
+test('unrelated fragments leave the selected profile tab unchanged', async ({
+  page,
+}) => {
+  await page.goto(sitePath('tools/apache-jmeter/'));
+  const specs = page.getByRole('tab', { name: 'Specs' });
+  await specs.click();
+
+  await page.evaluate(() => {
+    location.hash = 'footer';
+  });
+
+  await expect(page).toHaveURL(/#footer$/);
+  await expect(specs).toHaveAttribute('aria-selected', 'true');
+});
+
 test('Alternatives tab includes related links without a comparison hub', async ({
   page,
 }) => {
