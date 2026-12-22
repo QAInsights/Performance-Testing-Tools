@@ -460,7 +460,7 @@
   background: var(--perf-action-hover);
   color: #000;
 }
-:where(.perf) .menu,
+:where(.perf) .menu-toggle,
 :where(.perf) .reveal {
   display: none;
 }
@@ -1336,7 +1336,7 @@
   :where(.perf) #filters {
     display: none;
   }
-  :where(.perf) .site-header .menu,
+  :where(.perf) .site-header .menu-toggle,
   :where(.perf) .reveal {
     display: flex;
   }
@@ -1385,7 +1385,7 @@
     height: 38px;
     gap: 6px;
   }
-  :where(.perf) .site-header .menu {
+  :where(.perf) .site-header .menu-toggle {
     margin-right: -10px;
   }
   :where(.perf) #tray {
