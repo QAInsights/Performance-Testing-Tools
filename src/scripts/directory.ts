@@ -384,6 +384,13 @@ function syncComparison() {
     (n > 1 ? 'Compare' : 'Add tool') + icon('next', 16);
   syncUrl();
 }
+window.addEventListener('pageshow', (event) => {
+  if (!event.persisted && !isBackForward()) return;
+  state.picked = [...new Set(storedIds('ptt-compare', true))]
+    .filter((id) => find(id))
+    .slice(0, 3);
+  syncComparison();
+});
 function render() {
   revision++;
   observer?.disconnect();
