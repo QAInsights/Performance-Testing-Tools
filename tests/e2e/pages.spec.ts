@@ -529,6 +529,66 @@ test('mobile profile headers align details and actions at 320px and 390px', asyn
   }
 });
 
+test('profile tabs and section headings have decorative icons and unchanged labels', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath('tools/azure-load-testing/'));
+
+  const iconCounts = await page.evaluate(() => ({
+    headings: Array.from(document.querySelectorAll('.profile-shell h2')).map(
+      (heading) => ({
+        label: heading.textContent?.trim(),
+        count: heading.querySelectorAll('svg[aria-hidden="true"]').length,
+      }),
+    ),
+    tabs: Array.from(
+      document.querySelectorAll<HTMLElement>('.profile-tabs [role="tab"]'),
+    ).map((tab) => ({
+      label: tab.textContent?.trim(),
+      count: tab.querySelectorAll('svg[aria-hidden="true"]').length,
+      whiteSpace: getComputedStyle(tab).whiteSpace,
+    })),
+  }));
+
+  expect(iconCounts.headings.length).toBeGreaterThan(0);
+  expect(iconCounts.headings.every(({ count }) => count === 1)).toBe(true);
+  expect(iconCounts.tabs).toEqual([
+    { label: 'Overview', count: 1, whiteSpace: 'nowrap' },
+    { label: 'Review', count: 1, whiteSpace: 'nowrap' },
+    { label: 'Specs', count: 1, whiteSpace: 'nowrap' },
+    { label: 'Q&A', count: 1, whiteSpace: 'nowrap' },
+    { label: 'Alternatives', count: 1, whiteSpace: 'nowrap' },
+  ]);
+
+  for (const label of ['Overview', 'Review', 'Specs', 'Q&A', 'Alternatives']) {
+    await expect(
+      page.getByRole('tab', { name: label, exact: true }),
+    ).toHaveCount(1);
+  }
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.waitForFunction(() => {
+    const tabs = document.querySelector<HTMLElement>('.profile-tabs');
+    return Boolean(tabs && tabs.scrollWidth > tabs.clientWidth);
+  });
+  const mobileTabs = await page.locator('.profile-tabs').evaluate((tabs) => ({
+    clientWidth: tabs.clientWidth,
+    scrollWidth: tabs.scrollWidth,
+    overflowX: getComputedStyle(tabs).overflowX,
+    maskImage: getComputedStyle(tabs).maskImage,
+    pageScrollWidth: document.documentElement.scrollWidth,
+    viewportWidth: window.innerWidth,
+  }));
+
+  expect(mobileTabs.overflowX).toBe('auto');
+  expect(mobileTabs.scrollWidth).toBeGreaterThan(mobileTabs.clientWidth);
+  expect(mobileTabs.maskImage).not.toBe('none');
+  expect(mobileTabs.pageScrollWidth).toBeLessThanOrEqual(
+    mobileTabs.viewportWidth,
+  );
+});
+
 test('capture required 1440px content screenshots', async ({ page }) => {
   test.skip(process.env.SAVE_NAV_SCREENSHOTS !== '1');
   await page.setViewportSize({ width: 1440, height: 900 });

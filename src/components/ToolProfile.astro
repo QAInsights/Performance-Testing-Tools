@@ -7,6 +7,7 @@ import { getGithubHealth } from '../lib/githubHealth';
 import { ecosystemLinksForTool } from '../lib/ecosystemLinks';
 import { buildToolFaq } from '../lib/toolFaq';
 import { icon } from '../lib/catalogView';
+import { lucide, type LucideName } from '../lib/lucide';
 import { siteUrl } from '../lib/urls';
 import { toolMarks, languageMarks } from '../data/marks';
 import { curatorPerson } from '../lib/methodology';
@@ -131,12 +132,22 @@ const markFallback = (
     ? `${nameParts[0][0]}${nameParts[1][0]}`
     : tool.name.slice(0, 2)
 ).toUpperCase();
-const profileTabs = [
-  { id: 'overview', label: 'Overview' },
-  ...(review ? [{ id: 'review', label: 'Review' }] : []),
-  { id: 'specs', label: 'Specs' },
-  { id: 'faq', label: 'Q&A' },
-  ...(hasAlternatives ? [{ id: 'alternatives', label: 'Alternatives' }] : []),
+const profileTabs: { id: string; label: string; icon: LucideName }[] = [
+  { id: 'overview', label: 'Overview', icon: 'info' },
+  ...(review
+    ? [{ id: 'review', label: 'Review', icon: 'clipboard-check' as const }]
+    : []),
+  { id: 'specs', label: 'Specs', icon: 'cpu' },
+  { id: 'faq', label: 'Q&A', icon: 'message-circle-question' },
+  ...(hasAlternatives
+    ? [
+        {
+          id: 'alternatives',
+          label: 'Alternatives',
+          icon: 'arrow-left-right' as const,
+        },
+      ]
+    : []),
 ];
 const availableTabs = profileTabs.map((tab) => tab.id);
 ---
@@ -194,7 +205,7 @@ const availableTabs = profileTabs.map((tab) => tab.id);
         rel="noopener"
         title={`Visit ${tool.name} website`}
       >
-        Visit website <span aria-hidden="true">↗</span>
+        Visit website <Fragment set:html={lucide('external-link', 16)} />
       </a>
       {
         tool.repoUrl && (
@@ -277,7 +288,9 @@ const availableTabs = profileTabs.map((tab) => tab.id);
   <div class="profile-layout">
     <div class="profile-main">
       <section class="answer-box profile-answer" id="verdict">
-        <h2>Answer</h2>
+        <h2 class="profile-heading-icon">
+          <Fragment set:html={lucide('sparkles', 14)} />Answer
+        </h2>
         <p>{answerText}</p>
       </section>
 
@@ -298,6 +311,7 @@ const availableTabs = profileTabs.map((tab) => tab.id);
               aria-selected={activeTab === tab.id ? 'true' : 'false'}
               tabindex={activeTab === tab.id ? 0 : -1}
             >
+              <Fragment set:html={lucide(tab.icon, 16)} />
               {tab.label}
             </button>
           ))
@@ -316,7 +330,10 @@ const availableTabs = profileTabs.map((tab) => tab.id);
             {
               hasWhatItIsContent && (
                 <section class="profile-section detail-copy">
-                  <h2>What it is</h2>
+                  <h2 class="profile-heading-icon">
+                    <Fragment set:html={lucide('book-open')} />
+                    What it is
+                  </h2>
                   {overviewAbout.map((paragraph, index) => (
                     <p class={index === 0 ? 'lead' : undefined}>{paragraph}</p>
                   ))}
@@ -350,13 +367,18 @@ const availableTabs = profileTabs.map((tab) => tab.id);
               id={initialTab === 'overview' ? 'pros-cons' : 'best-for'}
             >
               <div class="profile-section">
-                <h2>Best for</h2>
+                <h2 class="profile-heading-icon">
+                  <Fragment set:html={lucide('target')} />Best for
+                </h2>
                 <ul>
                   {bestFor(tool).map((item) => <li>{item}</li>)}
                 </ul>
               </div>
               <div class="profile-section">
-                <h2>Not the best fit when</h2>
+                <h2 class="profile-heading-icon">
+                  <Fragment set:html={lucide('circle-slash')} />Not the best fit
+                  when
+                </h2>
                 <ul>
                   {notBestFor(tool).map((item) => <li>{item}</li>)}
                 </ul>
@@ -364,7 +386,10 @@ const availableTabs = profileTabs.map((tab) => tab.id);
             </section>
 
             <section class="profile-section" id="architecture">
-              <h2>Architecture and concurrency</h2>
+              <h2 class="profile-heading-icon">
+                <Fragment set:html={lucide('layers')} />Architecture and
+                concurrency
+              </h2>
               <p>{architectureLine(tool)}</p>
             </section>
 
@@ -372,7 +397,10 @@ const availableTabs = profileTabs.map((tab) => tab.id);
               review && (
                 <section class="profile-review-teaser">
                   <div>
-                    <h2>{tool.name} review</h2>
+                    <h2 class="profile-heading-icon">
+                      <Fragment set:html={lucide('clipboard-check')} />
+                      {tool.name} review
+                    </h2>
                     <p>{reviewSummary}</p>
                     <p class="profile-review-date">
                       {review.reviewedAt} ·{' '}
@@ -423,7 +451,9 @@ const availableTabs = profileTabs.map((tab) => tab.id);
         >
           <div class="profile-panel-content">
             <section class="profile-section">
-              <h2>Specifications</h2>
+              <h2 class="profile-heading-icon">
+                <Fragment set:html={lucide('cpu')} />Specifications
+              </h2>
               <dl class="profile-spec-facts">
                 <div><dt>License</dt><dd>{tool.license}</dd></div>
                 <div>
@@ -439,7 +469,10 @@ const availableTabs = profileTabs.map((tab) => tab.id);
             </section>
 
             <section class="profile-section">
-              <h2>Languages, protocols and platforms</h2>
+              <h2 class="profile-heading-icon">
+                <Fragment set:html={lucide('code-xml')} />Languages, protocols
+                and platforms
+              </h2>
               <dl class="profile-spec-facts profile-spec-facts--list">
                 <div>
                   <dt>Languages</dt>
@@ -509,7 +542,10 @@ const availableTabs = profileTabs.map((tab) => tab.id);
             {
               repoHealth && (
                 <section class="profile-section">
-                  <h2>Repository health</h2>
+                  <h2 class="profile-heading-icon">
+                    <Fragment set:html={lucide('activity')} />
+                    Repository health
+                  </h2>
                   <p>
                     {repoHealth.stars.toLocaleString()} stars · last push{' '}
                     {repoHealth.lastPushedAt.slice(0, 10)}
@@ -525,7 +561,10 @@ const availableTabs = profileTabs.map((tab) => tab.id);
                   latestRelease.date ||
                   latestRelease.notes) && (
                   <section class="profile-section">
-                    <h2>Latest release</h2>
+                    <h2 class="profile-heading-icon">
+                      <Fragment set:html={lucide('tag')} />
+                      Latest release
+                    </h2>
                     <p>
                       {[latestRelease.version, latestRelease.date]
                         .filter(Boolean)
@@ -539,7 +578,10 @@ const availableTabs = profileTabs.map((tab) => tab.id);
             {
               enrichment?.pricing && (
                 <section class="profile-section">
-                  <h2>Pricing detail</h2>
+                  <h2 class="profile-heading-icon">
+                    <Fragment set:html={lucide('receipt')} />
+                    Pricing detail
+                  </h2>
                   <p>{enrichment.pricing}</p>
                 </section>
               )
@@ -547,7 +589,9 @@ const availableTabs = profileTabs.map((tab) => tab.id);
 
             <section class="profile-section profile-sources">
               <div class="profile-section-heading">
-                <h2>Sources</h2>
+                <h2 class="profile-heading-icon">
+                  <Fragment set:html={lucide('link')} />Sources
+                </h2>
                 <p>Last verified {enrichmentDate}</p>
               </div>
               <ul>
@@ -583,7 +627,10 @@ const availableTabs = profileTabs.map((tab) => tab.id);
         >
           <div class="profile-panel-content">
             <section class="profile-section profile-faq">
-              <h2>Frequently asked questions</h2>
+              <h2 class="profile-heading-icon">
+                <Fragment set:html={lucide('message-circle-question')} />
+                Frequently asked questions
+              </h2>
               <div class="profile-faq-list">
                 {
                   faqItems.map((item, index) => (
@@ -609,7 +656,10 @@ const availableTabs = profileTabs.map((tab) => tab.id);
             >
               <div class="profile-panel-content">
                 <section class="profile-section">
-                  <h2>Alternatives and comparisons</h2>
+                  <h2 class="profile-heading-icon">
+                    <Fragment set:html={lucide('arrow-left-right')} />
+                    Alternatives and comparisons
+                  </h2>
                   {alternativesHub && (
                     <a
                       class="profile-related-tile profile-hub-tile"
@@ -648,7 +698,9 @@ const availableTabs = profileTabs.map((tab) => tab.id);
 
     <aside class="profile-sidebar" aria-labelledby="profile-glance-heading">
       <section class="profile-glance">
-        <h2 id="profile-glance-heading">At a glance</h2>
+        <h2 id="profile-glance-heading" class="profile-heading-icon">
+          <Fragment set:html={lucide('gauge')} />At a glance
+        </h2>
         <dl>
           <div><dt>License</dt><dd>{tool.license}</dd></div>
           <div><dt>Pricing</dt><dd>{tool.pricingModel}</dd></div>
