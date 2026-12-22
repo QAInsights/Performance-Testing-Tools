@@ -42,7 +42,7 @@ const icons: Record<string, string> = {
 };
 export const icon = (id: string, size = 19) =>
   `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[id]}</svg>`;
-export function logo(t: Entry) {
+export function logo(t: Pick<Entry, 'slug' | 'name' | 'vendor'>) {
   const img = toolMarks[t.slug];
   const letters = t.name.split(/[\s.-]+/).filter(Boolean);
   return img
