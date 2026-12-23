@@ -271,6 +271,25 @@ test('comparison resolves a saved selection beyond the first page', async ({
   await expect(page.locator('.matrix-table thead th')).toHaveCount(3);
 });
 
+test('centers the comparison modal in the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath('?rig=locust,gatling,grafana-k6'));
+  await page.locator('[data-open-compare]').click();
+  const matrix = page.getByRole('dialog', { name: 'Compare tools' });
+  await expect(matrix.locator('thead')).toContainText('Grafana k6');
+  await page.waitForTimeout(250);
+  const box = await matrix.boundingBox();
+  const viewport = page.viewportSize();
+  expect(box).not.toBeNull();
+  expect(viewport).not.toBeNull();
+  expect(Math.abs(box!.x + box!.width / 2 - viewport!.width / 2)).toBeLessThan(
+    1,
+  );
+  expect(
+    Math.abs(box!.y + box!.height / 2 - viewport!.height / 2),
+  ).toBeLessThan(1);
+});
+
 test.describe('static directory', () => {
   test.use({ javaScriptEnabled: false });
   test('links every profile in structured data order', async ({ page }) => {
