@@ -522,6 +522,36 @@ export const tools: Tool[] = [
     tags: ['jmeter', 'saas', 'ci-cd'],
   }),
   makeTool({
+    slug: 'maxoperf',
+    name: 'MaxoPerf',
+    vendor: 'MaxoPerf',
+    url: 'https://maxoperf.com/',
+    description:
+      'Cloud load and performance testing platform with 21 engines, managed runners, browser tests, and BYOC private locations.',
+    longDescription:
+      'MaxoPerf is a cloud load and performance testing platform that runs 21 supported executors, including Apache JMeter, Grafana k6, Gatling, Locust, Selenium, WebdriverIO, and YAML-based MiniPerf tests. It provides managed runners across AWS, GCP, and Azure regions plus bring-your-own-cloud private datacenters for private-network targets. The platform also includes functional API checks, real Chrome, Edge, and Firefox browser testing, scriptless builders, virtual services, reverse tunnels, synthetic test data, CI/CD integrations, and Datadog, New Relic, and Dynatrace integrations. It suits teams that want cloud scale with private-location options; plans cap usage by included virtual user-hours rather than offering unlimited runs.',
+    category: 'Cloud Load Testing',
+    license: 'Freemium',
+    pricingModel:
+      'Free plan; Starter $29/month; Pro $199/month; custom Enterprise, with included VU-hour caps.',
+    deployment: 'Hybrid',
+    scriptingLanguages: ['Java', 'JavaScript', 'Python', 'Scala', 'Groovy'],
+    protocols: ['HTTP', 'HTTPS', 'GraphQL', 'gRPC', 'WebSocket', 'SOAP'],
+    osSupport: ['Browser'],
+    catalogAddedAt: '2026-12-22',
+    status: 'Active',
+    resources: [
+      {
+        label: 'Documentation',
+        url: 'https://maxoperf.com/docs/how-to/getting-started/',
+      },
+      { label: 'Pricing', url: 'https://maxoperf.com/pricing/' },
+      { label: 'Regions', url: 'https://maxoperf.com/regions/' },
+      { label: 'API reference', url: 'https://maxoperf.com/reference/' },
+    ],
+    tags: ['saas', 'multi-engine', 'private-locations', 'browser-testing'],
+  }),
+  makeTool({
     slug: 'webload',
     name: 'WebLOAD',
     vendor: 'RadView',
