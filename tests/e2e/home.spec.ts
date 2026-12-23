@@ -290,6 +290,66 @@ test('centers the comparison modal in the viewport', async ({ page }) => {
   ).toBeLessThan(1);
 });
 
+test('aligns comparison tool actions and styles differences as a switch', async ({
+  page,
+}) => {
+  await page.goto(sitePath('?rig=locust,grafana-k6,gatling'));
+  await page.locator('[data-open-compare]').click();
+  const matrix = page.getByRole('dialog', { name: 'Compare tools' });
+  const toggle = matrix.locator('#differences');
+  await expect(toggle).toHaveAttribute('switch', '');
+  await expect(toggle).toHaveAttribute('role', 'switch');
+  const switchStyle = await toggle.evaluate((element) => {
+    const control = getComputedStyle(element);
+    const thumb = getComputedStyle(element, '::before');
+    return {
+      width: control.width,
+      height: control.height,
+      appearance: control.appearance,
+      borderRadius: control.borderTopLeftRadius,
+      thumbWidth: thumb.width,
+      thumbHeight: thumb.height,
+    };
+  });
+  expect(switchStyle).toEqual({
+    width: '44px',
+    height: '24px',
+    appearance: 'none',
+    borderRadius: '999px',
+    thumbWidth: '18px',
+    thumbHeight: '18px',
+  });
+  await toggle.check();
+  await expect(matrix.locator('tbody.same:visible')).toHaveCount(0);
+
+  const positions = await matrix
+    .locator('thead th .reset')
+    .evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const rect = button.getBoundingClientRect();
+        return { top: rect.top, center: rect.left + rect.width / 2 };
+      }),
+    );
+  expect(positions).toHaveLength(3);
+  const tops = positions.map((position) => position.top);
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1);
+  const columns = await matrix.locator('thead th').evaluateAll((headings) =>
+    headings.slice(1).map((heading) => {
+      const rect = heading.getBoundingClientRect();
+      return rect.left + rect.width / 2;
+    }),
+  );
+  positions.forEach((position, index) => {
+    expect(Math.abs(position.center - columns[index])).toBeLessThan(1);
+  });
+  const logoHeights = await matrix
+    .locator('thead th .logo')
+    .evaluateAll((logos) =>
+      logos.map((logo) => logo.getBoundingClientRect().height),
+    );
+  expect(logoHeights).toEqual([40, 40, 40]);
+});
+
 test.describe('static directory', () => {
   test.use({ javaScriptEnabled: false });
   test('links every profile in structured data order', async ({ page }) => {

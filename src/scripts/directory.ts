@@ -528,7 +528,7 @@ async function compare() {
     .join('');
   modal(
     'Compare tools',
-    `<div class="row"><label><input type="checkbox" id="differences">Differences only</label></div>
+    `<div class="row"><label><input type="checkbox" id="differences" switch role="switch"><span>Differences only</span></label></div>
  <div class="tablewrap" role="region" tabindex="0" aria-label="Tool comparison"><table><caption class="sr">Side-by-side comparison</caption><thead><tr><th class="regular" scope="col">Tool</th>${headings}</tr></thead>${rows}</table></div>
  <div class="row"><a href="${base}compare/?tools=${selection}">Full comparison ${icon('next', 16)}</a><button class="primary" data-act="close">Close</button></div>`,
     'comparison',
