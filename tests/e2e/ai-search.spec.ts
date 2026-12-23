@@ -133,6 +133,19 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
   expect(desktopTheme.titleWeight).toBe('600');
   expect(desktopTheme.urlColor).toBe('rgb(82, 91, 104)');
   expect(desktopTheme.resultBackground).toBe('rgb(255, 255, 255)');
+  await desktop.widget.locator('.search-submit-button').hover();
+  await expect
+    .poll(() =>
+      desktop.widget.evaluate(
+        (element) =>
+          getComputedStyle(
+            element.shadowRoot!.querySelector<HTMLElement>(
+              '.search-submit-button',
+            )!,
+          ).backgroundClip,
+      ),
+    )
+    .toBe('padding-box');
   await desktop.widget.locator('input').focus();
   const inputFocus = await desktop.widget.evaluate((element) => {
     const shadow = element.shadowRoot!;
@@ -168,7 +181,7 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
   expect(inputFocus.outlineWidth).toBe('2px');
   expect(inputFocus.outlineStyle).toBe('solid');
   expect(inputFocus.outlineColor).toBe(inputFocus.expectedFocusColor);
-  expect(inputFocus.outlineOffset).toBe('2px');
+  expect(inputFocus.outlineOffset).toBe('-2px');
   expect(inputFocus.boxShadow).toBe('none');
   expect(
     inputFocus.ancestors.every(
