@@ -299,6 +299,11 @@
   background: var(--perf-paper);
   border-bottom: 1px solid var(--perf-line);
 }
+@media (height <= 520px) {
+  :where(.perf) .comparison thead th {
+    position: static;
+  }
+}
 :where(.perf) .comparison tbody + tbody tr:last-child > * {
   border-top: 1px solid var(--perf-line);
 }

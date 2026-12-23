@@ -271,6 +271,32 @@ test('comparison resolves a saved selection beyond the first page', async ({
   await expect(page.locator('.matrix-table thead th')).toHaveCount(3);
 });
 
+test('reveals comparison values below tall headers in short landscape', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 400 });
+  await page.goto(sitePath('?rig=locust,gatling,grafana-k6'));
+  await page.locator('[data-open-compare]').click();
+  const matrix = page.getByRole('dialog', { name: 'Compare tools' });
+  const wrap = matrix.locator('.tablewrap');
+  await expect(matrix.locator('thead th').first()).toHaveCSS(
+    'position',
+    'static',
+  );
+  await wrap.evaluate((element) => {
+    element.scrollTop = 160;
+  });
+  const wrapBox = await wrap.boundingBox();
+  const valueBox = await matrix
+    .locator('tbody tr:not(.compact)')
+    .first()
+    .boundingBox();
+  expect(wrapBox).not.toBeNull();
+  expect(valueBox).not.toBeNull();
+  expect(valueBox!.y + valueBox!.height).toBeGreaterThan(wrapBox!.y);
+  expect(valueBox!.y).toBeLessThan(wrapBox!.y + wrapBox!.height);
+});
+
 test('centers the comparison modal in the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(sitePath('?rig=locust,gatling,grafana-k6'));
