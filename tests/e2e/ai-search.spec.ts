@@ -88,6 +88,7 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
     const shadow = element.shadowRoot!;
     const view = shadow.querySelector<HTMLElement>('.search-view')!;
     const input = shadow.querySelector<HTMLInputElement>('input')!;
+    const field = shadow.querySelector<HTMLElement>('.search-input-wrapper')!;
     const button = shadow.querySelector<HTMLButtonElement>(
       '.search-submit-button',
     )!;
@@ -97,8 +98,13 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
       viewHeight: view.getBoundingClientRect().height,
       inputHeight: input.getBoundingClientRect().height,
       buttonHeight: button.getBoundingClientRect().height,
-      focusRingWidth: getComputedStyle(view).outlineWidth,
-      focusRingStyle: getComputedStyle(view).outlineStyle,
+      focusRingWidth: getComputedStyle(field).outlineWidth,
+      focusRingStyle: getComputedStyle(field).outlineStyle,
+      fieldRadius: getComputedStyle(field).borderRadius,
+      fieldBackground: getComputedStyle(field).backgroundColor,
+      inputFontSize: getComputedStyle(input).fontSize,
+      buttonBorderWidth: getComputedStyle(button).borderTopWidth,
+      buttonBackgroundClip: getComputedStyle(button).backgroundClip,
       buttonBackground: getComputedStyle(button).backgroundColor,
       buttonColor: getComputedStyle(button).color,
       buttonFont: getComputedStyle(button).fontFamily,
@@ -110,11 +116,16 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
       ).backgroundColor,
     };
   });
-  expect(desktopTheme.viewHeight).toBe(49);
+  expect(desktopTheme.viewHeight).toBe(48);
   expect(desktopTheme.inputHeight).toBe(48);
   expect(desktopTheme.buttonHeight).toBe(48);
   expect(desktopTheme.focusRingWidth).toBe('2px');
   expect(desktopTheme.focusRingStyle).toBe('solid');
+  expect(desktopTheme.fieldRadius).toBe('10px 10px 0px 0px');
+  expect(desktopTheme.fieldBackground).toBe('rgb(242, 244, 246)');
+  expect(desktopTheme.inputFontSize).toBe('16px');
+  expect(desktopTheme.buttonBorderWidth).toBe('4px');
+  expect(desktopTheme.buttonBackgroundClip).toBe('padding-box');
   expect(desktopTheme.buttonBackground).toBe('rgb(255, 218, 56)');
   expect(desktopTheme.buttonColor).toBe('rgb(25, 28, 33)');
   expect(desktopTheme.buttonFont).toContain('Geist');
@@ -125,8 +136,8 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
   await desktop.widget.locator('input').focus();
   const inputFocus = await desktop.widget.evaluate((element) => {
     const shadow = element.shadowRoot!;
-    const view = shadow.querySelector<HTMLElement>('.search-view')!;
-    const viewStyle = getComputedStyle(view);
+    const field = shadow.querySelector<HTMLElement>('.search-input-wrapper')!;
+    const fieldStyle = getComputedStyle(field);
     const probe = document.createElement('span');
     probe.style.color = 'var(--perf-focus)';
     document.body.append(probe);
@@ -145,11 +156,11 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
       if (node.classList.contains('controlbar')) break;
     }
     return {
-      outlineWidth: viewStyle.outlineWidth,
-      outlineStyle: viewStyle.outlineStyle,
-      outlineColor: viewStyle.outlineColor,
-      outlineOffset: viewStyle.outlineOffset,
-      boxShadow: viewStyle.boxShadow,
+      outlineWidth: fieldStyle.outlineWidth,
+      outlineStyle: fieldStyle.outlineStyle,
+      outlineColor: fieldStyle.outlineColor,
+      outlineOffset: fieldStyle.outlineOffset,
+      boxShadow: fieldStyle.boxShadow,
       expectedFocusColor,
       ancestors,
     };
@@ -157,7 +168,7 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
   expect(inputFocus.outlineWidth).toBe('2px');
   expect(inputFocus.outlineStyle).toBe('solid');
   expect(inputFocus.outlineColor).toBe(inputFocus.expectedFocusColor);
-  expect(inputFocus.outlineOffset).toBe('-2px');
+  expect(inputFocus.outlineOffset).toBe('2px');
   expect(inputFocus.boxShadow).toBe('none');
   expect(
     inputFocus.ancestors.every(
@@ -174,29 +185,31 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
   const buttonFocus = await desktop.widget.evaluate((element) => {
     const shadow = element.shadowRoot!;
     const button = shadow.querySelector<HTMLElement>('.search-submit-button')!;
-    const view = shadow.querySelector<HTMLElement>('.search-view')!;
+    const field = shadow.querySelector<HTMLElement>('.search-input-wrapper')!;
     return {
       buttonOutlineWidth: getComputedStyle(button).outlineWidth,
       buttonOutlineOffset: getComputedStyle(button).outlineOffset,
-      viewOutlineWidth: getComputedStyle(view).outlineWidth,
-      viewBoxShadow: getComputedStyle(view).boxShadow,
+      fieldOutlineWidth: getComputedStyle(field).outlineWidth,
+      fieldBoxShadow: getComputedStyle(field).boxShadow,
     };
   });
   expect(buttonFocus).toEqual({
     buttonOutlineWidth: '2px',
-    buttonOutlineOffset: '-4px',
-    viewOutlineWidth: '2px',
-    viewBoxShadow: 'none',
+    buttonOutlineOffset: '-6px',
+    fieldOutlineWidth: '0px',
+    fieldBoxShadow: 'none',
   });
 
   await page.getByRole('button', { name: 'Local search' }).focus();
-  const borderBottomColor = await desktop.widget.evaluate(
+  const fieldBorderColor = await desktop.widget.evaluate(
     (element) =>
       getComputedStyle(
-        element.shadowRoot!.querySelector<HTMLElement>('.search-view')!,
-      ).borderBottomColor,
+        element.shadowRoot!.querySelector<HTMLElement>(
+          '.search-input-wrapper',
+        )!,
+      ).borderTopColor,
   );
-  expect(borderBottomColor).toBe('rgb(217, 220, 224)');
+  expect(fieldBorderColor).toBe('rgb(217, 220, 224)');
   await desktop.results.first().hover();
   const expectedHoverBackground = await page.evaluate(() => {
     const probe = document.createElement('div');
