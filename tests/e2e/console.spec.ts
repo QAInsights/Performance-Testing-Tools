@@ -311,6 +311,16 @@ test('compare renders a real matrix for two and three tools', async ({
   await expect(page.locator('.matrix-profile-line')).toHaveCount(2);
   await page.goto(`${path('compare')}?tools=apache-jmeter,grafana-k6,locust`);
   await expect(page.locator('.matrix-table thead th')).toHaveCount(4);
+  const widths = await page
+    .locator('.matrix-table thead th')
+    .evaluateAll((headings) =>
+      headings.map((heading) => heading.getBoundingClientRect().width),
+    );
+  const toolWidths = widths.slice(1);
+  expect(Math.max(...toolWidths) - Math.min(...toolWidths)).toBeLessThan(1);
+  const captionBox = await page.locator('.matrix-table caption').boundingBox();
+  expect(captionBox?.width).toBe(1);
+  expect(captionBox?.height).toBe(1);
 });
 
 test('compare tray names tools and survives navigation', async ({ page }) => {
@@ -325,6 +335,13 @@ test('compare tray names tools and survives navigation', async ({ page }) => {
   await expect(page.locator('[data-compare-chips]')).toContainText(
     'Apache JMeter',
   );
+  await expect(page.locator('[data-compare-chips] img.logo')).toHaveCount(2);
+  const trayLogoBox = await page
+    .locator('[data-compare-chips] img.logo')
+    .first()
+    .boundingBox();
+  expect(trayLogoBox?.width).toBe(22);
+  expect(trayLogoBox?.height).toBe(22);
   await page.locator('[data-compare="locust"]').first().check();
   await page
     .locator('[data-compare="loadrunner-professional"]')

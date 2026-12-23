@@ -271,6 +271,47 @@ test('comparison resolves a saved selection beyond the first page', async ({
   await expect(page.locator('.matrix-table thead th')).toHaveCount(3);
 });
 
+test('reveals comparison values below tall headers in short landscape', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 400 });
+  await page.goto(sitePath('?rig=locust,gatling,grafana-k6'));
+  await page.locator('[data-open-compare]').click();
+  const matrix = page.getByRole('dialog', { name: 'Compare tools' });
+  const wrap = matrix.locator('.tablewrap');
+  await expect(matrix.locator('thead th').first()).toHaveCSS(
+    'position',
+    'static',
+  );
+  await wrap.evaluate((element) => {
+    element.scrollTop = 160;
+  });
+  const wrapBox = await wrap.boundingBox();
+  const valueBox = await matrix
+    .locator('tbody tr:not(.compact)')
+    .first()
+    .boundingBox();
+  expect(wrapBox).not.toBeNull();
+  expect(valueBox).not.toBeNull();
+  expect(valueBox!.y + valueBox!.height).toBeGreaterThan(wrapBox!.y);
+  expect(valueBox!.y).toBeLessThan(wrapBox!.y + wrapBox!.height);
+});
+
+test('keeps the comparison header action compact on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(sitePath('?rig=locust,gatling,grafana-k6'));
+  await page.locator('[data-open-compare]').click();
+  const matrix = page.getByRole('dialog', { name: 'Compare tools' });
+  const titleBox = await matrix.locator('.top h2').boundingBox();
+  const actionBox = await matrix.locator('.top .fullCompare').boundingBox();
+  const closeBox = await matrix.locator('.top form button').boundingBox();
+  expect(titleBox!.height).toBeLessThan(40);
+  expect(actionBox!.x).toBeGreaterThan(titleBox!.x + titleBox!.width);
+  expect(actionBox!.x + actionBox!.width).toBeLessThan(closeBox!.x);
+});
+
 test('centers the comparison modal in the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(sitePath('?rig=locust,gatling,grafana-k6'));
@@ -288,6 +329,83 @@ test('centers the comparison modal in the viewport', async ({ page }) => {
   expect(
     Math.abs(box!.y + box!.height / 2 - viewport!.height / 2),
   ).toBeLessThan(1);
+});
+
+test('aligns comparison tool actions and styles differences as a switch', async ({
+  page,
+}) => {
+  await page.goto(sitePath('?rig=locust,grafana-k6,gatling'));
+  await page.locator('[data-open-compare]').click();
+  const matrix = page.getByRole('dialog', { name: 'Compare tools' });
+  const toggle = matrix.locator('#differences');
+  await expect(toggle).toHaveAttribute('switch', '');
+  await expect(toggle).toHaveAttribute('role', 'switch');
+  const switchStyle = await toggle.evaluate((element) => {
+    const control = getComputedStyle(element);
+    const thumb = getComputedStyle(element, '::before');
+    return {
+      width: control.width,
+      height: control.height,
+      appearance: control.appearance,
+      borderRadius: control.borderTopLeftRadius,
+      thumbWidth: thumb.width,
+      thumbHeight: thumb.height,
+    };
+  });
+  expect(switchStyle).toEqual({
+    width: '44px',
+    height: '24px',
+    appearance: 'none',
+    borderRadius: '999px',
+    thumbWidth: '18px',
+    thumbHeight: '18px',
+  });
+  await toggle.check();
+  await expect(matrix.locator('tbody.same:visible')).toHaveCount(0);
+
+  const fullComparison = matrix.locator('.top .fullCompare');
+  await expect(fullComparison).toBeVisible();
+  await expect(fullComparison).toHaveAttribute(
+    'href',
+    /compare\/\?tools=locust,grafana-k6,gatling/,
+  );
+  const headerPositions = await Promise.all([
+    matrix.locator('.top h2').boundingBox(),
+    fullComparison.boundingBox(),
+    matrix.locator('.top form button').boundingBox(),
+  ]);
+  const [titleBox, fullBox, closeBox] = headerPositions;
+  expect(fullBox!.x).toBeGreaterThan(titleBox!.x + titleBox!.width);
+  expect(fullBox!.x + fullBox!.width).toBeLessThan(closeBox!.x);
+  expect(Math.abs(fullBox!.y - closeBox!.y)).toBeLessThan(6);
+  await expect(matrix.locator('.inside .fullCompare')).toHaveCount(0);
+
+  const positions = await matrix
+    .locator('thead th .reset')
+    .evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const rect = button.getBoundingClientRect();
+        return { top: rect.top, center: rect.left + rect.width / 2 };
+      }),
+    );
+  expect(positions).toHaveLength(3);
+  const tops = positions.map((position) => position.top);
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1);
+  const columns = await matrix.locator('thead th').evaluateAll((headings) =>
+    headings.slice(1).map((heading) => {
+      const rect = heading.getBoundingClientRect();
+      return rect.left + rect.width / 2;
+    }),
+  );
+  positions.forEach((position, index) => {
+    expect(Math.abs(position.center - columns[index])).toBeLessThan(1);
+  });
+  const logoHeights = await matrix
+    .locator('thead th .logo')
+    .evaluateAll((logos) =>
+      logos.map((logo) => logo.getBoundingClientRect().height),
+    );
+  expect(logoHeights).toEqual([40, 40, 40]);
 });
 
 test.describe('static directory', () => {

@@ -173,6 +173,27 @@
 :where(.perf) dialog .top button {
   width: var(--perf-target);
 }
+:where(.perf) dialog .top .fullCompare {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid var(--perf-line);
+  border-radius: 999px;
+  background: var(--perf-field);
+  font-size: var(--perf-type-14);
+  font-weight: 620;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  :where(.perf) dialog .top .fullCompare:hover {
+    background: #e6e8eb;
+  }
+}
 :where(.perf) .inside {
   padding: 22px 27px 30px;
 }
@@ -198,7 +219,7 @@
   border-radius: 5px;
   background: var(--perf-paper);
 }
-:where(.perf) input[type='checkbox'] {
+:where(.perf) input[type='checkbox']:not([switch]) {
   width: 20px;
   height: 20px;
   accent-color: var(--perf-pressed);
@@ -232,7 +253,30 @@
   display: none;
 }
 :where(.perf) .comparison .logo {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
   margin-bottom: 10px;
+}
+:where(.perf) .comparison .letters {
+  display: grid;
+  place-items: center;
+  background: #edf0f3;
+  color: #34404e;
+  font-weight: 640;
+}
+:where(.perf) .comparison thead th:not(:first-child) {
+  text-align: center;
+}
+:where(.perf) .comparison thead .logo {
+  margin-inline: auto;
+}
+:where(.perf) .comparison thead .compareName {
+  display: block;
+}
+:where(.perf) .comparison thead .reset {
+  margin-inline: auto;
 }
 :where(.perf) .comparison .reset {
   font-size: var(--perf-type-14);
@@ -275,6 +319,11 @@
   z-index: 3;
   background: var(--perf-paper);
   border-bottom: 1px solid var(--perf-line);
+}
+@media (height <= 520px) {
+  :where(.perf) .comparison thead th {
+    position: static;
+  }
 }
 :where(.perf) .comparison tbody + tbody tr:last-child > * {
   border-top: 1px solid var(--perf-line);
@@ -591,7 +640,7 @@
   opacity: 0.52;
   cursor: default;
 }
-:where(.perf) input[type='checkbox'] {
+:where(.perf) input[type='checkbox']:not([switch]) {
   flex: none;
   appearance: none;
   display: inline-grid;
@@ -604,7 +653,7 @@
   background: var(--perf-paper);
   cursor: pointer;
 }
-:where(.perf) input[type='checkbox']::before {
+:where(.perf) input[type='checkbox']:not([switch])::before {
   inline-size: 0.625rem;
   aspect-ratio: 1;
   background: var(--perf-action);
@@ -613,11 +662,11 @@
     no-repeat center / contain;
   scale: 0;
 }
-:where(.perf) input[type='checkbox']:checked {
+:where(.perf) input[type='checkbox']:not([switch]):checked {
   background: #1b1d21;
   border-color: #1b1d21;
 }
-:where(.perf) input[type='checkbox']:checked::before {
+:where(.perf) input[type='checkbox']:not([switch]):checked::before {
   scale: 1;
 }
 :where(.perf) input[type='checkbox']:focus-visible {
@@ -627,6 +676,64 @@
 :where(.perf) input[type='checkbox']:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+:where(.perf) input[type='checkbox'][switch] {
+  position: relative;
+  flex: none;
+  appearance: none;
+  inline-size: 2.75rem;
+  block-size: 1.5rem;
+  margin: 0;
+  border: 1px solid #68727d;
+  border-radius: 999px;
+  background: #dfe3e8;
+  cursor: pointer;
+}
+:where(.perf) input[type='checkbox'][switch]::before {
+  position: absolute;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border-radius: 50%;
+  background: var(--perf-paper);
+  box-shadow: 0 1px 2px rgb(27 29 33 / 0.24);
+  content: '';
+  inset-block-start: 50%;
+  inset-inline-start: 2px;
+  translate: 0 -50%;
+}
+:where(.perf) input[type='checkbox'][switch]:checked {
+  border-color: #1b1d21;
+  background: #1b1d21;
+}
+:where(.perf) input[type='checkbox'][switch]:checked::before {
+  background: var(--perf-action);
+  inset-inline-start: calc(100% - 1.25rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.perf) input[type='checkbox'][switch],
+  :where(.perf) input[type='checkbox'][switch]::before {
+    transition:
+      inset-inline-start 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+}
+@media (forced-colors: active) {
+  :where(.perf) input[type='checkbox'][switch] {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background: Canvas;
+  }
+  :where(.perf) input[type='checkbox'][switch]::before {
+    background: ButtonText;
+    box-shadow: none;
+  }
+  :where(.perf) input[type='checkbox'][switch]:checked {
+    background: Highlight;
+  }
+  :where(.perf) input[type='checkbox'][switch]:checked::before {
+    background: Canvas;
+  }
 }
 /* Directory controls */
 :where(.perf) #content {
@@ -1085,6 +1192,20 @@
   padding: 0 10px;
   background: #373c44;
 }
+:where(.perf) .selections .logo {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 5px;
+  object-fit: contain;
+}
+:where(.perf) .selections img.logo {
+  padding: 2px;
+  background: var(--perf-paper);
+}
+:where(.perf) .selections .letters {
+  font-size: 0.625rem;
+}
 :where(.perf) #tray button:not(.primary):hover {
   background: #494f58;
 }
@@ -1487,6 +1608,15 @@
 @media (max-width: 680px) {
   :where(.perf) dialog.comparison {
     max-width: 100vw;
+  }
+  :where(.perf) dialog.comparison .top {
+    gap: 6px;
+  }
+  :where(.perf) dialog .top .fullCompare {
+    min-height: 32px;
+    padding: 0 8px;
+    gap: 4px;
+    font-size: var(--perf-type-13);
   }
   :where(.perf) .comparison .inside {
     padding-top: var(--perf-space-12);

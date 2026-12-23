@@ -773,12 +773,22 @@
 }
 
 .perf .health-table caption,
-.perf .dev-table caption,
-.perf .matrix-table caption {
+.perf .dev-table caption {
   padding: var(--perf-space-12);
   color: var(--perf-muted);
   font-size: var(--perf-type-14);
   text-align: left;
+}
+
+.perf .matrix-table caption.matrix-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .perf .health-table th,
@@ -1320,6 +1330,7 @@
   width: 100%;
   min-width: 680px;
   border-collapse: collapse;
+  table-layout: fixed;
 }
 
 .perf .matrix-table th,
@@ -1346,16 +1357,8 @@
   font-weight: 600;
 }
 
-.perf .matrix-table thead th strong,
-.perf .matrix-table thead th small {
+.perf .matrix-table thead th strong {
   display: block;
-}
-
-.perf .matrix-table thead th small {
-  margin-block-start: var(--perf-space-4);
-  color: var(--perf-muted);
-  font-size: var(--perf-type-14);
-  font-weight: 400;
 }
 
 .perf .matrix-table td.different {
