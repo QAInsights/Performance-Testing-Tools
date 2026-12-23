@@ -19,6 +19,7 @@ export const toolMarks: Record<string, string> = {
   redline13: 'redline13-128.png',
   'grafana-cloud-k6': 'grafana-k6.svg',
   octoperf: 'octoperf.svg',
+  maxoperf: 'maxoperf-96.png',
   'frugal-testing': 'frugal-128.png',
   agileload: 'quotium-128.png',
   'quotium-qtest': 'quotium-128.png',
