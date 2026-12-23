@@ -94,6 +94,7 @@
   border: 1px solid var(--perf-line);
   border-radius: 12px;
   padding: 0;
+  margin: auto;
   width: min(640px, 96vw);
   max-width: 96vw;
   max-height: 90vh;
