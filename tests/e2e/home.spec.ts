@@ -294,6 +294,36 @@ test.describe('static directory', () => {
   });
 });
 
+test('renders the comparison checkbox check centered in its control', async ({
+  page,
+}) => {
+  await page.goto(sitePath());
+  const checkbox = page.locator('[data-compare="apache-jmeter"]').first();
+  await checkbox.check();
+  const style = await checkbox.evaluate((element) => {
+    const control = getComputedStyle(element);
+    const check = getComputedStyle(element, '::before');
+    return {
+      display: control.display,
+      placeContent: control.placeContent,
+      checkScale: check.scale,
+      checkWidth: check.width,
+      checkHeight: check.height,
+      checkMask: check.maskImage,
+      checkColor: check.backgroundColor,
+    };
+  });
+  expect(style).toEqual({
+    display: 'grid',
+    placeContent: 'center',
+    checkScale: '1',
+    checkWidth: '10px',
+    checkHeight: '10px',
+    checkMask: expect.stringContaining('data:image/svg+xml'),
+    checkColor: 'rgb(255, 218, 56)',
+  });
+});
+
 test('keeps comparison picks across categories', async ({ page }) => {
   await page.goto(sitePath('?rig=apache-jmeter'));
   await page.goto(sitePath('categories/database-benchmarking/'));
