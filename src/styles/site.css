@@ -1,13 +1,12 @@
 .perf .logo {
   box-sizing: border-box;
-  border: var(--perf-rule);
   border-radius: 8px;
   object-fit: contain;
 }
 
 .perf img.logo {
   padding: 4px;
-  background: var(--perf-paper);
+  background: var(--perf-panel);
 }
 
 .perf .page-shell {
@@ -2354,7 +2353,6 @@
   width: 28px;
   height: 28px;
   padding: 3px;
-  border: var(--perf-rule);
   background: var(--perf-paper);
   object-fit: contain;
 }
@@ -3380,10 +3378,9 @@
   width: 56px;
   height: 56px;
   place-items: center;
-  border: var(--perf-rule);
   border-radius: 8px;
   padding: var(--perf-space-8);
-  background: var(--perf-paper);
+  background: var(--perf-panel);
   color: var(--perf-ink);
   font-size: var(--perf-type-16);
   font-weight: 650;
