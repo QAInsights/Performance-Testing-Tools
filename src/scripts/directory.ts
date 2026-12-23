@@ -375,10 +375,10 @@ function syncComparison() {
   tray.setAttribute('aria-hidden', String(n === 0));
   $('[data-compare-count]').textContent = n + ' of 3 selected';
   $('[data-compare-chips]').innerHTML = state.picked
-    .map(
-      (id) =>
-        `<button aria-label="Remove ${esc(find(id).name)}" data-remove="${id}">${esc(find(id).name)} ${icon('close', 16)}</button>`,
-    )
+    .map((id) => {
+      const tool = find(id);
+      return `<button aria-label="Remove ${esc(tool.name)}" data-remove="${id}">${logo(tool)}<span>${esc(tool.name)}</span> ${icon('close', 16)}</button>`;
+    })
     .join('');
   $('[data-open-compare]').innerHTML =
     (n > 1 ? 'Compare' : 'Add tool') + icon('next', 16);
@@ -460,9 +460,9 @@ function pick(id: string) {
   syncComparison();
   $('#announce').textContent = state.picked.length + ' of 3 selected';
 }
-function modal(title: string, html: string, cls = '') {
+function modal(title: string, html: string, cls = '', action = '') {
   sheet.className = cls;
-  sheet.innerHTML = `<div class="row top"><h2 id="dialogTitle">${title}</h2><form method="dialog"><button aria-label="Close" autofocus>${icon('close', 23)}</button></form></div><div class="inside">${html}</div>`;
+  sheet.innerHTML = `<div class="row top"><h2 id="dialogTitle">${title}</h2>${action}<form method="dialog"><button aria-label="Close" autofocus>${icon('close', 23)}</button></form></div><div class="inside">${html}</div>`;
   if (!sheet.open) sheet.showModal();
   else $('dialog .top button').focus();
   sheet.scrollTop = 0;
@@ -530,8 +530,9 @@ async function compare() {
     'Compare tools',
     `<div class="row"><label><input type="checkbox" id="differences" switch role="switch"><span>Differences only</span></label></div>
  <div class="tablewrap" role="region" tabindex="0" aria-label="Tool comparison"><table><caption class="sr">Side-by-side comparison</caption><thead><tr><th class="regular" scope="col">Tool</th>${headings}</tr></thead>${rows}</table></div>
- <div class="row"><a href="${base}compare/?tools=${selection}">Full comparison ${icon('next', 16)}</a><button class="primary" data-act="close">Close</button></div>`,
+ <div class="row"><button class="primary" data-act="close">Close</button></div>`,
     'comparison',
+    `<a class="fullCompare" href="${base}compare/?tools=${selection}">Full comparison ${icon('next', 15)}</a>`,
   );
 }
 function navigate(tab: string) {

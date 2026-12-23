@@ -297,6 +297,21 @@ test('reveals comparison values below tall headers in short landscape', async ({
   expect(valueBox!.y).toBeLessThan(wrapBox!.y + wrapBox!.height);
 });
 
+test('keeps the comparison header action compact on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(sitePath('?rig=locust,gatling,grafana-k6'));
+  await page.locator('[data-open-compare]').click();
+  const matrix = page.getByRole('dialog', { name: 'Compare tools' });
+  const titleBox = await matrix.locator('.top h2').boundingBox();
+  const actionBox = await matrix.locator('.top .fullCompare').boundingBox();
+  const closeBox = await matrix.locator('.top form button').boundingBox();
+  expect(titleBox!.height).toBeLessThan(40);
+  expect(actionBox!.x).toBeGreaterThan(titleBox!.x + titleBox!.width);
+  expect(actionBox!.x + actionBox!.width).toBeLessThan(closeBox!.x);
+});
+
 test('centers the comparison modal in the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(sitePath('?rig=locust,gatling,grafana-k6'));
@@ -347,6 +362,23 @@ test('aligns comparison tool actions and styles differences as a switch', async 
   });
   await toggle.check();
   await expect(matrix.locator('tbody.same:visible')).toHaveCount(0);
+
+  const fullComparison = matrix.locator('.top .fullCompare');
+  await expect(fullComparison).toBeVisible();
+  await expect(fullComparison).toHaveAttribute(
+    'href',
+    /compare\/\?tools=locust,grafana-k6,gatling/,
+  );
+  const headerPositions = await Promise.all([
+    matrix.locator('.top h2').boundingBox(),
+    fullComparison.boundingBox(),
+    matrix.locator('.top form button').boundingBox(),
+  ]);
+  const [titleBox, fullBox, closeBox] = headerPositions;
+  expect(fullBox!.x).toBeGreaterThan(titleBox!.x + titleBox!.width);
+  expect(fullBox!.x + fullBox!.width).toBeLessThan(closeBox!.x);
+  expect(Math.abs(fullBox!.y - closeBox!.y)).toBeLessThan(6);
+  await expect(matrix.locator('.inside .fullCompare')).toHaveCount(0);
 
   const positions = await matrix
     .locator('thead th .reset')

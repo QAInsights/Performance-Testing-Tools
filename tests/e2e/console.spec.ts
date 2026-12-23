@@ -335,6 +335,13 @@ test('compare tray names tools and survives navigation', async ({ page }) => {
   await expect(page.locator('[data-compare-chips]')).toContainText(
     'Apache JMeter',
   );
+  await expect(page.locator('[data-compare-chips] img.logo')).toHaveCount(2);
+  const trayLogoBox = await page
+    .locator('[data-compare-chips] img.logo')
+    .first()
+    .boundingBox();
+  expect(trayLogoBox?.width).toBe(22);
+  expect(trayLogoBox?.height).toBe(22);
   await page.locator('[data-compare="locust"]').first().check();
   await page
     .locator('[data-compare="loadrunner-professional"]')
