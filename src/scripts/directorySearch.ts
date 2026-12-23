@@ -64,7 +64,7 @@ export function initSearch(
         style.dataset.pttSearchOverrides = 'true';
         style.textContent = [
           '.search-view{box-sizing:border-box;min-height:48px;border:0!important;border-radius:12px;background:transparent;box-shadow:none!important;}',
-          '.search-input-wrapper:has(.search-input:focus-visible){outline:2px solid var(--perf-focus)!important;outline-offset:2px!important;box-shadow:none!important;}',
+          '.search-input-wrapper:has(.search-input:focus-visible){outline:2px solid var(--perf-focus)!important;outline-offset:-2px!important;box-shadow:none!important;}',
           '.search-input:focus{outline:none!important;box-shadow:none!important;}',
           '.button:focus{box-shadow:none!important;}',
           '.button:focus-visible{outline:2px solid var(--perf-focus)!important;outline-offset:-6px!important;box-shadow:none!important;}',

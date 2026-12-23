@@ -181,7 +181,7 @@ test('Cloudflare AI search is themed, navigates, and fits mobile results', async
   expect(inputFocus.outlineWidth).toBe('2px');
   expect(inputFocus.outlineStyle).toBe('solid');
   expect(inputFocus.outlineColor).toBe(inputFocus.expectedFocusColor);
-  expect(inputFocus.outlineOffset).toBe('2px');
+  expect(inputFocus.outlineOffset).toBe('-2px');
   expect(inputFocus.boxShadow).toBe('none');
   expect(
     inputFocus.ancestors.every(
