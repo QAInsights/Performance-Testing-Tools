@@ -103,6 +103,7 @@ export const toolMarks: Record<string, string> = {
   opensta: 'opensta-32.png',
   'paessler-webserver-stress-tool': 'paessler-128.png',
   perfstation: 'perfstation-64.png',
+  performator: 'performator-192.png',
   'pflb-platform': 'pflb.svg',
   webload: 'radview-32.png',
   reqfleet: 'reqfleet.svg',

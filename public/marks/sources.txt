@@ -112,6 +112,7 @@ netling-128.png  https://github.com/hallatore/Netling (Netling.Client/netling-ic
 opensta-32.png  http://opensta.org/favicon.ico — Official site icon; trademarks belong to their owner.
 paessler-128.png  https://www.paessler.com/tools — Vendor mark from the site icon; trademarks belong to their owner.
 perfstation-64.png  https://perfstation.com/icon.png — Official site icon; trademarks belong to their owner.
+performator-192.png  https://performator.performetriks.com/ — Official Performator site icon; Performator and Performetriks trademarks.
 pflb.svg  https://platform.pflb.us/favicon.svg — Official site icon; trademarks belong to their owner.
 radview-32.png  https://www.radview.com/wp-content/uploads/2024/03/Radview_Favicon_32X32_4.png — Vendor mark; trademarks belong to their owner.
 reqfleet.svg  https://reqfleet.com/icon.svg — Official site icon; trademarks belong to their owner.

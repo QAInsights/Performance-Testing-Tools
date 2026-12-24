@@ -176,7 +176,7 @@ describe('generated public content', () => {
   });
 
   it('keeps markdown mirror counts aligned with the HTML routes', () => {
-    expect(tools).toHaveLength(139);
+    expect(tools).toHaveLength(140);
     expect(allComparisonSpecs(tools)).toHaveLength(78);
     expect(allAlternativesHubs(tools)).toHaveLength(46);
   });

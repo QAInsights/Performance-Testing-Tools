@@ -1814,6 +1814,37 @@ export const tools: Tool[] = [
     tags: ['java', 'junit', 'distributed', 'reporting'],
   }),
   makeTool({
+    slug: 'performator',
+    name: 'Performator',
+    vendor: 'Performetriks',
+    url: 'https://performator.performetriks.com/',
+    repoUrl: 'https://github.com/Performetriks/Performator',
+    description:
+      'Open-source Java load testing framework with code-first scenarios, distributed agents, and extensible reporting.',
+    longDescription:
+      'Performator is an open-source Java performance testing framework built around executable use cases and load-pattern executors. Tests are versionable code run with Maven and Java 17 or later; the HTTP plugin adds request builders, cookie and connection management, HAR and Postman conversion, and a proxy recorder. Built-in executors model one-shot, repeated, ramping, custom, and sequential workloads, while data sources, JDBC helpers, SLA assertions, and experimental agents support realistic or distributed execution. HieraStatsReport powers metrics and reports to HTML, CSV, JSON, consoles, and PostgreSQL-compatible databases, with custom reporters for other destinations.',
+    category: 'Load Testing',
+    license: 'Open Source',
+    pricingModel: 'Free; Eclipse Public License 2.0.',
+    deployment: 'Self-hosted',
+    scriptingLanguages: ['Java'],
+    protocols: ['HTTP', 'HTTPS', 'JDBC'],
+    osSupport: ['Windows', 'macOS', 'Linux'],
+    catalogAddedAt: '2026-12-24',
+    status: 'Active',
+    resources: [
+      {
+        label: 'Quickstart documentation',
+        url: 'https://github.com/Performetriks/Performator-Quickstart/tree/main/docs',
+      },
+      {
+        label: 'HTTP plugin',
+        url: 'https://github.com/Performetriks/Performator-HTTP',
+      },
+    ],
+    tags: ['java', 'code-first', 'maven', 'distributed', 'reporting'],
+  }),
+  makeTool({
     slug: 'anteon',
     name: 'Anteon',
     vendor: 'Anteon',
