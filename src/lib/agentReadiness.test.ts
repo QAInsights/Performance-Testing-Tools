@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { tools } from '../data/tools';
 import {
@@ -329,5 +329,55 @@ describe('vercel.json content negotiation, v1 API, rate limits, and 404 routing'
     expect(result.headers['Content-Type']).toBe(
       'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
     );
+  });
+});
+
+describe('vercel.json trailing slash redirect', () => {
+  const { routes } = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
+    routes: VercelRoute[];
+  };
+  const redirect = routes.find((route) => route.headers?.Location === '/$1/');
+  const pattern = new RegExp(redirect?.src ?? '(?!)');
+
+  const pageSections = readdirSync('src/pages', { withFileTypes: true })
+    .filter(
+      (entry) =>
+        !['404.astro', 'index.astro', 'catalog'].includes(entry.name) &&
+        (entry.isDirectory() || entry.name.endsWith('.astro')),
+    )
+    .map((entry) =>
+      entry.isDirectory()
+        ? `${entry.name}/example`
+        : entry.name.replace(/\.astro$/, ''),
+    );
+
+  it.each(pageSections)(
+    'permanently redirects /%s to its canonical URL',
+    (path) => {
+      expect(redirect?.status).toBe(308);
+      expect(`/${path}`.replace(pattern, '/$1/')).toBe(`/${path}/`);
+    },
+  );
+
+  it.each([
+    '/',
+    '/tools/apache-jmeter/',
+    '/tools/apache-jmeter.md',
+    '/tools/apache-jmeter.json',
+    '/api/v1/tools',
+    '/.well-known/api-catalog',
+    '/sitemap-index.xml',
+  ])('does not redirect %s', (path) => {
+    expect(path).not.toMatch(pattern);
+  });
+
+  it('runs after Markdown negotiation and before static files', () => {
+    const index = routes.findIndex((route) => route === redirect);
+    const markdown = routes.findIndex((route) => route.dest === '/$1/$2.md');
+    const filesystem = routes.findIndex(
+      (route) => route.handle === 'filesystem',
+    );
+    expect(index).toBeGreaterThan(markdown);
+    expect(index).toBeLessThan(filesystem);
   });
 });
