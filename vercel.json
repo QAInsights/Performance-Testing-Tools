@@ -105,6 +105,13 @@
       "continue": true
     },
     {
+      "src": "^/((?:about|compare|developers|health|sponsors|timeline|wizard)|(?:alternatives|categories|deployment|guides|languages|protocols|reports|reviews|tools|vs)(?:/[^/.]+)*)$",
+      "status": 308,
+      "headers": {
+        "Location": "/$1/"
+      }
+    },
+    {
       "src": "^/\\.well-known/api-catalog$",
       "headers": {
         "Content-Type": "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\""
