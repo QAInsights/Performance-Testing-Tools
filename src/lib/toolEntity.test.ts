@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { tools } from '../data/tools';
-import { findSuccessorTool, splitAnswer } from './toolEntity';
+import {
+  architectureLine,
+  bestFor,
+  findSuccessorTool,
+  notBestFor,
+  splitAnswer,
+} from './toolEntity';
 
 describe('findSuccessorTool', () => {
   const expectedResolutions = [
@@ -46,6 +52,28 @@ describe('findSuccessorTool', () => {
       expect(
         findSuccessorTool(source.successor, tools, source.slug)?.slug,
       ).not.toBe(source.slug);
+    }
+  });
+});
+
+describe('results analysis tools', () => {
+  it('are not described as load generators', () => {
+    const analyzers = tools.filter(
+      (tool) => tool.category === 'Results Analysis',
+    );
+    expect(analyzers.length).toBeGreaterThan(0);
+
+    for (const tool of analyzers) {
+      expect(notBestFor(tool), tool.slug).toContain(
+        'Teams looking for a load generator',
+      );
+      expect(architectureLine(tool), tool.slug).toContain(
+        'generates no load itself',
+      );
+      expect(
+        [...bestFor(tool), ...notBestFor(tool)].join(' '),
+        tool.slug,
+      ).not.toMatch(/operate generators|paid capacity|scripting in/i);
     }
   });
 });

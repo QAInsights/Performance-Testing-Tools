@@ -45,6 +45,22 @@ describe('tool relation links', () => {
     expect(compares[0].slugs).toContain('apache-jmeter');
   });
 
+  it('links results analysis tools only to other results analysis tools', () => {
+    const analyzers = tools.filter(
+      (tool) => tool.category === 'Results Analysis',
+    );
+    const slugs = analyzers.map((tool) => tool.slug);
+
+    for (const tool of analyzers) {
+      const linked = [
+        ...similarTools(tool, tools).map((item) => item.slug),
+        ...compareWithLinks(tool, tools).flatMap((item) => item.slugs),
+      ];
+      expect(linked.length, tool.slug).toBeGreaterThan(0);
+      expect(slugs, tool.slug).toEqual(expect.arrayContaining(linked));
+    }
+  });
+
   it('builds filter chips for languages and protocols', () => {
     const tool = tools.find((item) => item.slug === 'apache-jmeter')!;
     expect(languageChips(tool)[0].href).toMatch(/languages\/|language=/);

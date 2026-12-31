@@ -1663,10 +1663,9 @@ export const tools: Tool[] = [
     url: 'https://perfstation.com/',
     resources: [
       { label: 'Documentation', url: 'https://perfstation.com/docs' },
-      {
-        label: 'Integrations for JMeter and Locust',
-        url: 'https://github.com/nullgrain/perfstation-scripts',
-      },
+      { label: 'JMeter guide', url: 'https://perfstation.com/docs/jmeter' },
+      { label: 'k6 guide', url: 'https://perfstation.com/docs/k6' },
+      { label: 'Locust guide', url: 'https://perfstation.com/docs/locust' },
     ],
     description:
       'Self-hosted analysis of JMeter, k6 and Locust results, built to catch performance regressions even when tests pass.',

@@ -66,17 +66,25 @@ function whoIsItFor(tool: Tool): FaqItem {
                   ? 'engineers measuring database throughput, transaction latency, and capacity'
                   : tool.category === 'Code Benchmarking'
                     ? 'developers measuring the runtime and regressions of application code'
-                    : 'engineers designing load, stress, and performance tests for web and service systems';
+                    : tool.category === 'Results Analysis'
+                      ? 'teams that already run performance tests and want to make sense of the results or compare one run with another'
+                      : 'engineers designing load, stress, and performance tests for web and service systems';
 
   const licenseNote =
     tool.license === 'Open Source'
       ? 'It is open source, so teams can self-host and extend it.'
       : tool.license === 'Freemium'
-        ? 'It offers a freemium path, so teams can start small before buying capacity.'
+        ? tool.category === 'Results Analysis'
+          ? 'It has a free version, so you can try it on your own results before you pay for anything.'
+          : 'It offers a freemium path, so teams can start small before buying capacity.'
         : 'It is commercial software, typically licensed for larger or governed programs.';
 
+  const facts =
+    tool.category === 'Results Analysis'
+      ? `Pricing model: ${tool.pricingModel}`
+      : `Vendor: ${tool.vendor}. Deployment model: ${tool.deployment.toLowerCase()}. ${tool.pricingModel}`;
   const answer = clampAnswer(
-    `${tool.name} is best for ${audience}. ${licenseNote} Vendor: ${tool.vendor}. Deployment model: ${tool.deployment.toLowerCase()}. ${tool.pricingModel}`,
+    `${tool.name} is best for ${audience}. ${licenseNote} ${facts}`,
   );
   return { question: `Who is ${tool.name} for?`, answer };
 }
@@ -87,6 +95,28 @@ function differsFromRival(
 ): FaqItem | null {
   const rival = nearestRivals(tool, catalog, 1)[0];
   if (!rival) return null;
+
+  if (tool.category === 'Results Analysis') {
+    const license = (item: Tool) => item.license.toLowerCase();
+    const hosting = (item: Tool) =>
+      item.deployment === 'Cloud'
+        ? 'runs in the cloud'
+        : `is ${item.deployment.toLowerCase()}`;
+    let difference: string;
+    if (tool.license !== rival.license) {
+      difference = `${tool.name} is ${license(tool)} and ${hosting(tool)}, while ${rival.name} is ${license(rival)} and ${hosting(rival)}.`;
+    } else if (tool.deployment !== rival.deployment) {
+      difference = `Both are ${license(tool)}, but ${tool.name} ${hosting(tool)} and ${rival.name} ${hosting(rival)}.`;
+    } else {
+      difference = `Both are ${license(tool)}.`;
+    }
+    return {
+      question: `How does ${tool.name} differ from ${rival.name}?`,
+      answer: clampAnswer(
+        `Neither one generates load; they work with data you already have. ${difference} Before you choose, check which formats each one reads, what its analysis covers, and where your data ends up. The Test Rig shows their full specs side by side.`,
+      ),
+    };
+  }
 
   const contrasts: string[] = [];
   if (tool.license !== rival.license) {
@@ -124,6 +154,15 @@ function differsFromRival(
 }
 
 function scriptingAndModel(tool: Tool): FaqItem {
+  if (tool.category === 'Results Analysis') {
+    return {
+      question: `Does ${tool.name} generate load?`,
+      answer: clampAnswer(
+        `No. Keep the load generator you already use. ${tool.name} works with data that other tools record, so there are no test scripts to write and no virtual users to configure. Before you start, check that it reads the format you have. OS support: ${tool.osSupport.join(', ') || 'not recorded'}.`,
+      ),
+    };
+  }
+
   const scriptingLanguages = realValues(tool.scriptingLanguages);
   const languages = scriptingLanguages.length
     ? scriptingLanguages.join(', ')
@@ -152,7 +191,14 @@ function scriptingAndModel(tool: Tool): FaqItem {
 
 function cloudOrEnterprisePath(tool: Tool): FaqItem {
   let path: string;
-  if (tool.deployment === 'Cloud') {
+  if (tool.category === 'Results Analysis' && tool.deployment === 'Cloud') {
+    path = `${tool.name} is hosted by its vendor, so there is no server for you to install. Before you send it real results, find out what gets uploaded, where it is stored, and for how long.`;
+  } else if (
+    tool.category === 'Results Analysis' &&
+    tool.deployment === 'Self-hosted'
+  ) {
+    path = `You host ${tool.name} yourself, so you decide where the data is kept. The flip side is that installation, upgrades, backups, and storage are your job too. Your load generators stay where they are.`;
+  } else if (tool.deployment === 'Cloud') {
     path = `${tool.name} is cloud-hosted: you run tests on vendor-managed infrastructure without operating load generators yourself. That usually speeds ramp-up for distributed load while shifting capacity planning and data residency to the vendor.`;
   } else if (tool.deployment === 'Hybrid') {
     path = `${tool.name} supports a hybrid path that can combine self-hosted controllers or agents with cloud or distributed load as the product allows. Teams often keep sensitive assets private while bursting generators into the cloud.`;
@@ -197,14 +243,23 @@ function knownLimitations(tool: Tool): FaqItem {
       'CLI micro-benchmarks excel at raw HTTP throughput but usually lack enterprise scenario orchestration, rich reporting, and multi-protocol suites',
     );
   }
+  if (tool.category === 'Results Analysis') {
+    limits.push(
+      'it does not generate load, so you still need a separate tool to run the tests',
+    );
+  }
   if (tool.deployment === 'Self-hosted') {
     limits.push(
-      'self-hosted tools require you to provision, scale, and observe load generators yourself',
+      tool.category === 'Results Analysis'
+        ? 'you have to host and maintain it yourself'
+        : 'self-hosted tools require you to provision, scale, and observe load generators yourself',
     );
   }
   if (tool.deployment === 'Cloud') {
     limits.push(
-      'cloud services trade operational simplicity for vendor pricing, data residency, and network path differences versus your production topology',
+      tool.category === 'Results Analysis'
+        ? 'you depend on the vendor for pricing, hosting, and data residency'
+        : 'cloud services trade operational simplicity for vendor pricing, data residency, and network path differences versus your production topology',
     );
   }
   if (tool.license === 'Commercial') {
@@ -223,10 +278,15 @@ function knownLimitations(tool: Tool): FaqItem {
     );
   }
 
+  const validation =
+    tool.category === 'Results Analysis'
+      ? 'Try it with your own data, at the volume you expect, before you commit.'
+      : 'Always validate against your target protocols and scale with a proof-of-concept.';
+
   return {
     question: `What are known limitations of ${tool.name}?`,
     answer: clampAnswer(
-      `${tool.name} limitations to weigh: ${limits.join('; ')}. Status: ${tool.status.toLowerCase()}. Always validate against your target protocols and scale with a proof-of-concept.`,
+      `${tool.name} limitations to weigh: ${limits.join('; ')}. Status: ${tool.status.toLowerCase()}. ${validation}`,
     ),
   };
 }

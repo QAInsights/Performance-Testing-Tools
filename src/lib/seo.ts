@@ -37,7 +37,10 @@ function softwareOffer(tool: Tool) {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
-      description: 'Free tier available; paid plans for higher capacity',
+      description:
+        tool.category === 'Results Analysis'
+          ? tool.pricingModel
+          : 'Free tier available; paid plans for higher capacity',
       availability: 'https://schema.org/InStock',
     };
   }

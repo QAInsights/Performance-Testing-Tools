@@ -66,6 +66,24 @@ describe('tool FAQ content', () => {
     );
   });
 
+  it('does not describe results analysis tools as load generators', () => {
+    const analyzers = tools.filter(
+      (tool) => tool.category === 'Results Analysis',
+    );
+    expect(analyzers.length).toBeGreaterThan(0);
+
+    for (const tool of analyzers) {
+      const faq = buildToolFaq(tool, tools);
+      const generatesLoad = faq.find(
+        (item) => item.question === `Does ${tool.name} generate load?`,
+      );
+      expect(generatesLoad?.answer, tool.slug).toMatch(/^No\./);
+      expect(faq.map((item) => item.answer).join(' '), tool.slug).not.toMatch(
+        /protocol-oriented|load generators yourself|run generators|generator capacity|buying capacity/i,
+      );
+    }
+  });
+
   it('finds active same-category rivals', () => {
     const jmeter = tools.find((tool) => tool.slug === 'apache-jmeter')!;
     const rivals = nearestRivals(jmeter, tools);
