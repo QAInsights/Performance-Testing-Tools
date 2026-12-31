@@ -161,6 +161,10 @@ export function bestFor(tool: Tool): string[] {
     );
   } else if (tool.category === 'Code Benchmarking') {
     items.push('Repeatable method, function, and command runtime benchmarks');
+  } else if (tool.category === 'Results Analysis') {
+    items.push(
+      'Teams that already run performance tests and want to make sense of the results',
+    );
   } else {
     items.push(
       `${tool.category} scenarios across typical web and service stacks`,
@@ -173,7 +177,9 @@ export function bestFor(tool: Tool): string[] {
     );
   } else if (tool.license === 'Freemium') {
     items.push(
-      'Teams that want a free tier before committing to paid capacity',
+      tool.category === 'Results Analysis'
+        ? 'Teams that want to try a free version before paying for more'
+        : 'Teams that want a free tier before committing to paid capacity',
     );
   } else {
     items.push(
@@ -182,7 +188,7 @@ export function bestFor(tool: Tool): string[] {
   }
 
   const languages = realValues(tool.scriptingLanguages);
-  if (languages.length) {
+  if (languages.length && tool.category !== 'Results Analysis') {
     items.push(
       `Groups comfortable scripting in ${languages.slice(0, 3).join(', ')}`,
     );
@@ -202,12 +208,17 @@ export function notBestFor(tool: Tool): string[] {
       'Full multi-protocol enterprise journeys and rich business-flow reporting',
     );
   }
+  if (tool.category === 'Results Analysis') {
+    items.push('Teams looking for a load generator');
+  }
   if (tool.deployment === 'Cloud') {
     items.push('Strictly air-gapped environments with no approved cloud path');
   }
   if (tool.deployment === 'Self-hosted') {
     items.push(
-      'Teams unwilling to operate generators, results storage, and scaling',
+      tool.category === 'Results Analysis'
+        ? "Teams that don't want to host and maintain another application"
+        : 'Teams unwilling to operate generators, results storage, and scaling',
     );
   }
   if (tool.license === 'Commercial') {
@@ -234,6 +245,13 @@ export function architectureLine(tool: Tool): string {
   }
   if (tool.category === 'Code Benchmarking') {
     return `${tool.name} is operated as a code benchmark harness with ${langs}. It isolates functions, methods, or commands and applies repeated measurements, warmups, and statistical comparison rather than generating protocol traffic.`;
+  }
+  if (tool.category === 'Results Analysis') {
+    const form =
+      tool.deployment === 'Cloud'
+        ? 'a cloud service'
+        : `${tool.deployment.toLowerCase()} software`;
+    return `${tool.name} is ${form} that works with data recorded by other tools. It generates no load itself, so you have no test scripts to write and no injectors to size.`;
   }
   if (tool.deployment === 'Cloud') {
     return `${tool.name} runs as a cloud service: scenarios use ${langs}, while generators and orchestration are vendor-managed.`;

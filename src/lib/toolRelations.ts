@@ -28,6 +28,12 @@ export interface FilterChip {
   kind: 'language' | 'protocol';
 }
 
+/** Results analysis tools read the output of load generators, so other categories are not alternatives. */
+const canBeAlternative = (tool: Tool, candidate: Tool) =>
+  candidate.slug !== tool.slug &&
+  (tool.category !== 'Results Analysis' ||
+    candidate.category === tool.category);
+
 export function sameCategoryTools(
   tool: Tool,
   catalog: readonly Tool[],
@@ -59,7 +65,7 @@ export function similarTools(
   limit = 4,
 ): SimilarToolLink[] {
   return catalog
-    .filter((candidate) => candidate.slug !== tool.slug)
+    .filter((candidate) => canBeAlternative(tool, candidate))
     .map((candidate) => {
       const toolProtocols = realValues(tool.protocols);
       const toolLanguages = realValues(tool.scriptingLanguages);
@@ -136,7 +142,7 @@ export function compareWithLinks(
   const peers = catalog
     .filter(
       (item) =>
-        item.slug !== tool.slug &&
+        canBeAlternative(tool, item) &&
         item.status !== 'Discontinued' &&
         (item.category === tool.category ||
           item.generalPick ||

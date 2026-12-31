@@ -296,6 +296,13 @@ describe('SEO structured data', () => {
         toolSoftwareApplication(commercial).offers.priceSpecification,
     ).toBeTruthy();
   });
+
+  it('describes freemium results analysis offers with the recorded pricing', () => {
+    const jmeterhub = tools.find((tool) => tool.slug === 'jmeterhub')!;
+    expect(toolSoftwareApplication(jmeterhub).offers.description).toBe(
+      jmeterhub.pricingModel,
+    );
+  });
 });
 
 describe('canonical origin environment precedence', () => {
